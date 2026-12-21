@@ -1,0 +1,206 @@
+name: VeriShield CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust-core:
+    name: Rust Core (Tests, Clippy & Rigorous Benchmark)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+
+      - name: Cache Cargo workspace
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: core-rust
+
+      - name: Verify zero external crates.io dependencies (100% offline core)
+        run: |
+          python3 - <<'PY'
+          import json
+          import subprocess
+          import sys
+
+          meta = json.loads(
+              subprocess.check_output(
+                  ["cargo", "metadata", "--manifest-path", "core-rust/Cargo.toml", "--format-version", "1"]
+              )
+          )
+          external = [pkg["name"] for pkg in meta["packages"] if pkg.get("source") is not None]
+          if external:
+              sys.exit(f"ERROR: External crates.io dependencies are forbidden in offline core: {external}")
+          print(f"OK: Verified {len(meta['packages'])} workspace crates with 0 external dependencies.")
+          PY
+
+      - name: Run Rust workspace tests
+        working-directory: core-rust
+        run: cargo test --workspace --all-targets
+
+      - name: Run Clippy lints (deny warnings)
+        working-directory: core-rust
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Run rigorous 1,200+ adversarial benchmark gate
+        working-directory: core-rust
+        run: |
+          cargo run --release -p verishield-cli -- benchmark \
+            --rigorous \
+            --min-accuracy 0.99 \
+            --min-precision 0.99 \
+            --min-recall 0.99 \
+            --max-latency-ms 5000
+
+  python-and-i18n:
+    name: Python Parity, Offline Guard & 125-Language i18n
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pytest
+        run: python3 -m pip install --upgrade pip pytest
+
+      - name: Validate 125-language offline i18n pipeline
+        run: python3 i18n/validate_i18n.py
+
+      - name: Install Rust toolchain (for parity CLI binary)
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo workspace
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: core-rust
+
+      - name: Build verishield-cli (release)
+        working-directory: core-rust
+        run: cargo build --release -p verishield-cli
+
+      - name: Run Python parity, offline socket-blocked & adversarial tests
+        env:
+          VERISHIELD_CLI: ${{ github.workspace }}/core-rust/target/release/verishield-cli
+        run: pytest -v reference-python/tests/
+
+  android-build:
+    name: Android Build & Unit Tests (JDK 21)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Accept Android SDK licenses
+        run: |
+          if [ -n "${ANDROID_HOME:-}" ] && [ -x "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          fi
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.8"
+
+      - name: Run Android unit tests and debug APK build
+        working-directory: apps/android
+        run: |
+          if [ -f ./gradlew ]; then
+            chmod +x ./gradlew
+            ./gradlew testDebugUnitTest assembleDebug --stacktrace
+          else
+            gradle testDebugUnitTest assembleDebug --stacktrace
+          fi
+
+  ios-build:
+    name: iOS FFI, XcodeGen, Simulator Build & SwiftPM Tests
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain with iOS Simulator target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios-sim
+
+      - name: Cache Cargo workspace
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: core-rust
+
+      - name: Build verishield-ffi for iOS Simulator and macOS host
+        working-directory: core-rust
+        run: |
+          cargo build --release -p verishield-ffi --target aarch64-apple-ios-sim
+          cargo build --release -p verishield-ffi
+          test -f target/aarch64-apple-ios-sim/release/libverishield_ffi.a
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Validate apps/ios/project.yml and generate VeriShield.xcodeproj
+        working-directory: apps/ios
+        run: |
+          ruby -ryaml -e '
+            cfg = YAML.load_file("project.yml")
+            abort("project.yml must define a project name") unless cfg.is_a?(Hash) && cfg["name"]
+            abort("project.yml must define targets") unless cfg["targets"].is_a?(Hash) && !cfg["targets"].empty?
+            puts "Validated project.yml: name=#{cfg["name"]}, targets=#{cfg["targets"].keys.join(", ")}"
+          '
+          xcodegen generate --spec project.yml
+          test -d VeriShield.xcodeproj
+
+      - name: Build iOS app for Simulator (unsigned)
+        working-directory: apps/ios
+        run: |
+          xcodebuild build \
+            -project VeriShield.xcodeproj \
+            -scheme VeriShield \
+            -sdk iphonesimulator \
+            -destination "generic/platform=iOS Simulator" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Run SwiftPM tests
+        working-directory: apps/ios
+        run: |
+          if [ -f Package.swift ]; then
+            swift test
+          elif [ -f VeriShieldKit/Package.swift ]; then
+            cd VeriShieldKit && swift test
+          else
+            echo "ERROR: Expected Package.swift in apps/ios/ for SwiftPM tests." >&2
+            exit 1
+          fi

@@ -1,0 +1,35 @@
+# Rust
+core-rust/target/
+**/*.rs.bk
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+# Android / Gradle
+apps/android/.gradle/
+apps/android/build/
+apps/android/app/build/
+apps/android/local.properties
+*.iml
+.idea/
+
+# iOS / Xcode
+apps/ios/*.xcodeproj/
+apps/ios/build/
+apps/ios/.build/
+DerivedData/
+*.xcworkspace/xcuserdata/
+
+# Secrets & local OAuth configs (templates are tracked, live credentials stay untracked)
+google-services.json
+GoogleService-Info.plist
+*.keystore
+*.jks
+.env
+
+# OS
+.DS_Store
+Thumbs.db

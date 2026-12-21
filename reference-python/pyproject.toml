@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "verishield-py"
+version = "1.0.0"
+description = "100% offline, zero-dependency educational Python 3.12 mirror of the VeriShield Rust anti-scam & AI forensics engine"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT OR Apache-2.0" }
+# ZERO third-party runtime dependencies by architectural invariant (Python stdlib only!).
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+verishield-py = "verishield_py.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["verishield_py*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-v"

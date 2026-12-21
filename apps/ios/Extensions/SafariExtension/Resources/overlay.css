@@ -1,0 +1,178 @@
+/* VeriShield Safari Overlay — Strict Apple HIG, Light/Dark Mode, High-Contrast, >= 56px Senior Targets, RTL-Safe */
+
+:root {
+  --vs-surface: #ffffff;
+  --vs-elevated: #f2f2f7;
+  --vs-text: #1c1c1e;
+  --vs-secondary: #48484a;
+  --vs-safe: #1f8f3d;
+  --vs-warning: #c96a00;
+  --vs-danger: #c62828;
+  --vs-border: rgba(60, 60, 67, 0.18);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --vs-surface: #1c1c1e;
+    --vs-elevated: #2c2c2e;
+    --vs-text: #f2f2f7;
+    --vs-secondary: #d1d1d6;
+    --vs-safe: #30d158;
+    --vs-warning: #ff9f0a;
+    --vs-danger: #ff453a;
+    --vs-border: rgba(255, 255, 255, 0.22);
+  }
+}
+
+.vs-stage1-banner {
+  position: fixed;
+  inset-block-start: max(12px, env(safe-area-inset-top));
+  inset-inline: 12px;
+  z-index: 2147483645;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 560px;
+  margin-inline: auto;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--vs-surface);
+  color: var(--vs-text);
+  border: 2px solid var(--vs-warning);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+}
+
+.vs-stage1-icon {
+  flex: 0 0 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: var(--vs-warning);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 20px;
+}
+
+.vs-stage1-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.vs-stage1-title {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+  margin-block-end: 2px;
+}
+
+.vs-stage1-body {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--vs-secondary);
+}
+
+.vs-stage1-dismiss {
+  flex: 0 0 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--vs-elevated);
+  color: var(--vs-text);
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.vs-stage2-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.78);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", sans-serif;
+}
+
+.vs-stage2-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 26px 22px;
+  border-radius: 26px;
+  background: var(--vs-surface);
+  color: var(--vs-text);
+  border: 2px solid var(--vs-danger);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.48);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.vs-stage2-badge {
+  width: 64px;
+  height: 64px;
+  margin-inline: auto;
+  border-radius: 999px;
+  background: var(--vs-danger);
+  color: #ffffff;
+  font-size: 36px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vs-stage2-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.vs-stage2-body {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--vs-danger);
+}
+
+.vs-stage2-detail {
+  margin: 0;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--vs-elevated);
+  color: var(--vs-secondary);
+  font-size: 14px;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.vs-btn-primary,
+.vs-btn-secondary {
+  width: 100%;
+  min-height: 58px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.vs-btn-primary {
+  border: 0;
+  background: var(--vs-safe);
+  color: #ffffff;
+}
+
+.vs-btn-secondary {
+  border: 2px solid var(--vs-danger);
+  background: transparent;
+  color: var(--vs-danger);
+}

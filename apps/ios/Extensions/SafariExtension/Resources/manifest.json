@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "VeriShield Safari Protection",
+  "version": "1.0.0",
+  "description": "100% offline AI-generated content detection and Stage-2 scam link warning modal for Safari.",
+  "permissions": [
+    "nativeMessaging",
+    "activeTab",
+    "storage"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "css": [
+        "overlay.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

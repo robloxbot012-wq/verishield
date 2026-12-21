@@ -1,0 +1,15 @@
+[package]
+name = "verishield-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+verishield-core = { path = "../verishield-core" }
+verishield-media = { path = "../verishield-media" }
+verishield-voice = { path = "../verishield-voice" }
+verishield-llm = { path = "../verishield-llm" }
+verishield-enterprise = { path = "../verishield-enterprise" }
+verishield-i18n = { path = "../verishield-i18n" }

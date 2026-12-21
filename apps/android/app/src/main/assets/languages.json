@@ -1,0 +1,2131 @@
+{
+  "version": "1.0",
+  "count": 125,
+  "languages": [
+    {
+      "code": "en",
+      "android_qualifier": "values",
+      "name_en": "English",
+      "name_native": "English",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "AI-Generated Content Detected",
+        "notif_ai_detected_body": "Be careful — content on your screen appears to be AI-generated.",
+        "notif_voice_scam_title": "Suspicious AI Voice Alert",
+        "notif_voice_scam_body": "This call shows signs of an AI-generated voice or scam pattern.",
+        "modal_ai_warning_title": "AI-Generated Content Warning",
+        "modal_ai_warning_body": "This is AI-generated. This might be a scam.",
+        "modal_take_me_back": "Take Me Back",
+        "modal_acknowledge_continue": "Acknowledge & Continue"
+      }
+    },
+    {
+      "code": "zh-HK",
+      "android_qualifier": "values-zh-rHK",
+      "name_en": "Chinese (Traditional, Hong Kong)",
+      "name_native": "繁體中文（香港）",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "偵測到 AI 生成內容",
+        "notif_ai_detected_body": "請小心——您畫面上的內容疑似由 AI 生成。",
+        "notif_voice_scam_title": "可疑 AI 語音警報",
+        "notif_voice_scam_body": "此通話顯示 AI 合成語音或詐騙模式跡象。",
+        "modal_ai_warning_title": "AI 生成內容警告",
+        "modal_ai_warning_body": "這是 AI 生成的內容。這可能是詐騙。",
+        "modal_take_me_back": "帶我返回",
+        "modal_acknowledge_continue": "知悉並繼續"
+      }
+    },
+    {
+      "code": "zh-TW",
+      "android_qualifier": "values-zh-rTW",
+      "name_en": "Chinese (Traditional, Taiwan)",
+      "name_native": "繁體中文（台灣）",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "偵測到 AI 生成內容",
+        "notif_ai_detected_body": "請注意——您螢幕上的內容似乎是由 AI 生成的。",
+        "notif_voice_scam_title": "可疑 AI 語音警示",
+        "notif_voice_scam_body": "此通話出現 AI 生成語音或詐騙模式的徵兆。",
+        "modal_ai_warning_title": "AI 生成內容警告",
+        "modal_ai_warning_body": "這是 AI 生成的內容。這可能是詐騙。",
+        "modal_take_me_back": "帶我返回",
+        "modal_acknowledge_continue": "我已知悉並繼續"
+      }
+    },
+    {
+      "code": "zh-CN",
+      "android_qualifier": "values-zh-rCN",
+      "name_en": "Chinese (Simplified)",
+      "name_native": "简体中文",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "检测到 AI 生成内容",
+        "notif_ai_detected_body": "请注意——您屏幕上的内容疑似由 AI 生成。",
+        "notif_voice_scam_title": "可疑 AI 语音警报",
+        "notif_voice_scam_body": "此通话显示出 AI 合成语音或诈骗模式特征。",
+        "modal_ai_warning_title": "AI 生成内容警告",
+        "modal_ai_warning_body": "这是 AI 生成的内容。这可能是诈骗。",
+        "modal_take_me_back": "带我返回",
+        "modal_acknowledge_continue": "知晓并继续"
+      }
+    },
+    {
+      "code": "yue",
+      "android_qualifier": "values-b+yue",
+      "name_en": "Cantonese (Hong Kong)",
+      "name_native": "廣東話（香港）",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "發現 AI 整出嚟嘅內容",
+        "notif_ai_detected_body": "小心啲——你畫面上面嘅內容好似係 AI 整出嚟嘅。",
+        "notif_voice_scam_title": "可疑 AI 聲音警報",
+        "notif_voice_scam_body": "呢個電話有 AI 合成聲或者騙案嘅跡象。",
+        "modal_ai_warning_title": "AI 生成內容警告",
+        "modal_ai_warning_body": "呢個係 AI 整出嚟嘅。呢個好可能係騙案。",
+        "modal_take_me_back": "帶我返轉頭",
+        "modal_acknowledge_continue": "我知道並繼續"
+      }
+    },
+    {
+      "code": "ja",
+      "android_qualifier": "values-ja",
+      "name_en": "Japanese",
+      "name_native": "日本語",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "AI生成コンテンツを検出",
+        "notif_ai_detected_body": "ご注意ください — 画面上のコンテンツはAIで生成された可能性があります。",
+        "notif_voice_scam_title": "不審なAI音声の警告",
+        "notif_voice_scam_body": "この通話にはAI生成音声または詐欺パターンの兆候があります。",
+        "modal_ai_warning_title": "AI生成コンテンツの警告",
+        "modal_ai_warning_body": "これはAIで生成されています。詐欺の可能性があります。",
+        "modal_take_me_back": "前の画面に戻る",
+        "modal_acknowledge_continue": "確認して続行"
+      }
+    },
+    {
+      "code": "ko",
+      "android_qualifier": "values-ko",
+      "name_en": "Korean",
+      "name_native": "한국어",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "AI 생성 콘텐츠 감지됨",
+        "notif_ai_detected_body": "주의하세요 — 화면의 콘텐츠가 AI로 생성된 것으로 보입니다.",
+        "notif_voice_scam_title": "의심스러운 AI 음성 경고",
+        "notif_voice_scam_body": "이 통화에서 AI 생성 음성 또는 사기 패턴의 징후가 감지되었습니다.",
+        "modal_ai_warning_title": "AI 생성 콘텐츠 경고",
+        "modal_ai_warning_body": "이것은 AI로 생성되었습니다. 사기일 수 있습니다.",
+        "modal_take_me_back": "돌아가기",
+        "modal_acknowledge_continue": "확인하고 계속"
+      }
+    },
+    {
+      "code": "vi",
+      "android_qualifier": "values-vi",
+      "name_en": "Vietnamese",
+      "name_native": "Tiếng Việt",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Phát Hiện Nội Dung Do AI Tạo",
+        "notif_ai_detected_body": "Hãy cẩn thận — nội dung trên màn hình của bạn có vẻ do AI tạo ra.",
+        "notif_voice_scam_title": "Cảnh Báo Giọng Nói AI Đáng Ngờ",
+        "notif_voice_scam_body": "Cuộc gọi này có dấu hiệu giọng nói AI hoặc kịch bản lừa đảo.",
+        "modal_ai_warning_title": "Cảnh Báo Nội Dung Do AI Tạo",
+        "modal_ai_warning_body": "Đây là nội dung do AI tạo. Đây có thể là lừa đảo.",
+        "modal_take_me_back": "Đưa Tôi Quay Lại",
+        "modal_acknowledge_continue": "Xác Nhận & Tiếp Tục"
+      }
+    },
+    {
+      "code": "th",
+      "android_qualifier": "values-th",
+      "name_en": "Thai",
+      "name_native": "ไทย",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "ตรวจพบเนื้อหาที่สร้างโดย AI",
+        "notif_ai_detected_body": "โปรดระวัง — เนื้อหาบนหน้าจอของคุณดูเหมือนจะสร้างโดย AI",
+        "notif_voice_scam_title": "แจ้งเตือนเสียง AI น่าสงสัย",
+        "notif_voice_scam_body": "สายนี้มีสัญญาณของเสียงที่สร้างโดย AI หรือรูปแบบการหลอกลวง",
+        "modal_ai_warning_title": "คำเตือนเนื้อหาที่สร้างโดย AI",
+        "modal_ai_warning_body": "สิ่งนี้สร้างโดย AI นี่อาจเป็นการหลอกลวง",
+        "modal_take_me_back": "พาฉันกลับไป",
+        "modal_acknowledge_continue": "รับทราบและดำเนินการต่อ"
+      }
+    },
+    {
+      "code": "id",
+      "android_qualifier": "values-id",
+      "name_en": "Indonesian",
+      "name_native": "Bahasa Indonesia",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Konten Buatan AI Terdeteksi",
+        "notif_ai_detected_body": "Hati-hati — konten di layar Anda tampaknya dibuat oleh AI.",
+        "notif_voice_scam_title": "Peringatan Suara AI Mencurigakan",
+        "notif_voice_scam_body": "Panggilan ini menunjukkan tanda suara buatan AI atau pola penipuan.",
+        "modal_ai_warning_title": "Peringatan Konten Buatan AI",
+        "modal_ai_warning_body": "Ini dibuat oleh AI. Ini mungkin penipuan.",
+        "modal_take_me_back": "Kembali Sekarang",
+        "modal_acknowledge_continue": "Pahami & Lanjutkan"
+      }
+    },
+    {
+      "code": "ms",
+      "android_qualifier": "values-ms",
+      "name_en": "Malay",
+      "name_native": "Bahasa Melayu",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Kandungan Dijana AI Dikesan",
+        "notif_ai_detected_body": "Berhati-hati — kandungan pada skrin anda kelihatan dijana oleh AI.",
+        "notif_voice_scam_title": "Amaran Suara AI Mencurigakan",
+        "notif_voice_scam_body": "Panggilan ini menunjukkan tanda suara dijana AI atau corak penipuan.",
+        "modal_ai_warning_title": "Amaran Kandungan Dijana AI",
+        "modal_ai_warning_body": "Ini dijana oleh AI. Ini mungkin satu penipuan.",
+        "modal_take_me_back": "Bawa Saya Kembali",
+        "modal_acknowledge_continue": "Akui & Teruskan"
+      }
+    },
+    {
+      "code": "fil",
+      "android_qualifier": "values-b+fil",
+      "name_en": "Filipino",
+      "name_native": "Filipino",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Natuklasang Nilalamang Gawa ng AI",
+        "notif_ai_detected_body": "Mag-ingat — ang nilalaman sa iyong screen ay mukhang gawa ng AI.",
+        "notif_voice_scam_title": "Alerto sa Kahina-hinalang Boses ng AI",
+        "notif_voice_scam_body": "Ang tawag na ito ay may palatandaan ng boses na gawa ng AI o scam.",
+        "modal_ai_warning_title": "Babala sa Nilalamang Gawa ng AI",
+        "modal_ai_warning_body": "Ito ay gawa ng AI. Maaaring ito ay isang scam.",
+        "modal_take_me_back": "Ibalik Ako",
+        "modal_acknowledge_continue": "Kilalanin at Magpatuloy"
+      }
+    },
+    {
+      "code": "my",
+      "android_qualifier": "values-my",
+      "name_en": "Burmese",
+      "name_native": "မြန်မာဘာသာ",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "AI ဖန်တီးထားသောအကြောင်းအရာတွေ့ရှိ",
+        "notif_ai_detected_body": "သတိထားပါ — သင့်မျက်နှာပြင်ပေါ်ရှိအကြောင်းအရာသည် AI ဖန်တီးထားပုံရသည်။",
+        "notif_voice_scam_title": "သံသယဖြစ်ဖွယ် AI အသံသတိပေးချက်",
+        "notif_voice_scam_body": "ဤဖုန်းခေါ်ဆိုမှုတွင် AI အသံ သို့မဟုတ် လိမ်လည်မှုလက္ခဏာများ တွေ့ရသည်။",
+        "modal_ai_warning_title": "AI ဖန်တီးထားသောအကြောင်းအရာသတိပေးချက်",
+        "modal_ai_warning_body": "ဤအရာသည် AI ဖန်တီးထားခြင်းဖြစ်သည်။ ဤသည်မှာ လိမ်လည်မှုဖြစ်နိုင်သည်။",
+        "modal_take_me_back": "နောက်သို့ပြန်သွားမည်",
+        "modal_acknowledge_continue": "သိရှိပြီး ဆက်လုပ်မည်"
+      }
+    },
+    {
+      "code": "km",
+      "android_qualifier": "values-km",
+      "name_en": "Khmer",
+      "name_native": "ភាសាខ្មែរ",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "រកឃើញមាតិកាបង្កើតដោយ AI",
+        "notif_ai_detected_body": "សូមប្រុងប្រយ័ត្ន — មាតិកាលើអេក្រង់របស់អ្នកទំនងជាបង្កើតដោយ AI។",
+        "notif_voice_scam_title": "ការជូនដំណឹងសំឡេង AI គួរឱ្យសង្ស័យ",
+        "notif_voice_scam_body": "ការហៅនេះបង្ហាញសញ្ញានៃសំឡេង AI ឬល្បិចបោកប្រាស់។",
+        "modal_ai_warning_title": "ការព្រមានអំពីមាតិកា AI",
+        "modal_ai_warning_body": "នេះត្រូវបានបង្កើតដោយ AI។ នេះអាចជាការបោកប្រាស់។",
+        "modal_take_me_back": "នាំខ្ញុំត្រឡប់ក្រោយ",
+        "modal_acknowledge_continue": "ទទួលស្គាល់ និងបន្ត"
+      }
+    },
+    {
+      "code": "lo",
+      "android_qualifier": "values-lo",
+      "name_en": "Lao",
+      "name_native": "ລາວ",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "ກວດພົບເນື້ອຫາທີ່ສ້າງໂດຍ AI",
+        "notif_ai_detected_body": "ລະມັດລະວັງ — ເນື້ອຫາເທິງໜ້າຈໍຂອງທ່ານເບິ່ງຄືວ່າສ້າງໂດຍ AI.",
+        "notif_voice_scam_title": "ແຈ້ງເຕືອນສຽງ AI ທີ່ໜ້າສົງໄສ",
+        "notif_voice_scam_body": "ສາຍນີ້ສະແດງສັນຍານຂອງສຽງ AI ຫຼືຮູບແບບການຫຼອກລວງ.",
+        "modal_ai_warning_title": "ຄຳເຕືອນເນື້ອຫາທີ່ສ້າງໂດຍ AI",
+        "modal_ai_warning_body": "ນີ້ຖືກສ້າງໂດຍ AI. ນີ້ອາດເປັນການຫຼອກລວງ.",
+        "modal_take_me_back": "ພາຂ້ອຍກັບຄືນ",
+        "modal_acknowledge_continue": "ຮັບຮູ້ ແລະ ດຳເນີນຕໍ່"
+      }
+    },
+    {
+      "code": "jv",
+      "android_qualifier": "values-jv",
+      "name_en": "Javanese",
+      "name_native": "Basa Jawa",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Konten Gawean AI Kadeteksi",
+        "notif_ai_detected_body": "Sing ati-ati — konten ing layar sampeyan katone digawe dening AI.",
+        "notif_voice_scam_title": "Pènget Swara AI Nyujanani",
+        "notif_voice_scam_body": "Telpon iki nuduhake tandha swara gawean AI utawa pola penipuan.",
+        "modal_ai_warning_title": "Pènget Konten Gawean AI",
+        "modal_ai_warning_body": "Iki digawe dening AI. Iki bisa uga penipuan.",
+        "modal_take_me_back": "Gawa Aku Bali",
+        "modal_acknowledge_continue": "Ngerteni & Terusake"
+      }
+    },
+    {
+      "code": "su",
+      "android_qualifier": "values-su",
+      "name_en": "Sundanese",
+      "name_native": "Basa Sunda",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Eusi Jieunan AI Kapanggih",
+        "notif_ai_detected_body": "Ati-ati — eusi dina layar anjeun katingalina dijieun ku AI.",
+        "notif_voice_scam_title": "Pépéling Sora AI Nyurigakeun",
+        "notif_voice_scam_body": "Telepon ieu nunjukkeun tanda sora jieunan AI atanapi pola panipuan.",
+        "modal_ai_warning_title": "Pépéling Eusi Jieunan AI",
+        "modal_ai_warning_body": "Ieu dijieun ku AI. Ieu tiasa janten panipuan.",
+        "modal_take_me_back": "Bawa Kuring Balik",
+        "modal_acknowledge_continue": "Ngartos & Teraskeun"
+      }
+    },
+    {
+      "code": "ceb",
+      "android_qualifier": "values-b+ceb",
+      "name_en": "Cebuano",
+      "name_native": "Cebuano",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Nakit-an nga Sulod nga Hinimo sa AI",
+        "notif_ai_detected_body": "Pagbantay — ang sulod sa imong screen morag hinimo sa AI.",
+        "notif_voice_scam_title": "Pasidaan sa Kadudahang Tingog sa AI",
+        "notif_voice_scam_body": "Kini nga tawag adunay timailhan sa tingog nga hinimo sa AI o pangilad.",
+        "modal_ai_warning_title": "Pasidaan sa Sulod nga Hinimo sa AI",
+        "modal_ai_warning_body": "Kini hinimo sa AI. Mahimong pangilad kini.",
+        "modal_take_me_back": "Ibalik Ko",
+        "modal_acknowledge_continue": "Sabta ug Padayon"
+      }
+    },
+    {
+      "code": "ilo",
+      "android_qualifier": "values-b+ilo",
+      "name_en": "Ilocano",
+      "name_native": "Ilokano",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Nasirpat a Linaon a Partuat ti AI",
+        "notif_ai_detected_body": "Agannadka — ti linaon iti screen mo ket kasla pinartuat ti AI.",
+        "notif_voice_scam_title": "Ballaag ti Makapagdudua a Timek ti AI",
+        "notif_voice_scam_body": "Daytoy nga awag ket addaan senyales ti timek ti AI wenno panangallilaw.",
+        "modal_ai_warning_title": "Ballaag iti Linaon a Partuat ti AI",
+        "modal_ai_warning_body": "Daytoy ket pinartuat ti AI. Mabalin a panangallilaw daytoy.",
+        "modal_take_me_back": "Isublinak",
+        "modal_acknowledge_continue": "Bigbigen ken Ituloy"
+      }
+    },
+    {
+      "code": "hmn",
+      "android_qualifier": "values-b+hmn",
+      "name_en": "Hmong",
+      "name_native": "Hmoob",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Pom Cov Ntsiab Lus Uas AI Tsim",
+        "notif_ai_detected_body": "Ceev faj — cov ntsiab lus saum koj lub npo zoo li yog AI tsim.",
+        "notif_voice_scam_title": "Ceeb Toom Suab AI Xyem Xyav",
+        "notif_voice_scam_body": "Qhov kev hu no muaj lub suab AI lossis cov cim dag ntxias.",
+        "modal_ai_warning_title": "Ceeb Toom Cov Ntsiab Lus AI Tsim",
+        "modal_ai_warning_body": "Qhov no yog AI tsim. Qhov no tej zaum yog kev dag ntxias.",
+        "modal_take_me_back": "Coj Kuv Rov Qab",
+        "modal_acknowledge_continue": "Paub Lawm Thiab Mus Ntxiv"
+      }
+    },
+    {
+      "code": "mn",
+      "android_qualifier": "values-mn",
+      "name_en": "Mongolian",
+      "name_native": "Монгол",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "AI үүсгэсэн контент илэрлээ",
+        "notif_ai_detected_body": "Болгоомжтой байгаарай — таны дэлгэц дээрх контент AI үүсгэсэн байж болзошгүй.",
+        "notif_voice_scam_title": "Сэжигтэй AI дуу хоолойн сэрэмжлүүлэг",
+        "notif_voice_scam_body": "Энэ дуудлагад AI дуу хоолой эсвэл залилангийн шинж тэмдэг илэрлээ.",
+        "modal_ai_warning_title": "AI үүсгэсэн контентын анхааруулга",
+        "modal_ai_warning_body": "Энэ бол AI-аар үүсгэсэн контент. Энэ нь залилан байж магадгүй.",
+        "modal_take_me_back": "Буцаах",
+        "modal_acknowledge_continue": "Ойлголоо, үргэлжлүүлэх"
+      }
+    },
+    {
+      "code": "bo",
+      "android_qualifier": "values-bo",
+      "name_en": "Tibetan",
+      "name_native": "བོད་སྐད",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "AI བཟོས་པའི་ནང་དོན་ཤེས་རྟོགས་བྱུང་།",
+        "notif_ai_detected_body": "གཟབ་གཟབ་གནང་རོགས — ཁྱེད་ཀྱི་བརྙན་ཤེལ་སྟེང་གི་ནང་དོན་དེ་ AI བཟོས་པ་འདྲ།",
+        "notif_voice_scam_title": "དོགས་གཞི་ཅན་གྱི་ AI སྒྲ་སྐད་ཉེན་བརྡ།",
+        "notif_voice_scam_body": "ཁ་པར་འདིའི་ནང་ AI སྒྲ་སྐད་དམ་མགོ་སྐོར་གྱི་རྟགས་མཚན་མངོན།",
+        "modal_ai_warning_title": "AI བཟོས་པའི་ནང་དོན་ཉེན་བརྡ།",
+        "modal_ai_warning_body": "འདི་ནི་ AI བཟོས་པ་ཡིན། འདི་མགོ་སྐོར་ཡིན་སྲིད།",
+        "modal_take_me_back": "ཕྱིར་ལོག་གནང་རོགས།",
+        "modal_acknowledge_continue": "ཤེས་རྟོགས་བྱུང་ཞིང་མུ་མཐུད།"
+      }
+    },
+    {
+      "code": "haw",
+      "android_qualifier": "values-b+haw",
+      "name_en": "Hawaiian",
+      "name_native": "ʻŌlelo Hawaiʻi",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "ʻIke ʻIa ka Maʻiʻo i Hana ʻIa e AI",
+        "notif_ai_detected_body": "E makaʻala — ua hana paha ʻia ka maʻiʻo ma kāu paleaka e AI.",
+        "notif_voice_scam_title": "Aʻo Leo AI Kānalua",
+        "notif_voice_scam_body": "Hōʻike kēia kelepona i nā hōʻailona o ka leo AI a i ʻole ka hoʻopunipuni.",
+        "modal_ai_warning_title": "Aʻo Maʻiʻo i Hana ʻIa e AI",
+        "modal_ai_warning_body": "Ua hana ʻia kēia e AI. He hoʻopunipuni paha kēia.",
+        "modal_take_me_back": "E Hoʻihoʻi Iaʻu",
+        "modal_acknowledge_continue": "Maopopo a Hoʻomau"
+      }
+    },
+    {
+      "code": "mi",
+      "android_qualifier": "values-mi",
+      "name_en": "Māori",
+      "name_native": "Te Reo Māori",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Kua Kitea he Ihirangi AI",
+        "notif_ai_detected_body": "Kia tūpato — ko te āhua nei nā te AI te ihirangi kei tō mata i hanga.",
+        "notif_voice_scam_title": "Whakatūpato Reo AI Hōhā",
+        "notif_voice_scam_body": "He tohu reo AI, tinihanga rānei kei tēnei waea.",
+        "modal_ai_warning_title": "Whakatūpato Ihirangi AI",
+        "modal_ai_warning_body": "Nā te AI tēnei i hanga. Tērā pea he tinihanga tēnei.",
+        "modal_take_me_back": "Whakahokia Ahau",
+        "modal_acknowledge_continue": "Whakaae me te Haere Tonu"
+      }
+    },
+    {
+      "code": "sm",
+      "android_qualifier": "values-sm",
+      "name_en": "Samoan",
+      "name_native": "Gagana Samoa",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Ua Maua Mea na Faia e le AI",
+        "notif_ai_detected_body": "Ia faʻaeteete — o mea i luga o lou mata e foliga mai na faia e le AI.",
+        "notif_voice_scam_title": "Lapataʻiga Leo AI Masalomia",
+        "notif_voice_scam_body": "O lenei valaʻau e faʻaalia ai faʻailoga o se leo AI poʻo se faʻavalea.",
+        "modal_ai_warning_title": "Lapataʻiga o Mea na Faia e le AI",
+        "modal_ai_warning_body": "O lenei mea na faia e le AI. Atonu o se faʻavalea lenei.",
+        "modal_take_me_back": "Toe Ave Aʻu i Tua",
+        "modal_acknowledge_continue": "Malamalama ma Faʻaauau"
+      }
+    },
+    {
+      "code": "hi",
+      "android_qualifier": "values-hi",
+      "name_en": "Hindi",
+      "name_native": "हिन्दी",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "AI-निर्मित सामग्री का पता चला",
+        "notif_ai_detected_body": "सावधान रहें — आपकी स्क्रीन की सामग्री AI द्वारा निर्मित प्रतीत होती है।",
+        "notif_voice_scam_title": "संदिग्ध AI आवाज़ की चेतावनी",
+        "notif_voice_scam_body": "इस कॉल में AI आवाज़ या धोखाधड़ी के पैटर्न के संकेत हैं।",
+        "modal_ai_warning_title": "AI-निर्मित सामग्री की चेतावनी",
+        "modal_ai_warning_body": "यह AI द्वारा बनाया गया है। यह धोखाधड़ी हो सकती है।",
+        "modal_take_me_back": "मुझे वापस ले चलें",
+        "modal_acknowledge_continue": "समझें और जारी रखें"
+      }
+    },
+    {
+      "code": "bn",
+      "android_qualifier": "values-bn",
+      "name_en": "Bengali",
+      "name_native": "বাংলা",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "AI-তৈরি বিষয়বস্তু শনাক্ত হয়েছে",
+        "notif_ai_detected_body": "সতর্ক থাকুন — আপনার স্ক্রিনের বিষয়বস্তু AI দিয়ে তৈরি বলে মনে হচ্ছে।",
+        "notif_voice_scam_title": "সন্দেহজনক AI কণ্ঠস্বর সতর্কতা",
+        "notif_voice_scam_body": "এই কলটিতে AI কণ্ঠস্বর বা প্রতারণার লক্ষণ দেখা যাচ্ছে।",
+        "modal_ai_warning_title": "AI-তৈরি বিষয়বস্তুর সতর্কতা",
+        "modal_ai_warning_body": "এটি AI দ্বারা তৈরি। এটি একটি প্রতারণা হতে পারে।",
+        "modal_take_me_back": "আমাকে ফিরিয়ে নিন",
+        "modal_acknowledge_continue": "বুঝেছি ও চালিয়ে যান"
+      }
+    },
+    {
+      "code": "pa",
+      "android_qualifier": "values-pa",
+      "name_en": "Punjabi (Gurmukhi)",
+      "name_native": "ਪੰਜਾਬੀ",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "AI-ਬਣਾਈ ਸਮੱਗਰੀ ਮਿਲੀ",
+        "notif_ai_detected_body": "ਸਾਵਧਾਨ ਰਹੋ — ਤੁਹਾਡੀ ਸਕ੍ਰੀਨ ਦੀ ਸਮੱਗਰੀ AI ਦੁਆਰਾ ਬਣਾਈ ਲੱਗਦੀ ਹੈ।",
+        "notif_voice_scam_title": "ਸ਼ੱਕੀ AI ਆਵਾਜ਼ ਚੇਤਾਵਨੀ",
+        "notif_voice_scam_body": "ਇਸ ਕਾਲ ਵਿੱਚ AI ਆਵਾਜ਼ ਜਾਂ ਧੋਖਾਧੜੀ ਦੇ ਸੰਕੇਤ ਹਨ।",
+        "modal_ai_warning_title": "AI-ਬਣਾਈ ਸਮੱਗਰੀ ਦੀ ਚੇਤਾਵਨੀ",
+        "modal_ai_warning_body": "ਇਹ AI ਦੁਆਰਾ ਬਣਾਇਆ ਗਿਆ ਹੈ। ਇਹ ਧੋਖਾਧੜੀ ਹੋ ਸਕਦੀ ਹੈ।",
+        "modal_take_me_back": "ਮੈਨੂੰ ਵਾਪਸ ਲੈ ਜਾਓ",
+        "modal_acknowledge_continue": "ਸਮਝੋ ਅਤੇ ਜਾਰੀ ਰੱਖੋ"
+      }
+    },
+    {
+      "code": "pa-Arab",
+      "android_qualifier": "values-b+pa+Arab",
+      "name_en": "Punjabi (Shahmukhi)",
+      "name_native": "پنجابی (شاہ مکھی)",
+      "rtl": true,
+      "alerts": {
+        "notif_ai_detected_title": "AI توں بنیا مواد لبھیا",
+        "notif_ai_detected_body": "خبردار رہو — تہاڈی سکرین دا مواد AI توں بنیا لگدا اے۔",
+        "notif_voice_scam_title": "مشکوک AI آواز دا الرٹ",
+        "notif_voice_scam_body": "ایس کال وچ AI آواز یا دھوکے دیاں نشانیاں نیں۔",
+        "modal_ai_warning_title": "AI توں بنے مواد دی تنبیہ",
+        "modal_ai_warning_body": "ایہہ AI توں بنیا اے۔ ایہہ دھوکا ہو سکدا اے۔",
+        "modal_take_me_back": "مینوں واپس لے جاؤ",
+        "modal_acknowledge_continue": "سمجھو تے جاری رکھو"
+      }
+    },
+    {
+      "code": "mr",
+      "android_qualifier": "values-mr",
+      "name_en": "Marathi",
+      "name_native": "मराठी",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "AI-निर्मित सामग्री आढळली",
+        "notif_ai_detected_body": "सावध रहा — तुमच्या स्क्रीनवरील सामग्री AI ने तयार केलेली दिसते.",
+        "notif_voice_scam_title": "संशयास्पद AI आवाज सूचना",
+        "notif_voice_scam_body": "या कॉलमध्ये AI आवाज किंवा फसवणुकीच्या पॅटर्नची चिन्हे आहेत.",
+        "modal_ai_warning_title": "AI-निर्मित सामग्रीचा इशारा",
+        "modal_ai_warning_body": "हे AI ने तयार केले आहे. ही फसवणूक असू शकते.",
+        "modal_take_me_back": "मला परत न्या",
+        "modal_acknowledge_continue": "स्वीकारा आणि पुढे जा"
+      }
+    },
+    {
+      "code": "te",
+      "android_qualifier": "values-te",
+      "name_en": "Telugu",
+      "name_native": "తెలుగు",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "AI-రూపొందించిన కంటెంట్ గుర్తించబడింది",
+        "notif_ai_detected_body": "జాగ్రత్తగా ఉండండి — మీ స్క్రీన్‌పై ఉన్న కంటెంట్ AI తయారు చేసినట్లు కనిపిస్తోంది.",
+        "notif_voice_scam_title": "అనుమానాస్పద AI వాయిస్ హెచ్చరిక",
+        "notif_voice_scam_body": "ఈ కాల్‌లో AI వాయిస్ లేదా మోసం సంకేతాలు కనిపిస్తున్నాయి.",
+        "modal_ai_warning_title": "AI-రూపొందించిన కంటెంట్ హెచ్చరిక",
+        "modal_ai_warning_body": "ఇది AI చే రూపొందించబడింది. ఇది మోసం కావచ్చు.",
+        "modal_take_me_back": "నన్ను వెనక్కి తీసుకెళ్లండి",
+        "modal_acknowledge_continue": "అర్థమైంది & కొనసాగించండి"
+      }
+    },
+    {
+      "code": "ta",
+      "android_qualifier": "values-ta",
+      "name_en": "Tamil",
+      "name_native": "தமிழ்",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "AI உருவாக்கிய உள்ளடக்கம் கண்டறியப்பட்டது",
+        "notif_ai_detected_body": "கவனமாக இருங்கள் — உங்கள் திரையில் உள்ள உள்ளடக்கம் AI உருவாக்கியதாகத் தெரிகிறது.",
+        "notif_voice_scam_title": "சந்தேகத்திற்குரிய AI குரல் எச்சரிக்கை",
+        "notif_voice_scam_body": "இந்த அழைப்பில் AI குரல் அல்லது மோசடி அறிகுறிகள் உள்ளன.",
+        "modal_ai_warning_title": "AI உருவாக்கிய உள்ளடக்க எச்சரிக்கை",
+        "modal_ai_warning_body": "இது AI ஆல் உருவாக்கப்பட்டது. இது ஒரு மோசடியாக இருக்கலாம்.",
+        "modal_take_me_back": "என்னைத் திரும்ப அழைத்துச் செல்",
+        "modal_acknowledge_continue": "ஒப்புக்கொண்டு தொடரவும்"
+      }
+    },
+    {
+      "code": "gu",
+      "android_qualifier": "values-gu",
+      "name_en": "Gujarati",
+      "name_native": "ગુજરાતી",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "AI-નિર્મિત સામગ્રી મળી આવી",
+        "notif_ai_detected_body": "સાવચેત રહો — તમારી સ્ક્રીન પરની સામગ્રી AI દ્વારા બનાવેલી જણાય છે.",
+        "notif_voice_scam_title": "શંકાસ્પદ AI અવાજની ચેતવણી",
+        "notif_voice_scam_body": "આ કૉલમાં AI અવાજ અથવા છેતરપિંડીના સંકેતો દેખાય છે.",
+        "modal_ai_warning_title": "AI-નિર્મિત સામગ્રીની ચેતવણી",
+        "modal_ai_warning_body": "આ AI દ્વારા બનાવેલ છે. આ છેતરપિંડી હોઈ શકે છે.",
+        "modal_take_me_back": "મને પાછા લઈ જાઓ",
+        "modal_acknowledge_continue": "સમજો અને ચાલુ રાખો"
+      }
+    },
+    {
+      "code": "kn",
+      "android_qualifier": "values-kn",
+      "name_en": "Kannada",
+      "name_native": "ಕನ್ನಡ",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "AI-ರಚಿಸಿದ ವಿಷಯ ಪತ್ತೆಯಾಗಿದೆ",
+        "notif_ai_detected_body": "ಜಾಗರೂಕರಾಗಿರಿ — ನಿಮ್ಮ ಪರದೆಯ ಮೇಲಿನ ವಿಷಯವು AI ರಚಿಸಿದಂತೆ ತೋರುತ್ತದೆ.",
+        "notif_voice_scam_title": "ಅನುಮಾನಾಸ್ಪದ AI ಧ್ವನಿ ಎಚ್ಚರಿಕೆ",
+        "notif_voice_scam_body": "ಈ ಕರೆಯಲ್ಲಿ AI ಧ್ವನಿ ಅಥವಾ ವಂಚನೆಯ ಲಕ್ಷಣಗಳು ಕಂಡುಬಂದಿವೆ.",
+        "modal_ai_warning_title": "AI-ರಚಿಸಿದ ವಿಷಯದ ಎಚ್ಚರಿಕೆ",
+        "modal_ai_warning_body": "ಇದು AI ನಿಂದ ರಚಿಸಲ್ಪಟ್ಟಿದೆ. ಇದು ವಂಚನೆಯಾಗಿರಬಹುದು.",
+        "modal_take_me_back": "ನನ್ನನ್ನು ಹಿಂದಕ್ಕೆ ಕರೆದೊಯ್ಯಿರಿ",
+        "modal_acknowledge_continue": "ಒಪ್ಪಿ ಮತ್ತು ಮುಂದುವರಿಸಿ"
+      }
+    },
+    {
+      "code": "ml",
+      "android_qualifier": "values-ml",
+      "name_en": "Malayalam",
+      "name_native": "മലയാളം",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "AI നിർമ്മിച്ച ഉള്ളടക്കം കണ്ടെത്തി",
+        "notif_ai_detected_body": "ശ്രദ്ധിക്കുക — നിങ്ങളുടെ സ്ക്രീനിലെ ഉള്ളടക്കം AI നിർമ്മിച്ചതാണെന്ന് തോന്നുന്നു.",
+        "notif_voice_scam_title": "സംശയാസ്പദമായ AI ശബ്ദ മുന്നറിയിപ്പ്",
+        "notif_voice_scam_body": "ഈ കോളിൽ AI ശബ്ദത്തിന്റെയോ തട്ടിപ്പിന്റെയോ ലക്ഷണങ്ങളുണ്ട്.",
+        "modal_ai_warning_title": "AI നിർമ്മിച്ച ഉള്ളടക്ക മുന്നറിയിപ്പ്",
+        "modal_ai_warning_body": "ഇത് AI നിർമ്മിച്ചതാണ്. ഇത് ഒരു തട്ടിപ്പായിരിക്കാം.",
+        "modal_take_me_back": "എന്നെ തിരികെ കൊണ്ടുപോകൂ",
+        "modal_acknowledge_continue": "മനസ്സിലാക്കി തുടരുക"
+      }
+    },
+    {
+      "code": "or",
+      "android_qualifier": "values-or",
+      "name_en": "Odia",
+      "name_native": "ଓଡ଼ିଆ",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "AI-ନିର୍ମିତ ବିଷୟବସ୍ତୁ ଚିହ୍ନଟ ହୋଇଛି",
+        "notif_ai_detected_body": "ସତର୍କ ରୁହନ୍ତୁ — ଆପଣଙ୍କ ସ୍କ୍ରିନର ବିଷୟବସ୍ତୁ AI ଦ୍ୱାରା ନିର୍ମିତ ମନେହୁଏ।",
+        "notif_voice_scam_title": "ସନ୍ଦେହଜନକ AI ସ୍ୱର ସତର୍କତା",
+        "notif_voice_scam_body": "ଏହି କଲରେ AI ସ୍ୱର କିମ୍ବା ଠକାମିର ଲକ୍ଷଣ ଦେଖାଯାଉଛି।",
+        "modal_ai_warning_title": "AI-ନିର୍ମିତ ବିଷୟବସ୍ତୁ ଚେତାବନୀ",
+        "modal_ai_warning_body": "ଏହା AI ଦ୍ୱାରା ତିଆରି। ଏହା ଏକ ଠକାମି ହୋଇପାରେ।",
+        "modal_take_me_back": "ମୋତେ ଫେରାଇ ନିଅନ୍ତୁ",
+        "modal_acknowledge_continue": "ବୁଝିଲି ଓ ଆଗକୁ ବଢ଼ନ୍ତୁ"
+      }
+    },
+    {
+      "code": "as",
+      "android_qualifier": "values-as",
+      "name_en": "Assamese",
+      "name_native": "অসমীয়া",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "AI-সৃষ্ট সমল চিনাক্ত হৈছে",
+        "notif_ai_detected_body": "সাৱধান হওক — আপোনাৰ স্ক্ৰীণৰ সমল AI দ্বাৰা নিৰ্মিত যেন লাগিছে।",
+        "notif_voice_scam_title": "সন্দেহজনক AI কণ্ঠ সতৰ্কবাণী",
+        "notif_voice_scam_body": "এই কলটোত AI কণ্ঠ বা প্ৰৱঞ্চনাৰ লক্ষণ দেখা গৈছে।",
+        "modal_ai_warning_title": "AI-সৃষ্ট সমলৰ সতৰ্কবাণী",
+        "modal_ai_warning_body": "এইটো AI দ্বাৰা তৈয়াৰ কৰা হৈছে। এইটো প্ৰৱঞ্চনা হ'ব পাৰে।",
+        "modal_take_me_back": "মোক ঘূৰাই নিয়ক",
+        "modal_acknowledge_continue": "স্বীকাৰ কৰি আগবাঢ়ক"
+      }
+    },
+    {
+      "code": "ne",
+      "android_qualifier": "values-ne",
+      "name_en": "Nepali",
+      "name_native": "नेपाली",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "AI-निर्मित सामग्री फेला पर्‍यो",
+        "notif_ai_detected_body": "सावधान रहनुहोस् — तपाईंको स्क्रिनको सामग्री AI द्वारा बनाइएको देखिन्छ।",
+        "notif_voice_scam_title": "शङ्कास्पद AI आवाज चेतावनी",
+        "notif_voice_scam_body": "यो कलमा AI आवाज वा ठगीको लक्षण देखिएको छ।",
+        "modal_ai_warning_title": "AI-निर्मित सामग्री चेतावनी",
+        "modal_ai_warning_body": "यो AI द्वारा बनाइएको हो। यो ठगी हुन सक्छ।",
+        "modal_take_me_back": "मलाई फिर्ता लैजानुहोस्",
+        "modal_acknowledge_continue": "बुझें र जारी राख्नुहोस्"
+      }
+    },
+    {
+      "code": "si",
+      "android_qualifier": "values-si",
+      "name_en": "Sinhala",
+      "name_native": "සිංහල",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "AI නිර්මාණය කළ අන්තර්ගතය හඳුනාගත්තා",
+        "notif_ai_detected_body": "ප්‍රවේශම් වන්න — ඔබේ තිරයේ අන්තර්ගතය AI මගින් නිර්මාණය කළ බව පෙනේ.",
+        "notif_voice_scam_title": "සැකසහිත AI හඬ අනතුරු ඇඟවීම",
+        "notif_voice_scam_body": "මෙම ඇමතුමේ AI හඬක් හෝ වංචා රටාවක ලක්ෂණ පෙන්වයි.",
+        "modal_ai_warning_title": "AI නිර්මාණය කළ අන්තර්ගත අනතුරු ඇඟවීම",
+        "modal_ai_warning_body": "මෙය AI මගින් නිර්මාණය කර ඇත. මෙය වංචාවක් විය හැකිය.",
+        "modal_take_me_back": "මා ආපසු ගෙන යන්න",
+        "modal_acknowledge_continue": "පිළිගෙන ඉදිරියට යන්න"
+      }
+    },
+    {
+      "code": "bho",
+      "android_qualifier": "values-b+bho",
+      "name_en": "Bhojpuri",
+      "name_native": "भोजपुरी",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "AI से बनल सामग्री मिलल",
+        "notif_ai_detected_body": "सावधान रहीं — रउआ स्क्रीन के सामग्री AI से बनल लागत बा।",
+        "notif_voice_scam_title": "संदिग्ध AI आवाज चेतावनी",
+        "notif_voice_scam_body": "ई कॉल में AI आवाज भा धोखाधड़ी के लक्षण बा।",
+        "modal_ai_warning_title": "AI से बनल सामग्री के चेतावनी",
+        "modal_ai_warning_body": "ई AI से बनल बा। ई धोखाधड़ी हो सकेला।",
+        "modal_take_me_back": "हमरा के वापस ले चलीं",
+        "modal_acknowledge_continue": "समझीं आ आगे बढ़ीं"
+      }
+    },
+    {
+      "code": "mai",
+      "android_qualifier": "values-b+mai",
+      "name_en": "Maithili",
+      "name_native": "मैथिली",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "AI-निर्मित सामग्री भेटल",
+        "notif_ai_detected_body": "सावधान रहू — अहाँक स्क्रीनक सामग्री AI द्वारा बनल बुझाइत अछि।",
+        "notif_voice_scam_title": "संदिग्ध AI आवाज चेतावनी",
+        "notif_voice_scam_body": "ई कॉल मे AI आवाज वा ठगीक संकेत देखाइत अछि।",
+        "modal_ai_warning_title": "AI-निर्मित सामग्री चेतावनी",
+        "modal_ai_warning_body": "ई AI द्वारा बनाओल गेल अछि। ई ठगी भऽ सकैत अछि।",
+        "modal_take_me_back": "हमरा वापस लऽ चलू",
+        "modal_acknowledge_continue": "बुझि कऽ आगू बढ़ू"
+      }
+    },
+    {
+      "code": "kok",
+      "android_qualifier": "values-b+kok",
+      "name_en": "Konkani",
+      "name_native": "कोंकणी",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "AI-निर्मित मजकूर सांपडलो",
+        "notif_ai_detected_body": "सावध रावचें — तुमच्या स्क्रीनावयलो मजकूर AI न तयार केल्लो दिसता.",
+        "notif_voice_scam_title": "संशयास्पद AI आवाज शिटकावणी",
+        "notif_voice_scam_body": "ह्या कॉलांत AI आवाज वा फटवणुकीचीं लक्षणां दिसतात.",
+        "modal_ai_warning_title": "AI-निर्मित मजकूर शिटकावणी",
+        "modal_ai_warning_body": "हें AI न तयार केलां. ही फटवणूक आसूं येता.",
+        "modal_take_me_back": "म्हाका परत व्हरचें",
+        "modal_acknowledge_continue": "समजून मुखार वचात"
+      }
+    },
+    {
+      "code": "doi",
+      "android_qualifier": "values-b+doi",
+      "name_en": "Dogri",
+      "name_native": "डोगरी",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "AI-बनाई सामग्री लब्भी",
+        "notif_ai_detected_body": "सावधान रवो — तुंदी स्क्रीन दी सामग्री AI दी बनाई लगदी ऐ।",
+        "notif_voice_scam_title": "शक्की AI अवाज़ चेतावनी",
+        "notif_voice_scam_body": "इस कॉल च AI अवाज़ जां ठगी दे लक्षण दिक्खदे न।",
+        "modal_ai_warning_title": "AI-बनाई सामग्री दी चेतावनी",
+        "modal_ai_warning_body": "एह् AI ने बनाया ऐ। एह् ठगी होई सकदी ऐ।",
+        "modal_take_me_back": "मिगी वापस लै चलो",
+        "modal_acknowledge_continue": "समझो ते जारी रक्खो"
+      }
+    },
+    {
+      "code": "sa",
+      "android_qualifier": "values-sa",
+      "name_en": "Sanskrit",
+      "name_native": "संस्कृतम्",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "AI-निर्मितविषयः ज्ञातः",
+        "notif_ai_detected_body": "सावधानं भवतु — भवतः पटलस्य विषयः AI-निर्मितः इव प्रतीयते।",
+        "notif_voice_scam_title": "सन्दिग्ध-AI-वाणि-सूचना",
+        "notif_voice_scam_body": "अस्मिन् आह्वाने AI-वाण्याः वञ्चनस्य वा लक्षणानि दृश्यन्ते।",
+        "modal_ai_warning_title": "AI-निर्मितविषय-चेतावनी",
+        "modal_ai_warning_body": "एतत् AI-निर्मितम् अस्ति। एतत् वञ्चनं भवितुम् अर्हति।",
+        "modal_take_me_back": "मां प्रतिनयतु",
+        "modal_acknowledge_continue": "स्वीकृत्य अग्रे गच्छतु"
+      }
+    },
+    {
+      "code": "mni",
+      "android_qualifier": "values-b+mni",
+      "name_en": "Manipuri (Meitei)",
+      "name_native": "ꯃꯩꯇꯩꯂꯣꯟ",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "AI ꯅꯥ ꯁꯦꯝꯕꯥ ꯄꯣꯠꯁꯛ ꯊꯦꯡꯅꯔꯦ",
+        "notif_ai_detected_body": "ꯆꯦꯛꯁꯤꯟꯕꯤꯌꯨ — ꯅꯍꯥꯛꯀꯤ ꯁ꯭ꯀ꯭ꯔꯤꯟꯗꯥ ꯂꯩꯔꯤꯕꯥ ꯑꯁꯤ AI ꯅꯥ ꯁꯦꯝꯕꯥ ꯃꯥꯜꯂꯤ꯫",
+        "notif_voice_scam_title": "ꯆꯤꯡꯅꯅꯤꯡꯉꯥꯏ AI ꯈꯣꯟꯖꯦꯜ ꯆꯦꯛꯁꯤꯟꯋꯥ",
+        "notif_voice_scam_body": "ꯀꯣꯜ ꯑꯁꯤꯗꯥ AI ꯈꯣꯟꯖꯦꯜ ꯅꯠꯇ꯭ꯔꯒꯥ ꯅꯝꯊꯥꯛꯀꯤ ꯈꯨꯗꯝ ꯎꯔꯤ꯫",
+        "modal_ai_warning_title": "AI ꯅꯥ ꯁꯦꯝꯕꯥ ꯄꯣꯠꯁꯛꯀꯤ ꯆꯦꯛꯁꯤꯟꯋꯥ",
+        "modal_ai_warning_body": "ꯃꯁꯤ AI ꯅꯥ ꯁꯦꯝꯕꯅꯤ꯫ ꯃꯁꯤ ꯅꯝꯊꯥꯛ ꯑꯣꯏꯕꯥ ꯌꯥꯏ꯫",
+        "modal_take_me_back": "ꯑꯩꯕꯨ ꯍꯟꯖꯤꯜꯂꯨ",
+        "modal_acknowledge_continue": "ꯈꯪꯂꯦ ꯑꯃꯁꯨꯡ ꯃꯈꯥ ꯆꯠꯊꯧ"
+      }
+    },
+    {
+      "code": "lus",
+      "android_qualifier": "values-b+lus",
+      "name_en": "Mizo",
+      "name_native": "Mizo ṭawng",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "AI Siam Thil Hmuhchhuah A Ni",
+        "notif_ai_detected_body": "Fimkhur rawh — i screen-a thil awm hi AI siam niin a lang.",
+        "notif_voice_scam_title": "AI Aw Rinhlelhawm Hriattirna",
+        "notif_voice_scam_body": "He call hian AI aw emaw inbumna zia a keng tel a ni.",
+        "modal_ai_warning_title": "AI Siam Thil Vaukhanna",
+        "modal_ai_warning_body": "Hei hi AI siam a ni. Hei hi inbumna a ni thei.",
+        "modal_take_me_back": "Min Kirpui Rawh",
+        "modal_acknowledge_continue": "Hrechiangin Chhunzawm Rawh"
+      }
+    },
+    {
+      "code": "sat",
+      "android_qualifier": "values-b+sat",
+      "name_en": "Santali",
+      "name_native": "ᱥᱟᱱᱛᱟᱲᱤ",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "AI ᱛᱮ ᱵᱮᱱᱟᱣ ᱡᱤᱱᱤᱥ ᱧᱟᱢ ᱮᱱᱟ",
+        "notif_ai_detected_body": "ᱦᱩᱥᱤᱭᱟᱹᱨ ᱛᱟᱦᱮᱸᱱ ᱢᱮ — ᱟᱢᱟᱜ ᱥᱠᱨᱤᱱ ᱨᱮᱱᱟᱜ ᱡᱤᱱᱤᱥ AI ᱛᱮ ᱵᱮᱱᱟᱣ ᱞᱮᱠᱟ ᱧᱮᱞᱚᱜ ᱠᱟᱱᱟ᱾",
+        "notif_voice_scam_title": "ᱥᱚᱱᱫᱮᱦᱚ ᱟᱱ AI ᱟᱲᱟᱝ ᱥᱚᱛᱚᱨᱠᱚ",
+        "notif_voice_scam_body": "ᱱᱚᱣᱟ ᱠᱚᱞ ᱨᱮ AI ᱟᱲᱟᱝ ᱥᱮ ᱮᱲᱮ ᱨᱮᱱᱟᱜ ᱪᱤᱱᱦᱟᱹ ᱢᱮᱱᱟᱜᱼᱟ᱾",
+        "modal_ai_warning_title": "AI ᱛᱮ ᱵᱮᱱᱟᱣ ᱡᱤᱱᱤᱥ ᱪᱮᱛᱟᱣᱱᱤ",
+        "modal_ai_warning_body": "ᱱᱚᱣᱟ ᱫᱚ AI ᱛᱮ ᱵᱮᱱᱟᱣ ᱟᱠᱟᱱᱟ᱾ ᱱᱚᱣᱟ ᱫᱚ ᱮᱲᱮ ᱦᱩᱭ ᱫᱟᱲᱮᱭᱟᱜᱼᱟ᱾",
+        "modal_take_me_back": "ᱤᱧ ᱛᱟᱭᱚᱢ ᱤᱫᱤᱭᱤᱧ ᱢᱮ",
+        "modal_acknowledge_continue": "ᱵᱩᱡᱷᱟᱹᱣ ᱠᱟᱛᱮ ᱞᱟᱦᱟᱜ ᱢᱮ"
+      }
+    },
+    {
+      "code": "ar",
+      "android_qualifier": "values-ar",
+      "name_en": "Arabic",
+      "name_native": "العربية",
+      "rtl": true,
+      "alerts": {
+        "notif_ai_detected_title": "تم اكتشاف محتوى مُنشأ بالذكاء الاصطناعي",
+        "notif_ai_detected_body": "انتبه — يبدو أن المحتوى المعروض على شاشتك مُنشأ بالذكاء الاصطناعي.",
+        "notif_voice_scam_title": "تنبيه صوت ذكاء اصطناعي مشبوه",
+        "notif_voice_scam_body": "تُظهر هذه المكالمة علامات صوت مُولَّد بالذكاء الاصطناعي أو نمط احتيال.",
+        "modal_ai_warning_title": "تحذير: محتوى مُنشأ بالذكاء الاصطناعي",
+        "modal_ai_warning_body": "هذا المحتوى مُنشأ بالذكاء الاصطناعي. قد يكون هذا احتيالاً.",
+        "modal_take_me_back": "أعدني للخلف",
+        "modal_acknowledge_continue": "أقرّ بذلك والمتابعة"
+      }
+    },
+    {
+      "code": "he",
+      "android_qualifier": "values-he",
+      "name_en": "Hebrew",
+      "name_native": "עברית",
+      "rtl": true,
+      "alerts": {
+        "notif_ai_detected_title": "זוהה תוכן שנוצר בבינה מלאכותית",
+        "notif_ai_detected_body": "שימו לב — התוכן על המסך שלכם נראה שנוצר באמצעות בינה מלאכותית.",
+        "notif_voice_scam_title": "התראת קול AI חשוד",
+        "notif_voice_scam_body": "שיחה זו מציגה סימנים של קול שנוצר ב-AI או דפוס הונאה.",
+        "modal_ai_warning_title": "אזהרת תוכן שנוצר בבינה מלאכותית",
+        "modal_ai_warning_body": "תוכן זה נוצר על ידי בינה מלאכותית. ייתכן שמדובר בהונאה.",
+        "modal_take_me_back": "החזר אותי אחורה",
+        "modal_acknowledge_continue": "אשר והמשך"
+      }
+    },
+    {
+      "code": "ur",
+      "android_qualifier": "values-ur",
+      "name_en": "Urdu",
+      "name_native": "اردو",
+      "rtl": true,
+      "alerts": {
+        "notif_ai_detected_title": "AI سے تیار کردہ مواد کا پتا چلا",
+        "notif_ai_detected_body": "محتاط رہیں — آپ کی اسکرین پر موجود مواد AI سے بنا ہوا معلوم ہوتا ہے۔",
+        "notif_voice_scam_title": "مشکوک AI آواز کا الرٹ",
+        "notif_voice_scam_body": "اس کال میں AI سے بنی آواز یا دھوکہ دہی کے آثار پائے گئے ہیں۔",
+        "modal_ai_warning_title": "AI سے تیار کردہ مواد کی تنبیہ",
+        "modal_ai_warning_body": "یہ AI سے تیار کیا گیا ہے۔ یہ دھوکہ دہی ہو سکتی ہے۔",
+        "modal_take_me_back": "مجھے واپس لے جائیں",
+        "modal_acknowledge_continue": "سمجھ لیا اور جاری رکھیں"
+      }
+    },
+    {
+      "code": "fa",
+      "android_qualifier": "values-fa",
+      "name_en": "Persian",
+      "name_native": "فارسی",
+      "rtl": true,
+      "alerts": {
+        "notif_ai_detected_title": "محتوای ساخته‌شده با هوش مصنوعی شناسایی شد",
+        "notif_ai_detected_body": "مراقب باشید — به نظر می‌رسد محتوای صفحه شما با هوش مصنوعی ساخته شده است.",
+        "notif_voice_scam_title": "هشدار صدای مشکوک هوش مصنوعی",
+        "notif_voice_scam_body": "این تماس نشانه‌هایی از صدای ساخته‌شده با هوش مصنوعی یا الگوی کلاهبرداری دارد.",
+        "modal_ai_warning_title": "هشدار محتوای هوش مصنوعی",
+        "modal_ai_warning_body": "این محتوا با هوش مصنوعی ساخته شده است. ممکن است کلاهبرداری باشد.",
+        "modal_take_me_back": "مرا برگردان",
+        "modal_acknowledge_continue": "می‌پذیرم و ادامه می‌دهم"
+      }
+    },
+    {
+      "code": "ps",
+      "android_qualifier": "values-ps",
+      "name_en": "Pashto",
+      "name_native": "پښتو",
+      "rtl": true,
+      "alerts": {
+        "notif_ai_detected_title": "د AI جوړ شوی منځپانګه وموندل شوه",
+        "notif_ai_detected_body": "پام کوئ — ستاسو پر سکرین منځپانګه د AI له خوا جوړه شوې ښکاري.",
+        "notif_voice_scam_title": "د مشکوک AI غږ خبرداری",
+        "notif_voice_scam_body": "دا زنګ د AI غږ یا د درغلۍ نښې ښيي.",
+        "modal_ai_warning_title": "د AI منځپانګې خبرداری",
+        "modal_ai_warning_body": "دا د AI له خوا جوړ شوی دی. دا کېدای شي درغلي وي.",
+        "modal_take_me_back": "ما بېرته بوځئ",
+        "modal_acknowledge_continue": "منم او دوام ورکوم"
+      }
+    },
+    {
+      "code": "sd",
+      "android_qualifier": "values-sd",
+      "name_en": "Sindhi",
+      "name_native": "سنڌي",
+      "rtl": true,
+      "alerts": {
+        "notif_ai_detected_title": "AI سان ٺهيل مواد مليو",
+        "notif_ai_detected_body": "خبردار رهو — توهان جي اسڪرين تي مواد AI سان ٺهيل لڳي ٿو.",
+        "notif_voice_scam_title": "شڪي AI آواز جو الرٽ",
+        "notif_voice_scam_body": "هن ڪال ۾ AI آواز يا دوکي جون نشانيون آهن.",
+        "modal_ai_warning_title": "AI مواد جي خبرداري",
+        "modal_ai_warning_body": "هي AI سان ٺاهيو ويو آهي. هي دوکو ٿي سگهي ٿو.",
+        "modal_take_me_back": "مون کي واپس وٺي هلو",
+        "modal_acknowledge_continue": "سمجهي ورتو ۽ جاري رکو"
+      }
+    },
+    {
+      "code": "ug",
+      "android_qualifier": "values-ug",
+      "name_en": "Uyghur",
+      "name_native": "ئۇيغۇرچە",
+      "rtl": true,
+      "alerts": {
+        "notif_ai_detected_title": "AI ھاسىل قىلغان مەزمۇن بايقالدى",
+        "notif_ai_detected_body": "ئېھتىيات قىلىڭ — ئېكرانىڭىزدىكى مەزمۇن AI تەرىپىدىن ياسالغاندەك قىلىدۇ.",
+        "notif_voice_scam_title": "گۇمانلىق AI ئاۋاز ئاگاھلاندۇرۇشى",
+        "notif_voice_scam_body": "بۇ تېلېفوندا AI ئاۋازى ياكى ئالدامچىلىق ئالامەتلىرى كۆرۈلدى.",
+        "modal_ai_warning_title": "AI مەزمۇن ئاگاھلاندۇرۇشى",
+        "modal_ai_warning_body": "بۇ AI تەرىپىدىن ياسالغان. بۇ ئالدامچىلىق بولۇشى مۇمكىن.",
+        "modal_take_me_back": "مېنى قايتۇرۇپ كەت",
+        "modal_acknowledge_continue": "بىلدىم ۋە داۋاملاشتۇر"
+      }
+    },
+    {
+      "code": "ku",
+      "android_qualifier": "values-ku",
+      "name_en": "Kurdish (Sorani)",
+      "name_native": "کوردی",
+      "rtl": true,
+      "alerts": {
+        "notif_ai_detected_title": "ناوەڕۆکی دروستکراو بە AI دۆزرایەوە",
+        "notif_ai_detected_body": "وریابە — ناوەڕۆکی سەر شاشەکەت وا دەردەکەوێت بە AI دروستکرابێت.",
+        "notif_voice_scam_title": "ئاگادارکردنەوەی دەنگی AI گوماناوی",
+        "notif_voice_scam_body": "ئەم پەیوەندییە نیشانەکانی دەنگی AI یان فێڵبازی تێدایە.",
+        "modal_ai_warning_title": "ئاگاداری ناوەڕۆکی AI",
+        "modal_ai_warning_body": "ئەمە بە AI دروستکراوە. لەوانەیە ئەمە فێڵبازی بێت.",
+        "modal_take_me_back": "بمگەڕێنەوە دواوە",
+        "modal_acknowledge_continue": "تێگەیشتم و بەردەوام بە"
+      }
+    },
+    {
+      "code": "yi",
+      "android_qualifier": "values-yi",
+      "name_en": "Yiddish",
+      "name_native": "ייִדיש",
+      "rtl": true,
+      "alerts": {
+        "notif_ai_detected_title": "AI-געמאַכטער אינהאַלט געפֿונען",
+        "notif_ai_detected_body": "זײַט פֿאָרזיכטיק — דער אינהאַלט אויף אײַער עקראַן זעט אויס ווי געמאַכט פֿון AI.",
+        "notif_voice_scam_title": "פֿאַרדעכטיקע AI-שטימע וואָרענונג",
+        "notif_voice_scam_body": "דער רוף ווײַזט סימנים פֿון אַ AI-שטימע אָדער שווינדל.",
+        "modal_ai_warning_title": "וואָרענונג וועגן AI-אינהאַלט",
+        "modal_ai_warning_body": "דאָס איז געמאַכט פֿון AI. דאָס קען זײַן אַ שווינדל.",
+        "modal_take_me_back": "נעם מיך צוריק",
+        "modal_acknowledge_continue": "באַשטעטיקן און ווײַטער גיין"
+      }
+    },
+    {
+      "code": "dv",
+      "android_qualifier": "values-dv",
+      "name_en": "Dhivehi",
+      "name_native": "ދިވެހި",
+      "rtl": true,
+      "alerts": {
+        "notif_ai_detected_title": "AI އިން އުފެއްދި ކޮންޓެންޓް ފެނިއްޖެ",
+        "notif_ai_detected_body": "ސަމާލުވޭ — ސްކްރީނުގައިވާ ކޮންޓެންޓަކީ AI އިން އުފެއްދި އެއްޗެއްހެން ހީވޭ.",
+        "notif_voice_scam_title": "ޝައްކުކުރެވޭ AI އަޑުގެ އިންޒާރު",
+        "notif_voice_scam_body": "މި ކޯލުގައި AI އަޑެއް ނުވަތަ މަކަރެއްގެ އަލާމާތްތައް ފެނޭ.",
+        "modal_ai_warning_title": "AI ކޮންޓެންޓުގެ އިންޒާރު",
+        "modal_ai_warning_body": "މިއީ AI އިން އުފައްދާފައިވާ އެއްޗެއް. މިއީ މަކަރަކަށް ވެދާނެ.",
+        "modal_take_me_back": "ފަހަތަށް ގެންދޭ",
+        "modal_acknowledge_continue": "އެނގިއްޖެ، ކުރިއަށްދޭ"
+      }
+    },
+    {
+      "code": "ks",
+      "android_qualifier": "values-ks",
+      "name_en": "Kashmiri",
+      "name_native": "کٲشُر",
+      "rtl": true,
+      "alerts": {
+        "notif_ai_detected_title": "AI سٕتؠ بنومُت مواد لبنہٕ آو",
+        "notif_ai_detected_body": "خبردار روزِو — تُہندِ سکرینس پیٹھ مواد چھُ AI سٕتؠ بنومُت باسان۔",
+        "notif_voice_scam_title": "مشکوک AI آواز الرٹ",
+        "notif_voice_scam_body": "یَتھ کالس منز چھِ AI آواز یا دھوکہ دہی ہنز علامتہٕ۔",
+        "modal_ai_warning_title": "AI موادُک خبردار",
+        "modal_ai_warning_body": "یِہ چھُ AI سٕتؠ بنومُت۔ یِہ ہیکہِ دھوکہ ٲسِتھ۔",
+        "modal_take_me_back": "مےٚ نِیِو واپس",
+        "modal_acknowledge_continue": "سمجھِو تہٕ جٲری تھاوِو"
+      }
+    },
+    {
+      "code": "prs",
+      "android_qualifier": "values-b+prs",
+      "name_en": "Dari",
+      "name_native": "دری",
+      "rtl": true,
+      "alerts": {
+        "notif_ai_detected_title": "محتوای ساخته‌شده توسط AI کشف شد",
+        "notif_ai_detected_body": "احتیاط کنید — محتوای روی صفحه شما به نظر می‌رسد توسط AI ساخته شده باشد.",
+        "notif_voice_scam_title": "هشدار صدای مشکوک AI",
+        "notif_voice_scam_body": "این تماس نشانه‌های صدای ساخته‌شده توسط AI یا فریبکاری را دارد.",
+        "modal_ai_warning_title": "هشدار محتوای ساخته‌شده توسط AI",
+        "modal_ai_warning_body": "این توسط AI ساخته شده است. ممکن است فریبکاری باشد.",
+        "modal_take_me_back": "مرا برگردان",
+        "modal_acknowledge_continue": "تأیید و ادامه"
+      }
+    },
+    {
+      "code": "kmr",
+      "android_qualifier": "values-b+kmr",
+      "name_en": "Kurdish (Kurmanji)",
+      "name_native": "Kurmancî",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Naveroka Bi AI Çêkirî Hat Dîtin",
+        "notif_ai_detected_body": "Hişyar be — xuya dike naveroka li ser ekrana te bi AI hatiye çêkirin.",
+        "notif_voice_scam_title": "Hişyariya Dengê AI yê Biguman",
+        "notif_voice_scam_body": "Di vê bangê de nîşanên dengê AI an xapandinê hene.",
+        "modal_ai_warning_title": "Hişyariya Naveroka AI",
+        "modal_ai_warning_body": "Ev bi AI hatiye çêkirin. Dibe ku ev xapandin be.",
+        "modal_take_me_back": "Min Vegere Paşve",
+        "modal_acknowledge_continue": "Têgihiştin û Berdewamkirin"
+      }
+    },
+    {
+      "code": "tr",
+      "android_qualifier": "values-tr",
+      "name_en": "Turkish",
+      "name_native": "Türkçe",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Yapay Zeka İçeriği Algılandı",
+        "notif_ai_detected_body": "Dikkatli olun — ekranınızdaki içerik yapay zeka tarafından üretilmiş görünüyor.",
+        "notif_voice_scam_title": "Şüpheli Yapay Zeka Ses Uyarısı",
+        "notif_voice_scam_body": "Bu aramada yapay zeka sesi veya dolandırıcılık belirtileri var.",
+        "modal_ai_warning_title": "Yapay Zeka İçeriği Uyarısı",
+        "modal_ai_warning_body": "Bu, yapay zeka ile üretilmiştir. Bu bir dolandırıcılık olabilir.",
+        "modal_take_me_back": "Beni Geri Götür",
+        "modal_acknowledge_continue": "Onayla ve Devam Et"
+      }
+    },
+    {
+      "code": "az",
+      "android_qualifier": "values-az",
+      "name_en": "Azerbaijani",
+      "name_native": "Azərbaycan dili",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Süni İntellekt Məzmunu Aşkarlandı",
+        "notif_ai_detected_body": "Ehtiyatlı olun — ekranınızdakı məzmun süni intellektlə yaradılmış kimi görünür.",
+        "notif_voice_scam_title": "Şübhəli Süni İntellekt Səsi Xəbərdarlığı",
+        "notif_voice_scam_body": "Bu zəngdə süni intellekt səsi və ya dələduzluq əlamətləri var.",
+        "modal_ai_warning_title": "Süni İntellekt Məzmunu Xəbərdarlığı",
+        "modal_ai_warning_body": "Bu, süni intellektlə yaradılıb. Bu, dələduzluq ola bilər.",
+        "modal_take_me_back": "Məni Geri Qaytar",
+        "modal_acknowledge_continue": "Təsdiqlə və Davam Et"
+      }
+    },
+    {
+      "code": "kk",
+      "android_qualifier": "values-kk",
+      "name_en": "Kazakh",
+      "name_native": "Қазақ тілі",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "AI жасаған контент анықталды",
+        "notif_ai_detected_body": "Абай болыңыз — экраныңыздағы контент AI арқылы жасалған сияқты.",
+        "notif_voice_scam_title": "Күдікті AI дауысы туралы ескерту",
+        "notif_voice_scam_body": "Бұл қоңырауда AI дауысы немесе алаяқтық белгілері бар.",
+        "modal_ai_warning_title": "AI жасаған контент туралы ескерту",
+        "modal_ai_warning_body": "Бұл AI арқылы жасалған. Бұл алаяқтық болуы мүмкін.",
+        "modal_take_me_back": "Мені кері қайтар",
+        "modal_acknowledge_continue": "Түсіндім, жалғастыру"
+      }
+    },
+    {
+      "code": "uz",
+      "android_qualifier": "values-uz",
+      "name_en": "Uzbek",
+      "name_native": "Oʻzbekcha",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "AI yaratgan kontent aniqlandi",
+        "notif_ai_detected_body": "Ehtiyot boʻling — ekraningizdagi kontent AI tomonidan yaratilganga oʻxshaydi.",
+        "notif_voice_scam_title": "Shubhali AI ovozi ogohlantirishi",
+        "notif_voice_scam_body": "Ushbu qoʻngʻiroqda AI ovozi yoki firibgarlik belgilari bor.",
+        "modal_ai_warning_title": "AI yaratgan kontent ogohlantirishi",
+        "modal_ai_warning_body": "Bu AI tomonidan yaratilgan. Bu firibgarlik boʻlishi mumkin.",
+        "modal_take_me_back": "Meni orqaga qaytar",
+        "modal_acknowledge_continue": "Tushundim va davom etaman"
+      }
+    },
+    {
+      "code": "ky",
+      "android_qualifier": "values-ky",
+      "name_en": "Kyrgyz",
+      "name_native": "Кыргызча",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "AI түзгөн мазмун аныкталды",
+        "notif_ai_detected_body": "Этият болуңуз — экраныңыздагы мазмун AI аркылуу жаралгандай көрүнөт.",
+        "notif_voice_scam_title": "Шектүү AI үнү жөнүндө эскертүү",
+        "notif_voice_scam_body": "Бул чалууда AI үнү же алдамчылык белгилери байкалды.",
+        "modal_ai_warning_title": "AI түзгөн мазмун эскертүүсү",
+        "modal_ai_warning_body": "Бул AI аркылуу түзүлгөн. Бул алдамчылык болушу мүмкүн.",
+        "modal_take_me_back": "Мени артка кайтар",
+        "modal_acknowledge_continue": "Түшүндүм, улантуу"
+      }
+    },
+    {
+      "code": "tg",
+      "android_qualifier": "values-tg",
+      "name_en": "Tajik",
+      "name_native": "Тоҷикӣ",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Муҳтавои сохтаи AI ошкор шуд",
+        "notif_ai_detected_body": "Эҳтиёт бошед — муҳтавои экрани шумо ба назар мерасад, ки бо AI сохта шудааст.",
+        "notif_voice_scam_title": "Огоҳии овози шубҳаноки AI",
+        "notif_voice_scam_body": "Ин занг нишонаҳои овози AI ё нақшаи қаллобиро нишон медиҳад.",
+        "modal_ai_warning_title": "Огоҳии муҳтавои сохтаи AI",
+        "modal_ai_warning_body": "Ин тавассути AI сохта шудааст. Ин метавонад қаллобӣ бошад.",
+        "modal_take_me_back": "Маро баргардон",
+        "modal_acknowledge_continue": "Фаҳмидам ва идома диҳед"
+      }
+    },
+    {
+      "code": "tk",
+      "android_qualifier": "values-tk",
+      "name_en": "Turkmen",
+      "name_native": "Türkmençe",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "AI döreden mazmun tapyldy",
+        "notif_ai_detected_body": "Seresap boluň — ekranyňyzdaky mazmun AI tarapyndan döredilene meňzeýär.",
+        "notif_voice_scam_title": "Şübheli AI sesi duýduryşy",
+        "notif_voice_scam_body": "Bu jaňda AI sesi ýa-da aldawçylyk alamatlary bar.",
+        "modal_ai_warning_title": "AI mazmuny barada duýduryş",
+        "modal_ai_warning_body": "Bu AI tarapyndan döredildi. Bu aldawçylyk bolup biler.",
+        "modal_take_me_back": "Meni yza gaýtar",
+        "modal_acknowledge_continue": "Düşündim we dowam et"
+      }
+    },
+    {
+      "code": "es",
+      "android_qualifier": "values-es",
+      "name_en": "Spanish",
+      "name_native": "Español",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Contenido generado por IA detectado",
+        "notif_ai_detected_body": "Ten cuidado: el contenido en tu pantalla parece estar generado por IA.",
+        "notif_voice_scam_title": "Alerta de voz IA sospechosa",
+        "notif_voice_scam_body": "Esta llamada muestra indicios de voz generada por IA o patrón de estafa.",
+        "modal_ai_warning_title": "Advertencia de contenido generado por IA",
+        "modal_ai_warning_body": "Esto está generado por IA. Podría ser una estafa.",
+        "modal_take_me_back": "Llévame atrás",
+        "modal_acknowledge_continue": "Entiendo y continuar"
+      }
+    },
+    {
+      "code": "es-MX",
+      "android_qualifier": "values-es-rMX",
+      "name_en": "Spanish (Mexico)",
+      "name_native": "Español (México)",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Se detectó contenido generado por IA",
+        "notif_ai_detected_body": "Ten cuidado — el contenido en tu pantalla parece ser generado por IA.",
+        "notif_voice_scam_title": "Alerta de voz IA sospechosa",
+        "notif_voice_scam_body": "Esta llamada muestra señales de voz con IA o posible fraude.",
+        "modal_ai_warning_title": "Aviso de contenido generado por IA",
+        "modal_ai_warning_body": "Esto fue generado por IA. Esto podría ser una estafa.",
+        "modal_take_me_back": "Regresarme",
+        "modal_acknowledge_continue": "Aceptar y continuar"
+      }
+    },
+    {
+      "code": "fr",
+      "android_qualifier": "values-fr",
+      "name_en": "French",
+      "name_native": "Français",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Contenu généré par IA détecté",
+        "notif_ai_detected_body": "Attention — le contenu sur votre écran semble être généré par IA.",
+        "notif_voice_scam_title": "Alerte de voix IA suspecte",
+        "notif_voice_scam_body": "Cet appel présente des signes de voix générée par IA ou d'arnaque.",
+        "modal_ai_warning_title": "Avertissement de contenu généré par IA",
+        "modal_ai_warning_body": "Ceci est généré par IA. Il pourrait s'agir d'une arnaque.",
+        "modal_take_me_back": "Revenir en arrière",
+        "modal_acknowledge_continue": "Confirmer et continuer"
+      }
+    },
+    {
+      "code": "fr-CA",
+      "android_qualifier": "values-fr-rCA",
+      "name_en": "French (Canada)",
+      "name_native": "Français (Canada)",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Contenu généré par IA détecté",
+        "notif_ai_detected_body": "Soyez prudent — le contenu à votre écran semble généré par IA.",
+        "notif_voice_scam_title": "Alerte de voix IA suspecte",
+        "notif_voice_scam_body": "Cet appel montre des signes de voix générée par IA ou de fraude.",
+        "modal_ai_warning_title": "Avertissement de contenu généré par IA",
+        "modal_ai_warning_body": "Ceci est généré par IA. Il pourrait s'agir d'une fraude.",
+        "modal_take_me_back": "Ramenez-moi en arrière",
+        "modal_acknowledge_continue": "Accepter et continuer"
+      }
+    },
+    {
+      "code": "de",
+      "android_qualifier": "values-de",
+      "name_en": "German",
+      "name_native": "Deutsch",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "KI-generierter Inhalt erkannt",
+        "notif_ai_detected_body": "Vorsicht — Inhalte auf Ihrem Bildschirm scheinen KI-generiert zu sein.",
+        "notif_voice_scam_title": "Verdächtige KI-Stimmen-Warnung",
+        "notif_voice_scam_body": "Dieser Anruf zeigt Anzeichen einer KI-Stimme oder eines Betrugsmusters.",
+        "modal_ai_warning_title": "Warnung vor KI-generiertem Inhalt",
+        "modal_ai_warning_body": "Dies wurde von KI erzeugt. Dies könnte ein Betrug sein.",
+        "modal_take_me_back": "Zurückbringen",
+        "modal_acknowledge_continue": "Verstanden & Fortfahren"
+      }
+    },
+    {
+      "code": "pt",
+      "android_qualifier": "values-pt",
+      "name_en": "Portuguese",
+      "name_native": "Português",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Conteúdo gerado por IA detetado",
+        "notif_ai_detected_body": "Tenha cuidado — o conteúdo no seu ecrã parece ter sido gerado por IA.",
+        "notif_voice_scam_title": "Alerta de voz IA suspeita",
+        "notif_voice_scam_body": "Esta chamada mostra sinais de voz gerada por IA ou padrão de burla.",
+        "modal_ai_warning_title": "Aviso de conteúdo gerado por IA",
+        "modal_ai_warning_body": "Isto foi gerado por IA. Isto pode ser uma burla.",
+        "modal_take_me_back": "Levar-me de volta",
+        "modal_acknowledge_continue": "Reconhecer e continuar"
+      }
+    },
+    {
+      "code": "pt-BR",
+      "android_qualifier": "values-pt-rBR",
+      "name_en": "Portuguese (Brazil)",
+      "name_native": "Português (Brasil)",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Conteúdo gerado por IA detectado",
+        "notif_ai_detected_body": "Tenha cuidado — o conteúdo na sua tela parece ser gerado por IA.",
+        "notif_voice_scam_title": "Alerta de voz IA suspeita",
+        "notif_voice_scam_body": "Esta chamada mostra sinais de voz gerada por IA ou padrão de golpe.",
+        "modal_ai_warning_title": "Aviso de conteúdo gerado por IA",
+        "modal_ai_warning_body": "Isto foi gerado por IA. Isso pode ser um golpe.",
+        "modal_take_me_back": "Me leve de volta",
+        "modal_acknowledge_continue": "Ciente e continuar"
+      }
+    },
+    {
+      "code": "it",
+      "android_qualifier": "values-it",
+      "name_en": "Italian",
+      "name_native": "Italiano",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Rilevato contenuto generato da IA",
+        "notif_ai_detected_body": "Fai attenzione — il contenuto sullo schermo sembra generato da IA.",
+        "notif_voice_scam_title": "Avviso voce IA sospetta",
+        "notif_voice_scam_body": "Questa chiamata mostra segni di voce generata da IA o schema di truffa.",
+        "modal_ai_warning_title": "Avviso contenuto generato da IA",
+        "modal_ai_warning_body": "Questo è generato da IA. Potrebbe essere una truffa.",
+        "modal_take_me_back": "Portami indietro",
+        "modal_acknowledge_continue": "Conferma e continua"
+      }
+    },
+    {
+      "code": "ru",
+      "android_qualifier": "values-ru",
+      "name_en": "Russian",
+      "name_native": "Русский",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Обнаружен контент, созданный ИИ",
+        "notif_ai_detected_body": "Будьте осторожны — контент на вашем экране похож на созданный ИИ.",
+        "notif_voice_scam_title": "Предупреждение о подозрительном ИИ-голосе",
+        "notif_voice_scam_body": "В этом звонке есть признаки синтезированного ИИ голоса или мошенничества.",
+        "modal_ai_warning_title": "Предупреждение: контент создан ИИ",
+        "modal_ai_warning_body": "Это создано ИИ. Это может быть мошенничеством.",
+        "modal_take_me_back": "Вернуться назад",
+        "modal_acknowledge_continue": "Понятно, продолжить"
+      }
+    },
+    {
+      "code": "uk",
+      "android_qualifier": "values-uk",
+      "name_en": "Ukrainian",
+      "name_native": "Українська",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Виявлено контент, створений ШІ",
+        "notif_ai_detected_body": "Будьте обережні — контент на вашому екрані схожий на створений ШІ.",
+        "notif_voice_scam_title": "Попередження про підозрілий голос ШІ",
+        "notif_voice_scam_body": "У цьому дзвінку є ознаки голосу ШІ або шахрайської схеми.",
+        "modal_ai_warning_title": "Попередження про контент ШІ",
+        "modal_ai_warning_body": "Це створено ШІ. Це може бути шахрайство.",
+        "modal_take_me_back": "Повернутися назад",
+        "modal_acknowledge_continue": "Підтвердити і продовжити"
+      }
+    },
+    {
+      "code": "pl",
+      "android_qualifier": "values-pl",
+      "name_en": "Polish",
+      "name_native": "Polski",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Wykryto treści wygenerowane przez AI",
+        "notif_ai_detected_body": "Uważaj — treści na ekranie wyglądają na wygenerowane przez AI.",
+        "notif_voice_scam_title": "Alert o podejrzanym głosie AI",
+        "notif_voice_scam_body": "To połączenie wykazuje oznaki głosu AI lub próby oszustwa.",
+        "modal_ai_warning_title": "Ostrzeżenie o treściach z AI",
+        "modal_ai_warning_body": "To zostało wygenerowane przez AI. To może być oszustwo.",
+        "modal_take_me_back": "Zabierz mnie z powrotem",
+        "modal_acknowledge_continue": "Rozumiem i kontynuuję"
+      }
+    },
+    {
+      "code": "nl",
+      "android_qualifier": "values-nl",
+      "name_en": "Dutch",
+      "name_native": "Nederlands",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Door AI gegenereerde inhoud gedetecteerd",
+        "notif_ai_detected_body": "Wees voorzichtig — inhoud op uw scherm lijkt door AI gegenereerd.",
+        "notif_voice_scam_title": "Waarschuwing voor verdachte AI-stem",
+        "notif_voice_scam_body": "Dit gesprek vertoont tekenen van een AI-stem of oplichting.",
+        "modal_ai_warning_title": "Waarschuwing voor AI-inhoud",
+        "modal_ai_warning_body": "Dit is door AI gegenereerd. Dit kan oplichting zijn.",
+        "modal_take_me_back": "Breng mij terug",
+        "modal_acknowledge_continue": "Bevestigen en doorgaan"
+      }
+    },
+    {
+      "code": "ro",
+      "android_qualifier": "values-ro",
+      "name_en": "Romanian",
+      "name_native": "Română",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Conținut generat de AI detectat",
+        "notif_ai_detected_body": "Atenție — conținutul de pe ecran pare să fie generat de AI.",
+        "notif_voice_scam_title": "Alertă de voce AI suspectă",
+        "notif_voice_scam_body": "Acest apel prezintă semne de voce generată de AI sau tipar de înșelătorie.",
+        "modal_ai_warning_title": "Avertisment conținut generat de AI",
+        "modal_ai_warning_body": "Acest conținut este generat de AI. Ar putea fi o înșelătorie.",
+        "modal_take_me_back": "Du-mă înapoi",
+        "modal_acknowledge_continue": "Confirm și continui"
+      }
+    },
+    {
+      "code": "el",
+      "android_qualifier": "values-el",
+      "name_en": "Greek",
+      "name_native": "Ελληνικά",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Εντοπίστηκε περιεχόμενο από AI",
+        "notif_ai_detected_body": "Προσοχή — το περιεχόμενο στην οθόνη σας φαίνεται να έχει δημιουργηθεί από AI.",
+        "notif_voice_scam_title": "Ειδοποίηση ύποπτης φωνής AI",
+        "notif_voice_scam_body": "Αυτή η κλήση δείχνει σημάδια φωνής AI ή μοτίβου απάτης.",
+        "modal_ai_warning_title": "Προειδοποίηση περιεχομένου από AI",
+        "modal_ai_warning_body": "Αυτό δημιουργήθηκε από AI. Μπορεί να είναι απάτη.",
+        "modal_take_me_back": "Πήγαινέ με πίσω",
+        "modal_acknowledge_continue": "Αποδοχή και συνέχεια"
+      }
+    },
+    {
+      "code": "cs",
+      "android_qualifier": "values-cs",
+      "name_en": "Czech",
+      "name_native": "Čeština",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Zjištěn obsah generovaný AI",
+        "notif_ai_detected_body": "Buďte opatrní — obsah na vaší obrazovce vypadá jako vytvořený AI.",
+        "notif_voice_scam_title": "Upozornění na podezřelý hlas AI",
+        "notif_voice_scam_body": "Tento hovor vykazuje známky hlasu AI nebo podvodného vzorce.",
+        "modal_ai_warning_title": "Varování před obsahem z AI",
+        "modal_ai_warning_body": "Toto bylo vytvořeno AI. Může se jednat o podvod.",
+        "modal_take_me_back": "Vrať mě zpět",
+        "modal_acknowledge_continue": "Rozumím a pokračovat"
+      }
+    },
+    {
+      "code": "hu",
+      "android_qualifier": "values-hu",
+      "name_en": "Hungarian",
+      "name_native": "Magyar",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "AI által készített tartalom észlelve",
+        "notif_ai_detected_body": "Legyen óvatos — a képernyőn lévő tartalom AI által generáltnak tűnik.",
+        "notif_voice_scam_title": "Gyanús AI-hang riasztás",
+        "notif_voice_scam_body": "Ez a hívás AI-hang vagy csalás jeleit mutatja.",
+        "modal_ai_warning_title": "AI-tartalom figyelmeztetés",
+        "modal_ai_warning_body": "Ezt mesterséges intelligencia készítette. Ez csalás lehet.",
+        "modal_take_me_back": "Vigyél vissza",
+        "modal_acknowledge_continue": "Tudomásul veszem és folytatom"
+      }
+    },
+    {
+      "code": "sv",
+      "android_qualifier": "values-sv",
+      "name_en": "Swedish",
+      "name_native": "Svenska",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "AI-genererat innehåll upptäckt",
+        "notif_ai_detected_body": "Var försiktig — innehållet på din skärm verkar vara skapat av AI.",
+        "notif_voice_scam_title": "Varning för misstänkt AI-röst",
+        "notif_voice_scam_body": "Detta samtal visar tecken på en AI-röst eller ett bedrägerimönster.",
+        "modal_ai_warning_title": "Varning för AI-genererat innehåll",
+        "modal_ai_warning_body": "Detta är AI-genererat. Det kan vara ett bedrägeri.",
+        "modal_take_me_back": "Ta mig tillbaka",
+        "modal_acknowledge_continue": "Bekräfta och fortsätt"
+      }
+    },
+    {
+      "code": "da",
+      "android_qualifier": "values-da",
+      "name_en": "Danish",
+      "name_native": "Dansk",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "AI-genereret indhold opdaget",
+        "notif_ai_detected_body": "Vær forsigtig — indholdet på din skærm ser ud til at være AI-genereret.",
+        "notif_voice_scam_title": "Advarsel om mistænkelig AI-stemme",
+        "notif_voice_scam_body": "Dette opkald viser tegn på en AI-stemme eller et svindelmønster.",
+        "modal_ai_warning_title": "Advarsel om AI-genereret indhold",
+        "modal_ai_warning_body": "Dette er AI-genereret. Dette kan være svindel.",
+        "modal_take_me_back": "Tag mig tilbage",
+        "modal_acknowledge_continue": "Forstået og fortsæt"
+      }
+    },
+    {
+      "code": "fi",
+      "android_qualifier": "values-fi",
+      "name_en": "Finnish",
+      "name_native": "Suomi",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Tekoälyn luomaa sisältöä havaittu",
+        "notif_ai_detected_body": "Ole varovainen — näytölläsi oleva sisältö vaikuttaa tekoälyn luomalta.",
+        "notif_voice_scam_title": "Epäilyttävän tekoälyäänen hälytys",
+        "notif_voice_scam_body": "Tässä puhelussa on merkkejä tekoälyäänestä tai huijauskaavasta.",
+        "modal_ai_warning_title": "Varoitus tekoälysisällöstä",
+        "modal_ai_warning_body": "Tämä on tekoälyn luoma. Kyseessä voi olla huijaus.",
+        "modal_take_me_back": "Vie minut takaisin",
+        "modal_acknowledge_continue": "Hyväksy ja jatka"
+      }
+    },
+    {
+      "code": "nb",
+      "android_qualifier": "values-nb",
+      "name_en": "Norwegian Bokmål",
+      "name_native": "Norsk bokmål",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "KI-generert innhold oppdaget",
+        "notif_ai_detected_body": "Vær forsiktig — innholdet på skjermen din ser ut til å være laget av KI.",
+        "notif_voice_scam_title": "Varsel om mistenkelig KI-stemme",
+        "notif_voice_scam_body": "Denne samtalen viser tegn på en KI-stemme eller et svindelmønster.",
+        "modal_ai_warning_title": "Advarsel om KI-generert innhold",
+        "modal_ai_warning_body": "Dette er KI-generert. Dette kan være svindel.",
+        "modal_take_me_back": "Ta meg tilbake",
+        "modal_acknowledge_continue": "Bekreft og fortsett"
+      }
+    },
+    {
+      "code": "nn",
+      "android_qualifier": "values-nn",
+      "name_en": "Norwegian Nynorsk",
+      "name_native": "Norsk nynorsk",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "KI-laga innhald oppdaga",
+        "notif_ai_detected_body": "Ver varsam — innhaldet på skjermen din ser ut til å vere laga av KI.",
+        "notif_voice_scam_title": "Varsel om mistenkjeleg KI-røyst",
+        "notif_voice_scam_body": "Denne samtalen syner teikn på KI-røyst eller svindelmønster.",
+        "modal_ai_warning_title": "Åtvaring om KI-laga innhald",
+        "modal_ai_warning_body": "Dette er laga av KI. Dette kan vere svindel.",
+        "modal_take_me_back": "Ta meg attende",
+        "modal_acknowledge_continue": "Stadfest og hald fram"
+      }
+    },
+    {
+      "code": "sk",
+      "android_qualifier": "values-sk",
+      "name_en": "Slovak",
+      "name_native": "Slovenčina",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Zistený obsah generovaný AI",
+        "notif_ai_detected_body": "Buďte opatrní — obsah na vašej obrazovke vyzerá byť vytvorený AI.",
+        "notif_voice_scam_title": "Upozornenie na podozrivý hlas AI",
+        "notif_voice_scam_body": "Tento hovor vykazuje znaky hlasu AI alebo podvodného vzorca.",
+        "modal_ai_warning_title": "Varovanie pred obsahom z AI",
+        "modal_ai_warning_body": "Toto vytvorila AI. Môže ísť o podvod.",
+        "modal_take_me_back": "Vráť ma späť",
+        "modal_acknowledge_continue": "Rozumiem a pokračovať"
+      }
+    },
+    {
+      "code": "bg",
+      "android_qualifier": "values-bg",
+      "name_en": "Bulgarian",
+      "name_native": "Български",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Открито е съдържание от ИИ",
+        "notif_ai_detected_body": "Внимавайте — съдържанието на екрана ви изглежда генерирано от ИИ.",
+        "notif_voice_scam_title": "Сигнал за подозрителен ИИ глас",
+        "notif_voice_scam_body": "Това обаждане показва признаци на ИИ глас или схема за измама.",
+        "modal_ai_warning_title": "Предупреждение за ИИ съдържание",
+        "modal_ai_warning_body": "Това е генерирано от ИИ. Възможно е да е измама.",
+        "modal_take_me_back": "Върни ме назад",
+        "modal_acknowledge_continue": "Потвърждавам и продължавам"
+      }
+    },
+    {
+      "code": "hr",
+      "android_qualifier": "values-hr",
+      "name_en": "Croatian",
+      "name_native": "Hrvatski",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Otkriven sadržaj generiran AI-jem",
+        "notif_ai_detected_body": "Budite oprezni — sadržaj na zaslonu čini se generiranim pomoću AI-ja.",
+        "notif_voice_scam_title": "Upozorenje na sumnjiv AI glas",
+        "notif_voice_scam_body": "Ovaj poziv pokazuje znakove AI glasa ili obrasca prijevare.",
+        "modal_ai_warning_title": "Upozorenje na AI sadržaj",
+        "modal_ai_warning_body": "Ovo je generirao AI. Ovo bi mogla biti prijevara.",
+        "modal_take_me_back": "Vrati me natrag",
+        "modal_acknowledge_continue": "Razumijem i nastavi"
+      }
+    },
+    {
+      "code": "sr",
+      "android_qualifier": "values-sr",
+      "name_en": "Serbian (Cyrillic)",
+      "name_native": "Српски",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Откривен садржај генерисан АИ-јем",
+        "notif_ai_detected_body": "Будите опрезни — садржај на екрану изгледа као да га је генерисала АИ.",
+        "notif_voice_scam_title": "Упозорење на сумњив АИ глас",
+        "notif_voice_scam_body": "Овај позив показује знаке АИ гласа или обрасца преваре.",
+        "modal_ai_warning_title": "Упозорење на АИ садржај",
+        "modal_ai_warning_body": "Ово је генерисала АИ. Ово би могла бити превара.",
+        "modal_take_me_back": "Врати ме назад",
+        "modal_acknowledge_continue": "Разумем и настави"
+      }
+    },
+    {
+      "code": "sr-Latn",
+      "android_qualifier": "values-b+sr+Latn",
+      "name_en": "Serbian (Latin)",
+      "name_native": "Srpski",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Otkriven sadržaj generisan AI-jem",
+        "notif_ai_detected_body": "Budite oprezni — sadržaj na ekranu izgleda kao da ga je generisala AI.",
+        "notif_voice_scam_title": "Upozorenje na sumnjiv AI glas",
+        "notif_voice_scam_body": "Ovaj poziv pokazuje znake AI glasa ili obrasca prevare.",
+        "modal_ai_warning_title": "Upozorenje na AI sadržaj",
+        "modal_ai_warning_body": "Ovo je generisala AI. Ovo bi mogla biti prevara.",
+        "modal_take_me_back": "Vrati me nazad",
+        "modal_acknowledge_continue": "Razumem i nastavi"
+      }
+    },
+    {
+      "code": "bs",
+      "android_qualifier": "values-bs",
+      "name_en": "Bosnian",
+      "name_native": "Bosanski",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Otkriven sadržaj generisan AI-jem",
+        "notif_ai_detected_body": "Budite oprezni — sadržaj na ekranu izgleda kao da ga je kreirala AI.",
+        "notif_voice_scam_title": "Upozorenje na sumnjiv AI glas",
+        "notif_voice_scam_body": "Ovaj poziv pokazuje znakove AI glasa ili obrasca prevare.",
+        "modal_ai_warning_title": "Upozorenje na AI sadržaj",
+        "modal_ai_warning_body": "Ovo je kreirala AI. Ovo bi mogla biti prevara.",
+        "modal_take_me_back": "Vrati me nazad",
+        "modal_acknowledge_continue": "Prihvati i nastavi"
+      }
+    },
+    {
+      "code": "sl",
+      "android_qualifier": "values-sl",
+      "name_en": "Slovenian",
+      "name_native": "Slovenščina",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Zaznana vsebina, ustvarjena z UI",
+        "notif_ai_detected_body": "Bodite previdni — vsebina na vašem zaslonu je videti ustvarjena z UI.",
+        "notif_voice_scam_title": "Opozorilo o sumljivem UI glasu",
+        "notif_voice_scam_body": "Ta klic kaže znake UI glasu ali vzorca prevare.",
+        "modal_ai_warning_title": "Opozorilo za UI vsebino",
+        "modal_ai_warning_body": "To je ustvarila UI. To je morda prevara.",
+        "modal_take_me_back": "Pelji me nazaj",
+        "modal_acknowledge_continue": "Potrdi in nadaljuj"
+      }
+    },
+    {
+      "code": "lt",
+      "android_qualifier": "values-lt",
+      "name_en": "Lithuanian",
+      "name_native": "Lietuvių",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Aptiktas DI sukurtas turinys",
+        "notif_ai_detected_body": "Būkite atsargūs — turinys jūsų ekrane atrodo sukurtas DI.",
+        "notif_voice_scam_title": "Įtartino DI balso įspėjimas",
+        "notif_voice_scam_body": "Šiame skambutyje matyti DI balso arba sukčiavimo požymių.",
+        "modal_ai_warning_title": "Įspėjimas dėl DI turinio",
+        "modal_ai_warning_body": "Tai sukurta DI. Tai gali būti sukčiavimas.",
+        "modal_take_me_back": "Grąžinti mane atgal",
+        "modal_acknowledge_continue": "Suprantu ir tęsti"
+      }
+    },
+    {
+      "code": "lv",
+      "android_qualifier": "values-lv",
+      "name_en": "Latvian",
+      "name_native": "Latviešu",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Konstatēts MI ģenerēts saturs",
+        "notif_ai_detected_body": "Esiet uzmanīgi — saturs jūsu ekrānā šķiet radīts ar MI.",
+        "notif_voice_scam_title": "Brīdinājums par aizdomīgu MI balsi",
+        "notif_voice_scam_body": "Šajā zvanā redzamas MI balss vai krāpšanas pazīmes.",
+        "modal_ai_warning_title": "Brīdinājums par MI saturu",
+        "modal_ai_warning_body": "Šo izveidoja MI. Tā var būt krāpšana.",
+        "modal_take_me_back": "Vest mani atpakaļ",
+        "modal_acknowledge_continue": "Apstiprināt un turpināt"
+      }
+    },
+    {
+      "code": "et",
+      "android_qualifier": "values-et",
+      "name_en": "Estonian",
+      "name_native": "Eesti",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Tuvastati AI loodud sisu",
+        "notif_ai_detected_body": "Olge ettevaatlik — teie ekraanil olev sisu tundub olevat AI loodud.",
+        "notif_voice_scam_title": "Kahtlase AI hääle hoiatus",
+        "notif_voice_scam_body": "Selles kõnes on AI hääle või pettuse tunnuseid.",
+        "modal_ai_warning_title": "AI loodud sisu hoiatus",
+        "modal_ai_warning_body": "See on loodud AI abil. See võib olla pettus.",
+        "modal_take_me_back": "Vii mind tagasi",
+        "modal_acknowledge_continue": "Kinnita ja jätka"
+      }
+    },
+    {
+      "code": "be",
+      "android_qualifier": "values-be",
+      "name_en": "Belarusian",
+      "name_native": "Беларуская",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Выяўлены кантэнт, створаны ШІ",
+        "notif_ai_detected_body": "Будзьце асцярожныя — кантэнт на вашым экране падобны на створаны ШІ.",
+        "notif_voice_scam_title": "Папярэджанне пра падазроны голас ШІ",
+        "notif_voice_scam_body": "У гэтым званку ёсць прыкметы голасу ШІ або махлярства.",
+        "modal_ai_warning_title": "Папярэджанне пра кантэнт ШІ",
+        "modal_ai_warning_body": "Гэта створана ШІ. Гэта можа быць махлярствам.",
+        "modal_take_me_back": "Вярнуць мяне назад",
+        "modal_acknowledge_continue": "Зразумела, працягнуць"
+      }
+    },
+    {
+      "code": "sq",
+      "android_qualifier": "values-sq",
+      "name_en": "Albanian",
+      "name_native": "Shqip",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "U zbulua përmbajtje e krijuar nga AI",
+        "notif_ai_detected_body": "Kini kujdes — përmbajtja në ekranin tuaj duket e krijuar nga AI.",
+        "notif_voice_scam_title": "Sinjalizim për zë AI të dyshimtë",
+        "notif_voice_scam_body": "Kjo thirrje tregon shenja të një zëri AI ose modeli mashtrimi.",
+        "modal_ai_warning_title": "Paralajmërim për përmbajtje AI",
+        "modal_ai_warning_body": "Kjo është krijuar nga AI. Kjo mund të jetë mashtrim.",
+        "modal_take_me_back": "Më kthe mbrapa",
+        "modal_acknowledge_continue": "Pranoj dhe vazhdo"
+      }
+    },
+    {
+      "code": "mk",
+      "android_qualifier": "values-mk",
+      "name_en": "Macedonian",
+      "name_native": "Македонски",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Откриена е содржина создадена со ВИ",
+        "notif_ai_detected_body": "Внимавајте — содржината на вашиот екран изгледа создадена со ВИ.",
+        "notif_voice_scam_title": "Предупредување за сомнителен ВИ глас",
+        "notif_voice_scam_body": "Овој повик покажува знаци на ВИ глас или шема на измама.",
+        "modal_ai_warning_title": "Предупредување за ВИ содржина",
+        "modal_ai_warning_body": "Ова е создадено со ВИ. Ова може да биде измама.",
+        "modal_take_me_back": "Врати ме назад",
+        "modal_acknowledge_continue": "Потврди и продолжи"
+      }
+    },
+    {
+      "code": "ka",
+      "android_qualifier": "values-ka",
+      "name_en": "Georgian",
+      "name_native": "ქართული",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "აღმოჩენილია AI-ით შექმნილი კონტენტი",
+        "notif_ai_detected_body": "იყავით ფრთხილად — თქვენს ეკრანზე არსებული კონტენტი AI-ით შექმნილს ჰგავს.",
+        "notif_voice_scam_title": "საეჭვო AI ხმის გაფრთხილება",
+        "notif_voice_scam_body": "ეს ზარი შეიცავს AI ხმის ან თაღლითობის ნიშნებს.",
+        "modal_ai_warning_title": "გაფრთხილება AI კონტენტზე",
+        "modal_ai_warning_body": "ეს შექმნილია AI-ით. ეს შეიძლება იყოს თაღლითობა.",
+        "modal_take_me_back": "უკან დაბრუნება",
+        "modal_acknowledge_continue": "ვაცნობიერებ და ვაგრძელებ"
+      }
+    },
+    {
+      "code": "hy",
+      "android_qualifier": "values-hy",
+      "name_en": "Armenian",
+      "name_native": "Հայերեն",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Հայտնաբերվել է ԱԲ ստեղծած բովանդակություն",
+        "notif_ai_detected_body": "Զգույշ եղեք — ձեր էկրանի բովանդակությունը կարծես ստեղծված է ԱԲ-ի կողմից։",
+        "notif_voice_scam_title": "Կասկածելի ԱԲ ձայնի ազդանշան",
+        "notif_voice_scam_body": "Այս զանգը պարունակում է ԱԲ ձայնի կամ խարդախության նշաններ։",
+        "modal_ai_warning_title": "ԱԲ բովանդակության զգուշացում",
+        "modal_ai_warning_body": "Սա ստեղծված է ԱԲ-ի կողմից։ Սա կարող է խարդախություն լինել։",
+        "modal_take_me_back": "Տար ինձ հետ",
+        "modal_acknowledge_continue": "Հասկացա և շարունակել"
+      }
+    },
+    {
+      "code": "ca",
+      "android_qualifier": "values-ca",
+      "name_en": "Catalan",
+      "name_native": "Català",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Contingut generat per IA detectat",
+        "notif_ai_detected_body": "Aneu amb compte — el contingut de la pantalla sembla generat per IA.",
+        "notif_voice_scam_title": "Alerta de veu IA sospitosa",
+        "notif_voice_scam_body": "Aquesta trucada mostra indicis de veu generada per IA o estafa.",
+        "modal_ai_warning_title": "Avís de contingut generat per IA",
+        "modal_ai_warning_body": "Això ha estat generat per IA. Podria ser una estafa.",
+        "modal_take_me_back": "Torna'm enrere",
+        "modal_acknowledge_continue": "Ho entenc i continuo"
+      }
+    },
+    {
+      "code": "eu",
+      "android_qualifier": "values-eu",
+      "name_en": "Basque",
+      "name_native": "Euskara",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "AAk sortutako edukia detektatu da",
+        "notif_ai_detected_body": "Kontuz ibili — zure pantailako edukia AAk sortutakoa dirudi.",
+        "notif_voice_scam_title": "AA ahots susmagarriaren alerta",
+        "notif_voice_scam_body": "Dei honek AA ahotsaren edo iruzurraren zantzuak erakusten ditu.",
+        "modal_ai_warning_title": "AAk sortutako edukiaren abisua",
+        "modal_ai_warning_body": "Hau AAk sortu du. Baliteke iruzurra izatea.",
+        "modal_take_me_back": "Eraman nazazu atzera",
+        "modal_acknowledge_continue": "Onartu eta jarraitu"
+      }
+    },
+    {
+      "code": "gl",
+      "android_qualifier": "values-gl",
+      "name_en": "Galician",
+      "name_native": "Galego",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Contido xerado por IA detectado",
+        "notif_ai_detected_body": "Teña coidado — o contido da súa pantalla parece xerado por IA.",
+        "notif_voice_scam_title": "Alerta de voz IA sospeitosa",
+        "notif_voice_scam_body": "Esta chamada mostra sinais de voz xerada por IA ou padrón de estafa.",
+        "modal_ai_warning_title": "Aviso de contido xerado por IA",
+        "modal_ai_warning_body": "Isto está xerado por IA. Podería ser unha estafa.",
+        "modal_take_me_back": "Lévame atrás",
+        "modal_acknowledge_continue": "Entendo e continuar"
+      }
+    },
+    {
+      "code": "is",
+      "android_qualifier": "values-is",
+      "name_en": "Icelandic",
+      "name_native": "Íslenska",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Efni búið til með gervigreind fannst",
+        "notif_ai_detected_body": "Farðu varlega — efnið á skjánum þínum virðist búið til með gervigreind.",
+        "notif_voice_scam_title": "Viðvörun um grunsamlega gervigreindarrödd",
+        "notif_voice_scam_body": "Þetta símtal sýnir merki um gervigreindarrödd eða svikamynstur.",
+        "modal_ai_warning_title": "Viðvörun um gervigreindarefni",
+        "modal_ai_warning_body": "Þetta er búið til með gervigreind. Þetta gæti verið svik.",
+        "modal_take_me_back": "Farðu með mig til baka",
+        "modal_acknowledge_continue": "Staðfesta og halda áfram"
+      }
+    },
+    {
+      "code": "ga",
+      "android_qualifier": "values-ga",
+      "name_en": "Irish",
+      "name_native": "Gaeilge",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Ábhar Ginte ag AI Braite",
+        "notif_ai_detected_body": "Bí cúramach — tá an chuma ar an ábhar ar do scáileán gur AI a chruthaigh é.",
+        "notif_voice_scam_title": "Foláireamh Guth AI Amhrasach",
+        "notif_voice_scam_body": "Léiríonn an glao seo comharthaí de ghuth AI nó de phatrún calaoise.",
+        "modal_ai_warning_title": "Rabhadh Ábhair Ghinte ag AI",
+        "modal_ai_warning_body": "Is AI a ghin é seo. D'fhéadfadh gur calaois é seo.",
+        "modal_take_me_back": "Tóg Ar Ais Mé",
+        "modal_acknowledge_continue": "Aithin agus Lean Ar Aghaidh"
+      }
+    },
+    {
+      "code": "cy",
+      "android_qualifier": "values-cy",
+      "name_en": "Welsh",
+      "name_native": "Cymraeg",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Canfuwyd Cynnwys a Gynhyrchwyd gan AI",
+        "notif_ai_detected_body": "Byddwch yn ofalus — mae'r cynnwys ar eich sgrin yn ymddangos wedi'i greu gan AI.",
+        "notif_voice_scam_title": "Rhybudd Llais AI Amheus",
+        "notif_voice_scam_body": "Mae'r alwad hon yn dangos arwyddion o lais AI neu batrwm sgam.",
+        "modal_ai_warning_title": "Rhybudd Cynnwys AI",
+        "modal_ai_warning_body": "Crëwyd hwn gan AI. Gallai hyn fod yn sgam.",
+        "modal_take_me_back": "Ewch â Mi yn Ôl",
+        "modal_acknowledge_continue": "Cydnabod a Pharhau"
+      }
+    },
+    {
+      "code": "mt",
+      "android_qualifier": "values-mt",
+      "name_en": "Maltese",
+      "name_native": "Malti",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Instab Kontenut Iġġenerat mill-AI",
+        "notif_ai_detected_body": "Oqgħod attent — il-kontenut fuq l-iskrin tiegħek jidher maħluq mill-AI.",
+        "notif_voice_scam_title": "Twissija ta' Vuċi AI Suspettuża",
+        "notif_voice_scam_body": "Din is-sejħa turi sinjali ta' vuċi AI jew mudell ta' frodi.",
+        "modal_ai_warning_title": "Twissija ta' Kontenut tal-AI",
+        "modal_ai_warning_body": "Dan huwa maħluq mill-AI. Din tista' tkun frodi.",
+        "modal_take_me_back": "Ħudni Lura",
+        "modal_acknowledge_continue": "Agħraf u Kompli"
+      }
+    },
+    {
+      "code": "sw",
+      "android_qualifier": "values-sw",
+      "name_en": "Swahili",
+      "name_native": "Kiswahili",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Maudhui ya AI Yamegunduliwa",
+        "notif_ai_detected_body": "Kuwa mwangalifu — maudhui kwenye skrini yako yanaonekana kutengenezwa na AI.",
+        "notif_voice_scam_title": "Tahadhari ya Sauti ya AI Inayotiliwa Shaka",
+        "notif_voice_scam_body": "Simu hii inaonyesha dalili za sauti ya AI au mbinu ya utapeli.",
+        "modal_ai_warning_title": "Onyo la Maudhui ya AI",
+        "modal_ai_warning_body": "Hii imetengenezwa na AI. Huenda huu ni utapeli.",
+        "modal_take_me_back": "Nirudishe Nyuma",
+        "modal_acknowledge_continue": "Tambua na Uendelee"
+      }
+    },
+    {
+      "code": "am",
+      "android_qualifier": "values-am",
+      "name_en": "Amharic",
+      "name_native": "አማርኛ",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "በAI የተፈጠረ ይዘት ተገኝቷል",
+        "notif_ai_detected_body": "ይጠንቀቁ — በማያ ገጽዎ ላይ ያለው ይዘት በAI የተሰራ ይመስላል።",
+        "notif_voice_scam_title": "አጠራጣሪ የAI ድምጽ ማንቂያ",
+        "notif_voice_scam_body": "ይህ ጥሪ የAI ድምጽ ወይም የማጭበርበር ምልክቶችን ያሳያል።",
+        "modal_ai_warning_title": "በAI የተፈጠረ ይዘት ማስጠንቀቂያ",
+        "modal_ai_warning_body": "ይህ በAI የተፈጠረ ነው። ይህ ማጭበርበር ሊሆን ይችላል።",
+        "modal_take_me_back": "ወደ ኋላ መልሰኝ",
+        "modal_acknowledge_continue": "ተረድቻለሁ እና ቀጥል"
+      }
+    },
+    {
+      "code": "ha",
+      "android_qualifier": "values-ha",
+      "name_en": "Hausa",
+      "name_native": "Hausa",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "An Gano Abin da AI Ya Ƙirƙira",
+        "notif_ai_detected_body": "A yi hankali — abin da ke kan allonka kamar AI ne ya ƙirƙire shi.",
+        "notif_voice_scam_title": "Faɗakarwar Muryar AI Mai Zargi",
+        "notif_voice_scam_body": "Wannan kiran yana nuna alamun muryar AI ko tsarin zamba.",
+        "modal_ai_warning_title": "Gargaɗin Abin da AI Ya Ƙirƙira",
+        "modal_ai_warning_body": "AI ne ya ƙirƙiri wannan. Wannan na iya zama zamba.",
+        "modal_take_me_back": "Mai Da Ni Baya",
+        "modal_acknowledge_continue": "Na Gane Kuma Ci Gaba"
+      }
+    },
+    {
+      "code": "yo",
+      "android_qualifier": "values-yo",
+      "name_en": "Yoruba",
+      "name_native": "Yorùbá",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "A Rí Àkóónú Tí AI Ṣẹ̀dá",
+        "notif_ai_detected_body": "Ṣọ́ra — àkóónú lórí ojú-ìbòjú rẹ dà bí èyí tí AI ṣẹ̀dá.",
+        "notif_voice_scam_title": "Ìkìlọ̀ Ohùn AI Afura",
+        "notif_voice_scam_body": "Ìpè yìí fi àmì ohùn AI tàbí èrú hàn.",
+        "modal_ai_warning_title": "Ìkìlọ̀ Àkóónú Tí AI Ṣẹ̀dá",
+        "modal_ai_warning_body": "AI ló ṣẹ̀dá èyí. Èyí lè jẹ́ jìbìtì.",
+        "modal_take_me_back": "Mú Mi Padà Sẹ́yìn",
+        "modal_acknowledge_continue": "Mo Ti Mọ̀, Tẹ̀síwájú"
+      }
+    },
+    {
+      "code": "ig",
+      "android_qualifier": "values-ig",
+      "name_en": "Igbo",
+      "name_native": "Igbo",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Ahụrụ Ihe AI Mepụtara",
+        "notif_ai_detected_body": "Kpachara anya — ihe dị na ihuenyo gị yiri ka ọ bụ AI mepụtara ya.",
+        "notif_voice_scam_title": "Ọkwa Olu AI Na-enyo Enyo",
+        "notif_voice_scam_body": "Oku a na-egosi ihe ịrịba ama nke olu AI ma ọ bụ wayo.",
+        "modal_ai_warning_title": "Ịdọ Aka Ná Ntị Banyere Ihe AI",
+        "modal_ai_warning_body": "Ọ bụ AI mepụtara nke a. Nke a nwere ike ịbụ wayo.",
+        "modal_take_me_back": "Weghachite M Azụ",
+        "modal_acknowledge_continue": "Ghọta ma Gaa n'ihu"
+      }
+    },
+    {
+      "code": "zu",
+      "android_qualifier": "values-zu",
+      "name_en": "Zulu",
+      "name_native": "isiZulu",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Okuqukethwe Okudalwe Yi-AI Kutholakele",
+        "notif_ai_detected_body": "Qaphela — okuqukethwe esikrinini sakho kubonakala kudalwe yi-AI.",
+        "notif_voice_scam_title": "Isexwayiso Sezwi Le-AI Elisolisayo",
+        "notif_voice_scam_body": "Lolu cingo lubonisa izimpawu zezwi le-AI noma ukukhwabanisa.",
+        "modal_ai_warning_title": "Isexwayiso Sokuqukethwe Kwe-AI",
+        "modal_ai_warning_body": "Lokhu kudalwe yi-AI. Lokhu kungaba ukukhwabanisa.",
+        "modal_take_me_back": "Ngibuyisele Emuva",
+        "modal_acknowledge_continue": "Qonda Futhi Uqhubeke"
+      }
+    },
+    {
+      "code": "xh",
+      "android_qualifier": "values-xh",
+      "name_en": "Xhosa",
+      "name_native": "isiXhosa",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Umxholo Oyenziwe Yi-AI Ufunyenwe",
+        "notif_ai_detected_body": "Lumka — umxholo okwisikrini sakho ubonakala wenziwe yi-AI.",
+        "notif_voice_scam_title": "Isilumkiso Selizwi Le-AI Elikrokrisayo",
+        "notif_voice_scam_body": "Lo mnxeba ubonisa iimpawu zelizwi le-AI okanye ubuqhophololo.",
+        "modal_ai_warning_title": "Isilumkiso Somxholo We-AI",
+        "modal_ai_warning_body": "Oku kwenziwe yi-AI. Oku kunokuba bubuqhophololo.",
+        "modal_take_me_back": "Ndibuyisele Emva",
+        "modal_acknowledge_continue": "Qonda kwaye Uqhubeke"
+      }
+    },
+    {
+      "code": "af",
+      "android_qualifier": "values-af",
+      "name_en": "Afrikaans",
+      "name_native": "Afrikaans",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "KI-Gegenereerde Inhoud Bespeur",
+        "notif_ai_detected_body": "Wees versigtig — inhoud op jou skerm lyk asof dit deur KI geskep is.",
+        "notif_voice_scam_title": "Verdagte KI-Stemwaarskuwing",
+        "notif_voice_scam_body": "Hierdie oproep toon tekens van 'n KI-stem of bedrogpatroon.",
+        "modal_ai_warning_title": "Waarskuwing oor KI-Inhoud",
+        "modal_ai_warning_body": "Dit is deur KI geskep. Dit kan 'n bedrogspul wees.",
+        "modal_take_me_back": "Neem My Terug",
+        "modal_acknowledge_continue": "Erken en Gaan Voort"
+      }
+    },
+    {
+      "code": "so",
+      "android_qualifier": "values-so",
+      "name_en": "Somali",
+      "name_native": "Soomaali",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Waxaa La Helay Wax AI Sameeyay",
+        "notif_ai_detected_body": "Taxaddar — waxa shaashaddaada ku jira waxay u muuqdaan kuwo AI sameeyay.",
+        "notif_voice_scam_title": "Digniin Cod AI oo Shaki Leh",
+        "notif_voice_scam_body": "Wicitaankani wuxuu muujinayaa calaamado cod AI ama khiyaano.",
+        "modal_ai_warning_title": "Digniinta Waxyaabaha AI Sameeyay",
+        "modal_ai_warning_body": "Tan waxaa sameeyay AI. Tani waxay noqon kartaa khiyaano.",
+        "modal_take_me_back": "Dib Ii Celi",
+        "modal_acknowledge_continue": "Waan Garanayaa, Sii Wad"
+      }
+    },
+    {
+      "code": "om",
+      "android_qualifier": "values-om",
+      "name_en": "Oromo",
+      "name_native": "Afaan Oromoo",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Qabiyyeen AI Uume Argameera",
+        "notif_ai_detected_body": "Of eeggadhu — qabiyyeen iskiriinii kee irraa AI dhaan kan uumame fakkaata.",
+        "notif_voice_scam_title": "Akeekkachiisa Sagalee AI Shakkisiisaa",
+        "notif_voice_scam_body": "Bilbilli kun mallattoo sagalee AI yookaan gowwoomsaa agarsiisa.",
+        "modal_ai_warning_title": "Akeekkachiisa Qabiyyee AI",
+        "modal_ai_warning_body": "Kun AI dhaan uumame. Kun gowwoomsaa ta'uu mala.",
+        "modal_take_me_back": "Duubatti Na Deebisi",
+        "modal_acknowledge_continue": "Hubadhee Itti Fufa"
+      }
+    },
+    {
+      "code": "ti",
+      "android_qualifier": "values-ti",
+      "name_en": "Tigrinya",
+      "name_native": "ትግርኛ",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "ብAI ዝተሰርሐ ትሕዝቶ ተረኺቡ",
+        "notif_ai_detected_body": "ተጠንቀቕ — ኣብ ስክሪንካ ዘሎ ትሕዝቶ ብAI ዝተሰርሐ ይመስል።",
+        "notif_voice_scam_title": "ጥርጡር መጠንቀቕታ ድምጺ AI",
+        "notif_voice_scam_body": "እዚ ጻውዒት ምልክታት ድምጺ AI ወይ ምትላል የርኢ።",
+        "modal_ai_warning_title": "መጠንቀቕታ ትሕዝቶ AI",
+        "modal_ai_warning_body": "እዚ ብAI ዝተሰርሐ እዩ። እዚ ምትላል ክኸውን ይኽእል እዩ።",
+        "modal_take_me_back": "ናብ ድሕሪት ምለሰኒ",
+        "modal_acknowledge_continue": "ተረዲአ ቀጽል"
+      }
+    },
+    {
+      "code": "rw",
+      "android_qualifier": "values-rw",
+      "name_en": "Kinyarwanda",
+      "name_native": "Ikinyarwanda",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Habonetse Ibikubiyemo Byakozwe na AI",
+        "notif_ai_detected_body": "Witonde — ibiri kuri ecran yawe birasa n'ibyakozwe na AI.",
+        "notif_voice_scam_title": "Impuruza y'Ijwi rya AI Rikekwa",
+        "notif_voice_scam_body": "Uyu muhamagaro ugaragaza ibimenyetso by'ijwi rya AI cyangwa uburiganya.",
+        "modal_ai_warning_title": "Umuburo ku Bya AI",
+        "modal_ai_warning_body": "Ibi byakozwe na AI. Ibi bishobora kuba ari uburiganya.",
+        "modal_take_me_back": "Nsubiza Inyuma",
+        "modal_acknowledge_continue": "Ndabyemeye, Komeza"
+      }
+    },
+    {
+      "code": "mg",
+      "android_qualifier": "values-mg",
+      "name_en": "Malagasy",
+      "name_native": "Malagasy",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Hita fa Votoaty Noforonin'ny AI",
+        "notif_ai_detected_body": "Mitandrema — toa noforonin'ny AI ny votoaty eo amin'ny ecran-nao.",
+        "notif_voice_scam_title": "Fampitandremana Feo AI Mampiahiahy",
+        "notif_voice_scam_body": "Mampiseho famantarana feo AI na fisolokiana ity antso ity.",
+        "modal_ai_warning_title": "Fampitandremana Votoaty AI",
+        "modal_ai_warning_body": "Noforonin'ny AI ity. Mety ho fisolokiana ity.",
+        "modal_take_me_back": "Ento Miverina Aho",
+        "modal_acknowledge_continue": "Ekena ary Tohizo"
+      }
+    },
+    {
+      "code": "sn",
+      "android_qualifier": "values-sn",
+      "name_en": "Shona",
+      "name_native": "chiShona",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Zvinhu Zvakagadzirwa neAI Zvaonekwa",
+        "notif_ai_detected_body": "Chenjerera — zviri pachidzitiro chako zvinoita sekuti zvakagadzirwa neAI.",
+        "notif_voice_scam_title": "Yambiro Yezwi reAI Rinofungirwa",
+        "notif_voice_scam_body": "Kufona uku kunoratidza zviratidzo zvezwi reAI kana hutsotsi.",
+        "modal_ai_warning_title": "Yambiro Yezvakagadzirwa neAI",
+        "modal_ai_warning_body": "Izvi zvakagadzirwa neAI. Izvi zvinogona kuva hutsotsi.",
+        "modal_take_me_back": "Ndidzorere Shure",
+        "modal_acknowledge_continue": "Ndazvinzwisisa uye Enderera"
+      }
+    },
+    {
+      "code": "ht",
+      "android_qualifier": "values-ht",
+      "name_en": "Haitian Creole",
+      "name_native": "Kreyòl ayisyen",
+      "rtl": false,
+      "alerts": {
+        "notif_ai_detected_title": "Kontni AI Kreye Detekte",
+        "notif_ai_detected_body": "Fè atansyon — kontni sou ekran ou a sanble se AI ki kreye li.",
+        "notif_voice_scam_title": "Alèt Vwa AI Sispèk",
+        "notif_voice_scam_body": "Apèl sa a montre siy yon vwa AI oswa yon modèl fwod.",
+        "modal_ai_warning_title": "Avètisman Kontni AI Kreye",
+        "modal_ai_warning_body": "Sa a fèt ak AI. Sa a ka yon fwod.",
+        "modal_take_me_back": "Mennen Mwen Retounen",
+        "modal_acknowledge_continue": "Konprann epi Kontinye"
+      }
+    }
+  ]
+}

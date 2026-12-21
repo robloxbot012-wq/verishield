@@ -1,0 +1,11 @@
+[package]
+name = "verishield-media"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "VeriShield 100% offline zero-dependency AI media provenance, invisible watermark, spectral/SRM forensics, and ad/link interception engine."
+
+[dependencies]
+verishield-core = { path = "../verishield-core" }

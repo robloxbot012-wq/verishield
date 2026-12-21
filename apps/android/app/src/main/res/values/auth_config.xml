@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Google Account Sign-In OAuth 2.0 Web Client ID configuration.
+  See docs/AUTH_SETUP.md for obtaining a live Web Client ID from Google Cloud Console.
+  Never commit live credentials or google-services.json to version control.
+  Protection runs 100% offline in Guest Mode even when left as placeholder.
+-->
+<resources>
+    <string name="google_web_client_id" translatable="false">YOUR_WEB_CLIENT_ID.apps.googleusercontent.com</string>
+    <string name="default_web_client_id" translatable="false">YOUR_WEB_CLIENT_ID.apps.googleusercontent.com</string>
+    <string name="accessibility_service_description" translatable="false">VeriShield Link Guard runs 100% offline to spot AI-generated ads and warn you before opening suspicious links.</string>
+</resources>

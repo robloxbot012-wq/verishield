@@ -1,0 +1,796 @@
+import Foundation
+
+// MARK: - Canonical Contract Enums (docs/CONTRACT.md)
+
+/// Canonical risk classification shared across Rust core, Android, and iOS.
+public enum RiskLevel: String, Codable, CaseIterable, Sendable, Hashable {
+    case safe = "safe"
+    case caution = "caution"
+    case likelyAI = "likely_ai"
+    case verifiedAI = "verified_ai"
+    case highRiskScam = "high_risk_scam"
+
+    /// True whenever content is flagged as likely/verified AI or a high-risk scam.
+    public var isFlagged: Bool {
+        switch self {
+        case .likelyAI, .verifiedAI, .highRiskScam:
+            return true
+        case .safe, .caution:
+            return false
+        }
+    }
+
+    /// Numeric severity rank for sorting or highlighting alerts.
+    public var severityRank: Int {
+        switch self {
+        case .safe: return 0
+        case .caution: return 1
+        case .likelyAI: return 2
+        case .verifiedAI: return 3
+        case .highRiskScam: return 4
+        }
+    }
+}
+
+/// Two-stage automatic background intervention action (visual + haptic only; zero TTS).
+public enum InterventionAction: String, Codable, CaseIterable, Sendable, Hashable {
+    case none = "none"
+    case notifyAIDetected = "notify_ai_detected"
+    case blockLinkWithModal = "block_link_with_modal"
+}
+
+/// On-device inference tier determined strictly from hardware, power, and user opt-in.
+public enum DeviceTier: String, Codable, CaseIterable, Sendable, Hashable {
+    case standard = "standard"
+    case enhanced = "enhanced"
+}
+
+// MARK: - Canonical Contract Structs
+
+/// Hardware and runtime capabilities used for offline Tier-1 vs Tier-2 gating.
+public struct DeviceCapabilities: Codable, Equatable, Sendable {
+    public static let minEnhancedRAMMB: UInt32 = 6144
+    public static let minEnhancedBatteryPercent: UInt8 = 15
+
+    public var ramMB: UInt32
+    public var cpuCores: UInt8
+    public var hasNPUOrFP16: Bool
+    public var batteryPercent: UInt8
+    public var lowPowerMode: Bool
+    public var userOptedInTier2: Bool
+
+    public enum CodingKeys: String, CodingKey {
+        case ramMB = "ram_mb"
+        case cpuCores = "cpu_cores"
+        case hasNPUOrFP16 = "has_npu_or_fp16"
+        case batteryPercent = "battery_percent"
+        case lowPowerMode = "low_power_mode"
+        case userOptedInTier2 = "user_opted_in_tier2"
+    }
+
+    public init(
+        ramMB: UInt32 = 4096,
+        cpuCores: UInt8 = 4,
+        hasNPUOrFP16: Bool = false,
+        batteryPercent: UInt8 = 100,
+        lowPowerMode: Bool = false,
+        userOptedInTier2: Bool = false
+    ) {
+        self.ramMB = ramMB
+        self.cpuCores = cpuCores
+        self.hasNPUOrFP16 = hasNPUOrFP16
+        self.batteryPercent = batteryPercent
+        self.lowPowerMode = lowPowerMode
+        self.userOptedInTier2 = userOptedInTier2
+    }
+}
+
+/// Individual forensic or heuristic signal contributing to a fused verdict.
+public struct DetectionSignal: Codable, Equatable, Sendable, Identifiable {
+    public var name: String
+    public var category: String
+    public var score: Double
+    public var weight: Double
+    public var detail: String
+
+    public var id: String { "\(category):\(name)" }
+
+    public init(
+        name: String,
+        category: String,
+        score: Double,
+        weight: Double,
+        detail: String
+    ) {
+        let clampedScore: Double
+        if score.isNaN {
+            clampedScore = 0.0
+        } else {
+            clampedScore = min(max(score, 0.0), 1.0)
+        }
+        let sanitizedWeight = (weight.isFinite && weight >= 0.0) ? weight : 0.0
+        self.name = name
+        self.category = category
+        self.score = clampedScore
+        self.weight = sanitizedWeight
+        self.detail = detail
+    }
+}
+
+/// Verdict produced by offline image/frame AI-media forensics.
+public struct MediaVerdict: Codable, Equatable, Sendable {
+    public var isAIOrScam: Bool
+    public var riskLevel: RiskLevel
+    public var action: InterventionAction
+    public var confidence: Double
+    public var signals: [DetectionSignal]
+    public var plainReason: String
+    public var elapsedMS: Double
+
+    public enum CodingKeys: String, CodingKey {
+        case isAIOrScam = "is_ai_or_scam"
+        case riskLevel = "risk_level"
+        case action
+        case confidence
+        case signals
+        case plainReason = "plain_reason"
+        case elapsedMS = "elapsed_ms"
+    }
+
+    public init(
+        isAIOrScam: Bool,
+        riskLevel: RiskLevel,
+        action: InterventionAction,
+        confidence: Double,
+        signals: [DetectionSignal],
+        plainReason: String,
+        elapsedMS: Double
+    ) {
+        self.isAIOrScam = isAIOrScam
+        self.riskLevel = riskLevel
+        self.action = action
+        self.confidence = confidence
+        self.signals = signals
+        self.plainReason = plainReason
+        self.elapsedMS = elapsedMS
+    }
+}
+
+/// Stage-2 ad/link tap interception verdict.
+public struct LinkInterceptDecision: Codable, Equatable, Sendable {
+    public var shouldBlock: Bool
+    public var riskLevel: RiskLevel
+    public var action: InterventionAction
+    public var confidence: Double
+    public var signals: [DetectionSignal]
+    public var modalTitleKey: String
+    public var modalBodyKey: String
+    public var plainReason: String
+    public var elapsedMS: Double
+
+    public enum CodingKeys: String, CodingKey {
+        case shouldBlock = "should_block"
+        case riskLevel = "risk_level"
+        case action
+        case confidence
+        case signals
+        case modalTitleKey = "modal_title_key"
+        case modalBodyKey = "modal_body_key"
+        case plainReason = "plain_reason"
+        case elapsedMS = "elapsed_ms"
+    }
+
+    public init(
+        shouldBlock: Bool,
+        riskLevel: RiskLevel,
+        action: InterventionAction,
+        confidence: Double,
+        signals: [DetectionSignal],
+        modalTitleKey: String = "modal_ai_warning_title",
+        modalBodyKey: String = "modal_ai_warning_body",
+        plainReason: String,
+        elapsedMS: Double
+    ) {
+        self.shouldBlock = shouldBlock
+        self.riskLevel = riskLevel
+        self.action = action
+        self.confidence = confidence
+        self.signals = signals
+        self.modalTitleKey = modalTitleKey
+        self.modalBodyKey = modalBodyKey
+        self.plainReason = plainReason
+        self.elapsedMS = elapsedMS
+    }
+}
+
+/// Offline incoming call-screening verdict.
+public struct CallScreenVerdict: Codable, Equatable, Sendable {
+    public var shouldBlockOrWarn: Bool
+    public var riskLevel: RiskLevel
+    public var action: InterventionAction
+    public var confidence: Double
+    public var reasons: [String]
+    public var elapsedMS: Double
+
+    public enum CodingKeys: String, CodingKey {
+        case shouldBlockOrWarn = "should_block_or_warn"
+        case riskLevel = "risk_level"
+        case action
+        case confidence
+        case reasons
+        case elapsedMS = "elapsed_ms"
+    }
+
+    public init(
+        shouldBlockOrWarn: Bool,
+        riskLevel: RiskLevel,
+        action: InterventionAction,
+        confidence: Double,
+        reasons: [String],
+        elapsedMS: Double
+    ) {
+        self.shouldBlockOrWarn = shouldBlockOrWarn
+        self.riskLevel = riskLevel
+        self.action = action
+        self.confidence = confidence
+        self.reasons = reasons
+        self.elapsedMS = elapsedMS
+    }
+}
+
+/// Offline acoustic voice synthetic-speech / clone detection verdict.
+public struct VoiceVerdict: Codable, Equatable, Sendable {
+    public var isSyntheticOrScam: Bool
+    public var riskLevel: RiskLevel
+    public var action: InterventionAction
+    public var confidence: Double
+    public var tierUsed: DeviceTier
+    public var signals: [DetectionSignal]
+    public var plainReason: String
+    public var elapsedMS: Double
+
+    public enum CodingKeys: String, CodingKey {
+        case isSyntheticOrScam = "is_synthetic_or_scam"
+        case riskLevel = "risk_level"
+        case action
+        case confidence
+        case tierUsed = "tier_used"
+        case signals
+        case plainReason = "plain_reason"
+        case elapsedMS = "elapsed_ms"
+    }
+
+    public init(
+        isSyntheticOrScam: Bool,
+        riskLevel: RiskLevel,
+        action: InterventionAction,
+        confidence: Double,
+        tierUsed: DeviceTier,
+        signals: [DetectionSignal],
+        plainReason: String,
+        elapsedMS: Double
+    ) {
+        self.isSyntheticOrScam = isSyntheticOrScam
+        self.riskLevel = riskLevel
+        self.action = action
+        self.confidence = confidence
+        self.tierUsed = tierUsed
+        self.signals = signals
+        self.plainReason = plainReason
+        self.elapsedMS = elapsedMS
+    }
+}
+
+/// Offline semantic scam-intent verdict (Tier-2 local LLM or deterministic Tier-1 fallback).
+public struct SemanticVerdict: Codable, Equatable, Sendable {
+    public var isScamIntent: Bool
+    public var riskLevel: RiskLevel
+    public var confidence: Double
+    public var matchedTactics: [String]
+    public var tierUsed: DeviceTier
+    public var fellBackToTier1: Bool
+    public var elapsedMS: Double
+
+    public enum CodingKeys: String, CodingKey {
+        case isScamIntent = "is_scam_intent"
+        case riskLevel = "risk_level"
+        case confidence
+        case matchedTactics = "matched_tactics"
+        case tierUsed = "tier_used"
+        case fellBackToTier1 = "fell_back_to_tier1"
+        case elapsedMS = "elapsed_ms"
+    }
+
+    public init(
+        isScamIntent: Bool,
+        riskLevel: RiskLevel,
+        confidence: Double,
+        matchedTactics: [String],
+        tierUsed: DeviceTier,
+        fellBackToTier1: Bool,
+        elapsedMS: Double
+    ) {
+        self.isScamIntent = isScamIntent
+        self.riskLevel = riskLevel
+        self.confidence = confidence
+        self.matchedTactics = matchedTactics
+        self.tierUsed = tierUsed
+        self.fellBackToTier1 = fellBackToTier1
+        self.elapsedMS = elapsedMS
+    }
+}
+
+// MARK: - Enterprise Partner Pass, Threat Feed & Impact Metrics
+
+/// Verified offline B2B2C Partner Pass extracted from an Ed25519-signed QR certificate.
+public struct PartnerPass: Codable, Equatable, Sendable {
+    public var partnerID: String
+    public var partnerName: String
+    public var tierBadge: String
+    public var region: String
+    public var issuedAt: UInt64
+    public var expiresAt: UInt64
+    public var feedChannel: String
+    public var verified: Bool
+
+    public enum CodingKeys: String, CodingKey {
+        case partnerID = "partner_id"
+        case partnerName = "partner_name"
+        case tierBadge = "tier_badge"
+        case region
+        case issuedAt = "issued_at"
+        case expiresAt = "expires_at"
+        case feedChannel = "feed_channel"
+        case verified
+    }
+
+    public init(
+        partnerID: String,
+        partnerName: String,
+        tierBadge: String,
+        region: String,
+        issuedAt: UInt64,
+        expiresAt: UInt64,
+        feedChannel: String,
+        verified: Bool
+    ) {
+        self.partnerID = partnerID
+        self.partnerName = partnerName
+        self.tierBadge = tierBadge
+        self.region = region
+        self.issuedAt = issuedAt
+        self.expiresAt = expiresAt
+        self.feedChannel = feedChannel
+        self.verified = verified
+    }
+
+    public func isActive(at nowUnix: UInt64 = UInt64(Date().timeIntervalSince1970)) -> Bool {
+        verified && nowUnix >= issuedAt && nowUnix < expiresAt
+    }
+}
+
+/// Offline localized Stage-1 and Stage-2 alert strings for Safari and native extensions.
+public struct LocalizedModalStrings: Codable, Equatable, Sendable {
+    public var languageCode: String
+    public var rtl: Bool
+    public var notifAIDetectedTitle: String
+    public var notifAIDetectedBody: String
+    public var notifVoiceScamTitle: String
+    public var notifVoiceScamBody: String
+    public var modalTitle: String
+    public var modalBody: String
+    public var takeMeBack: String
+    public var acknowledgeContinue: String
+
+    public enum CodingKeys: String, CodingKey {
+        case languageCode = "language_code"
+        case code
+        case rtl
+        case notifAIDetectedTitle = "notif_ai_detected_title"
+        case notifAIDetectedBody = "notif_ai_detected_body"
+        case notifVoiceScamTitle = "notif_voice_scam_title"
+        case notifVoiceScamBody = "notif_voice_scam_body"
+        case modalTitle = "modal_ai_warning_title"
+        case modalBody = "modal_ai_warning_body"
+        case takeMeBack = "modal_take_me_back"
+        case acknowledgeContinue = "modal_acknowledge_continue"
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.languageCode = try container.decodeIfPresent(String.self, forKey: .languageCode)
+            ?? container.decodeIfPresent(String.self, forKey: .code)
+            ?? "en"
+        self.rtl = try container.decodeIfPresent(Bool.self, forKey: .rtl) ?? false
+        self.notifAIDetectedTitle = try container.decodeIfPresent(String.self, forKey: .notifAIDetectedTitle)
+            ?? LocalizedModalStrings.englishDefault.notifAIDetectedTitle
+        self.notifAIDetectedBody = try container.decodeIfPresent(String.self, forKey: .notifAIDetectedBody)
+            ?? LocalizedModalStrings.englishDefault.notifAIDetectedBody
+        self.notifVoiceScamTitle = try container.decodeIfPresent(String.self, forKey: .notifVoiceScamTitle)
+            ?? LocalizedModalStrings.englishDefault.notifVoiceScamTitle
+        self.notifVoiceScamBody = try container.decodeIfPresent(String.self, forKey: .notifVoiceScamBody)
+            ?? LocalizedModalStrings.englishDefault.notifVoiceScamBody
+        self.modalTitle = try container.decodeIfPresent(String.self, forKey: .modalTitle)
+            ?? LocalizedModalStrings.englishDefault.modalTitle
+        self.modalBody = try container.decodeIfPresent(String.self, forKey: .modalBody)
+            ?? LocalizedModalStrings.englishDefault.modalBody
+        self.takeMeBack = try container.decodeIfPresent(String.self, forKey: .takeMeBack)
+            ?? LocalizedModalStrings.englishDefault.takeMeBack
+        self.acknowledgeContinue = try container.decodeIfPresent(String.self, forKey: .acknowledgeContinue)
+            ?? LocalizedModalStrings.englishDefault.acknowledgeContinue
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(languageCode, forKey: .languageCode)
+        try container.encode(languageCode, forKey: .code)
+        try container.encode(rtl, forKey: .rtl)
+        try container.encode(notifAIDetectedTitle, forKey: .notifAIDetectedTitle)
+        try container.encode(notifAIDetectedBody, forKey: .notifAIDetectedBody)
+        try container.encode(notifVoiceScamTitle, forKey: .notifVoiceScamTitle)
+        try container.encode(notifVoiceScamBody, forKey: .notifVoiceScamBody)
+        try container.encode(modalTitle, forKey: .modalTitle)
+        try container.encode(modalBody, forKey: .modalBody)
+        try container.encode(takeMeBack, forKey: .takeMeBack)
+        try container.encode(acknowledgeContinue, forKey: .acknowledgeContinue)
+    }
+
+    public static let englishDefault = LocalizedModalStrings(
+        languageCode: "en",
+        rtl: false,
+        notifAIDetectedTitle: "AI-Generated Content Detected",
+        notifAIDetectedBody: "Be careful — content on your screen appears to be AI-generated.",
+        notifVoiceScamTitle: "Suspicious AI Voice Alert",
+        notifVoiceScamBody: "This call shows signs of an AI-generated voice or scam pattern.",
+        modalTitle: "AI-Generated Content Warning",
+        modalBody: "This is AI-generated. This might be a scam.",
+        takeMeBack: "Take Me Back",
+        acknowledgeContinue: "Acknowledge & Continue"
+    )
+
+    public init(
+        languageCode: String,
+        rtl: Bool,
+        notifAIDetectedTitle: String,
+        notifAIDetectedBody: String,
+        notifVoiceScamTitle: String,
+        notifVoiceScamBody: String,
+        modalTitle: String,
+        modalBody: String,
+        takeMeBack: String,
+        acknowledgeContinue: String
+    ) {
+        self.languageCode = languageCode
+        self.rtl = rtl
+        self.notifAIDetectedTitle = notifAIDetectedTitle
+        self.notifAIDetectedBody = notifAIDetectedBody
+        self.notifVoiceScamTitle = notifVoiceScamTitle
+        self.notifVoiceScamBody = notifVoiceScamBody
+        self.modalTitle = modalTitle
+        self.modalBody = modalBody
+        self.takeMeBack = takeMeBack
+        self.acknowledgeContinue = acknowledgeContinue
+    }
+}
+
+/// Signed offline `.vsfeed` delta payload schema matching `verishield-enterprise`.
+public struct ThreatFeedDelta: Codable, Equatable, Sendable {
+    public var format: String
+    public var version: UInt64
+    public var channel: String
+    public var issuedAt: UInt64
+    public var expiresAt: UInt64?
+    public var scamPhoneHashes: [String]
+    public var scamDomains: [String]
+    public var aiPerceptualHashes: [String]
+    public var removeScamPhoneHashes: [String]?
+    public var removeScamDomains: [String]?
+    public var removeAIPerceptualHashes: [String]?
+    public var signatureHex: String?
+
+    public enum CodingKeys: String, CodingKey {
+        case format
+        case version
+        case channel
+        case issuedAt = "issued_at"
+        case expiresAt = "expires_at"
+        case scamPhoneHashes = "scam_phone_hashes"
+        case scamDomains = "scam_domains"
+        case aiPerceptualHashes = "ai_perceptual_hashes"
+        case removeScamPhoneHashes = "remove_scam_phone_hashes"
+        case removeScamDomains = "remove_scam_domains"
+        case removeAIPerceptualHashes = "remove_ai_perceptual_hashes"
+        case signatureHex = "signature_hex"
+    }
+
+    public init(
+        format: String = "vsfeed-v1",
+        version: UInt64,
+        channel: String,
+        issuedAt: UInt64,
+        expiresAt: UInt64? = nil,
+        scamPhoneHashes: [String] = [],
+        scamDomains: [String] = [],
+        aiPerceptualHashes: [String] = [],
+        removeScamPhoneHashes: [String]? = nil,
+        removeScamDomains: [String]? = nil,
+        removeAIPerceptualHashes: [String]? = nil,
+        signatureHex: String? = nil
+    ) {
+        self.format = format
+        self.version = version
+        self.channel = channel
+        self.issuedAt = issuedAt
+        self.expiresAt = expiresAt
+        self.scamPhoneHashes = scamPhoneHashes
+        self.scamDomains = scamDomains
+        self.aiPerceptualHashes = aiPerceptualHashes
+        self.removeScamPhoneHashes = removeScamPhoneHashes
+        self.removeScamDomains = removeScamDomains
+        self.removeAIPerceptualHashes = removeAIPerceptualHashes
+        self.signatureHex = signatureHex
+    }
+}
+
+/// Result summary after applying a `.vsfeed` offline bundle.
+public struct FeedApplyReport: Codable, Equatable, Sendable {
+    public var previousVersion: UInt64
+    public var newVersion: UInt64
+    public var addedPhoneHashes: Int
+    public var addedDomains: Int
+    public var addedAIPHashes: Int
+    public var removedEntries: Int
+    public var totalPhoneHashes: Int
+    public var totalDomains: Int
+    public var totalAIPHashes: Int
+
+    public enum CodingKeys: String, CodingKey {
+        case previousVersion = "previous_version"
+        case newVersion = "new_version"
+        case addedPhoneHashes = "added_phone_hashes"
+        case addedDomains = "added_domains"
+        case addedAIPHashes = "added_ai_phashes"
+        case removedEntries = "removed_entries"
+        case totalPhoneHashes = "total_phone_hashes"
+        case totalDomains = "total_domains"
+        case totalAIPHashes = "total_ai_phashes"
+    }
+
+    public init(
+        previousVersion: UInt64,
+        newVersion: UInt64,
+        addedPhoneHashes: Int,
+        addedDomains: Int,
+        addedAIPHashes: Int,
+        removedEntries: Int,
+        totalPhoneHashes: Int,
+        totalDomains: Int,
+        totalAIPHashes: Int
+    ) {
+        self.previousVersion = previousVersion
+        self.newVersion = newVersion
+        self.addedPhoneHashes = addedPhoneHashes
+        self.addedDomains = addedDomains
+        self.addedAIPHashes = addedAIPHashes
+        self.removedEntries = removedEntries
+        self.totalPhoneHashes = totalPhoneHashes
+        self.totalDomains = totalDomains
+        self.totalAIPHashes = totalAIPHashes
+    }
+}
+
+/// Zero-PII aggregate metrics for HK ITF / Gerontech grant and institutional reporting.
+public struct ImpactMetricsSnapshot: Codable, Equatable, Sendable {
+    public static let defaultHKDSavedPerBlockedLink: UInt64 = 3_500
+    public static let defaultHKDSavedPerBlockedCall: UInt64 = 12_000
+
+    public var cohortRegion: String
+    public var partnerID: String?
+    public var aiItemsFlagged: UInt64
+    public var aiLinksBlocked: UInt64
+    public var callsScreened: UInt64
+    public var scamCallsBlocked: UInt64
+    public var estimatedHKDSaved: UInt64
+
+    public enum CodingKeys: String, CodingKey {
+        case cohortRegion = "cohort_region"
+        case partnerID = "partner_id"
+        case aiItemsFlagged = "ai_items_flagged"
+        case aiLinksBlocked = "ai_links_blocked"
+        case callsScreened = "calls_screened"
+        case scamCallsBlocked = "scam_calls_blocked"
+        case estimatedHKDSaved = "estimated_hkd_saved"
+    }
+
+    public init(
+        cohortRegion: String = "HK",
+        partnerID: String? = nil,
+        aiItemsFlagged: UInt64 = 0,
+        aiLinksBlocked: UInt64 = 0,
+        callsScreened: UInt64 = 0,
+        scamCallsBlocked: UInt64 = 0,
+        estimatedHKDSaved: UInt64 = 0
+    ) {
+        self.cohortRegion = cohortRegion
+        self.partnerID = partnerID
+        self.aiItemsFlagged = aiItemsFlagged
+        self.aiLinksBlocked = aiLinksBlocked
+        self.callsScreened = callsScreened
+        self.scamCallsBlocked = scamCallsBlocked
+        self.estimatedHKDSaved = estimatedHKDSaved
+    }
+
+    public mutating func recordAIFlagged() {
+        aiItemsFlagged &+= 1
+    }
+
+    public mutating func recordLinkBlocked(hkdSaved: UInt64 = defaultHKDSavedPerBlockedLink) {
+        aiLinksBlocked &+= 1
+        estimatedHKDSaved &+= hkdSaved
+    }
+
+    public mutating func recordCallScreened(wasScamBlocked: Bool, hkdSaved: UInt64 = defaultHKDSavedPerBlockedCall) {
+        callsScreened &+= 1
+        if wasScamBlocked {
+            scamCallsBlocked &+= 1
+            estimatedHKDSaved &+= hkdSaved
+        }
+    }
+
+    /// Exports an anonymized Gerontech grant summary JSON string containing zero PII.
+    public func exportGrantJSON() -> String {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        guard let data = try? encoder.encode(self),
+              let text = String(data: data, encoding: .utf8) else {
+            return "{}"
+        }
+        return text
+    }
+}
+
+// MARK: - App Activity & Supporting Domain Models
+
+public enum ActivitySourceKind: String, Codable, CaseIterable, Sendable {
+    case safariShield = "safari_shield"
+    case screenBroadcast = "screen_broadcast"
+    case callShield = "call_shield"
+    case voiceGuard = "voice_guard"
+    case quickCheck = "quick_check"
+    case shareSheet = "share_sheet"
+
+    public var symbolName: String {
+        switch self {
+        case .safariShield: return "safari.fill"
+        case .screenBroadcast: return "rectangle.inset.filled.badge.record"
+        case .callShield: return "phone.badge.shield.checkmark"
+        case .voiceGuard: return "waveform.badge.magnifyingglass"
+        case .quickCheck: return "checkmark.shield.fill"
+        case .shareSheet: return "square.and.arrow.up.circle.fill"
+        }
+    }
+
+    public var displayTitle: String {
+        switch self {
+        case .safariShield: return "Safari Shield"
+        case .screenBroadcast: return "Screen Broadcast"
+        case .callShield: return "Call Shield"
+        case .voiceGuard: return "Voice Guard"
+        case .quickCheck: return "Quick Offline Check"
+        case .shareSheet: return "Share Extension"
+        }
+    }
+}
+
+public struct ActivityRecord: Codable, Equatable, Sendable, Identifiable {
+    public var id: UUID
+    public var timestamp: Date
+    public var source: ActivitySourceKind
+    public var title: String
+    public var summary: String
+    public var riskLevel: RiskLevel
+    public var action: InterventionAction
+    public var confidence: Double
+    public var signals: [DetectionSignal]
+    public var targetPreview: String?
+    public var elapsedMS: Double
+
+    public init(
+        id: UUID = UUID(),
+        timestamp: Date = Date(),
+        source: ActivitySourceKind,
+        title: String,
+        summary: String,
+        riskLevel: RiskLevel,
+        action: InterventionAction,
+        confidence: Double,
+        signals: [DetectionSignal] = [],
+        targetPreview: String? = nil,
+        elapsedMS: Double = 0.0
+    ) {
+        self.id = id
+        self.timestamp = timestamp
+        self.source = source
+        self.title = title
+        self.summary = summary
+        self.riskLevel = riskLevel
+        self.action = action
+        self.confidence = confidence
+        self.signals = signals
+        self.targetPreview = targetPreview
+        self.elapsedMS = elapsedMS
+    }
+}
+
+public struct TrustedFamilyContact: Codable, Equatable, Sendable {
+    public var name: String
+    public var phoneNumber: String
+    public var relationship: String
+
+    public init(name: String, phoneNumber: String, relationship: String) {
+        self.name = name
+        self.phoneNumber = phoneNumber
+        self.relationship = relationship
+    }
+
+    /// Returns a safe `tel:` URL with whitespace stripped.
+    public var dialURL: URL? {
+        let allowed = Set("+0123456789")
+        let cleaned = String(phoneNumber.filter { allowed.contains($0) })
+        guard !cleaned.isEmpty else { return nil }
+        return URL(string: "tel://\(cleaned)")
+    }
+}
+
+/// Offline Tier-2 GGUF model catalog entry for flagship Apple Silicon devices.
+public struct OfflineModelDescriptor: Codable, Equatable, Sendable, Identifiable {
+    public var id: String
+    public var displayName: String
+    public var fileName: String
+    public var sizeMB: Int
+    public var expectedSHA256Prefix: String
+    public var isInstalledLocally: Bool
+    public var sha256Verified: Bool
+
+    public init(
+        id: String,
+        displayName: String,
+        fileName: String,
+        sizeMB: Int,
+        expectedSHA256Prefix: String,
+        isInstalledLocally: Bool = false,
+        sha256Verified: Bool = false
+    ) {
+        self.id = id
+        self.displayName = displayName
+        self.fileName = fileName
+        self.sizeMB = sizeMB
+        self.expectedSHA256Prefix = expectedSHA256Prefix
+        self.isInstalledLocally = isInstalledLocally
+        self.sha256Verified = sha256Verified
+    }
+
+    public static let defaultCatalog: [OfflineModelDescriptor] = [
+        OfflineModelDescriptor(
+            id: "qwen25-1.5b-q4km",
+            displayName: "Qwen 2.5 1.5B Instruct (Q4_K_M)",
+            fileName: "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+            sizeMB: 986,
+            expectedSHA256Prefix: "7a4f9c2e"
+        ),
+        OfflineModelDescriptor(
+            id: "llama32-1b-q4km",
+            displayName: "Llama 3.2 1B Instruct (Q4_K_M)",
+            fileName: "llama-3.2-1b-instruct-q4_k_m.gguf",
+            sizeMB: 740,
+            expectedSHA256Prefix: "3b91d804"
+        ),
+        OfflineModelDescriptor(
+            id: "whisper-tiny-q5",
+            displayName: "Whisper Tiny Multilingual (Q5_1)",
+            fileName: "ggml-whisper-tiny-q5_1.bin",
+            sizeMB: 32,
+            expectedSHA256Prefix: "c52e10ab"
+        )
+    ]
+}

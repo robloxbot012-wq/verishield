@@ -1,0 +1,10 @@
+[package]
+name = "verishield-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "VeriShield 100% offline, zero-dependency core types, signal fusion, JSON, SHA-256/SHA-512/HMAC, and Base64."
+
+[dependencies]

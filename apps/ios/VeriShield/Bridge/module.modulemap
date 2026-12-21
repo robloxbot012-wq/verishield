@@ -1,0 +1,4 @@
+module VeriShieldFFI {
+    header "VeriShieldFFI.h"
+    export *
+}
