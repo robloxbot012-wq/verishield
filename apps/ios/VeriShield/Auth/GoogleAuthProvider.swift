@@ -15,16 +15,16 @@ public final class GoogleAuthProvider: NSObject, SocialAuthProvider, ASWebAuthen
 
     public init(
         isEnabled: Bool = AuthFeatureFlags.phase1Default.enableGoogleSignIn,
-        configuration: GoogleOAuthConfiguration = GoogleAuthProvider.loadBundledConfiguration()
+        configuration: GoogleOAuthConfiguration? = nil
     ) {
         self.isEnabled = isEnabled
-        self.configuration = configuration
+        self.configuration = configuration ?? Self.loadBundledConfiguration()
         super.init()
     }
 
     /// Reads `CLIENT_ID` and `REVERSED_CLIENT_ID` from local untracked `GoogleService-Info.plist`
     /// or `Info.plist` (`GOOGLE_CLIENT_ID`, `GOOGLE_REVERSED_CLIENT_ID`).
-    public static func loadBundledConfiguration(bundle: Bundle = .main) -> GoogleOAuthConfiguration {
+    public nonisolated static func loadBundledConfiguration(bundle: Bundle = .main) -> GoogleOAuthConfiguration {
         if let plistURL = bundle.url(forResource: "GoogleService-Info", withExtension: "plist"),
            let dict = NSDictionary(contentsOf: plistURL) as? [String: Any],
            let clientID = dict["CLIENT_ID"] as? String,
@@ -167,10 +167,10 @@ public final class AuthSessionManager: ObservableObject {
     private let sessionStore: any SessionStoreProtocol
 
     public init(
-        registry: AuthProviderRegistry = AuthProviderRegistry(),
+        registry: AuthProviderRegistry? = nil,
         sessionStore: any SessionStoreProtocol = KeychainSessionStore()
     ) {
-        self.registry = registry
+        self.registry = registry ?? AuthProviderRegistry()
         self.sessionStore = sessionStore
         restoreOfflineCachedSession()
     }

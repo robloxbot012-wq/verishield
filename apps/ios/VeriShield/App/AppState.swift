@@ -101,12 +101,12 @@ public final class AppState: ObservableObject {
 
     public init(
         sharedStore: SharedProtectionStore = SharedProtectionStore(),
-        authManager: AuthSessionManager = AuthSessionManager(),
-        voiceGuardEngine: VoiceGuardEngine = VoiceGuardEngine()
+        authManager: AuthSessionManager? = nil,
+        voiceGuardEngine: VoiceGuardEngine? = nil
     ) {
         self.sharedStore = sharedStore
-        self.authManager = authManager
-        self.voiceGuardEngine = voiceGuardEngine
+        self.authManager = authManager ?? AuthSessionManager()
+        self.voiceGuardEngine = voiceGuardEngine ?? VoiceGuardEngine()
 
         let loadedCatalog = LanguageCatalog.load(from: .main)
         self.languageCatalog = loadedCatalog

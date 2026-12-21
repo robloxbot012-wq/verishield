@@ -21,11 +21,11 @@ public final class AuthProviderRegistry {
 
     public init(
         flags: AuthFeatureFlags = .phase1Default,
-        googleProvider: GoogleAuthProvider = GoogleAuthProvider()
+        googleProvider: GoogleAuthProvider? = nil
     ) {
         self.flags = flags
         self.providers = [
-            .google: googleProvider,
+            .google: googleProvider ?? GoogleAuthProvider(isEnabled: flags.enableGoogleSignIn),
             .apple: AppleSignInProvider(isEnabled: flags.enableAppleSignIn),
             .facebook: Phase2OAuthProviderStub(kind: .facebook, isEnabled: flags.enableFacebookSignIn),
             .x: Phase2OAuthProviderStub(kind: .x, isEnabled: flags.enableXSignIn)
