@@ -32,4 +32,10 @@
     <string name="settings_device_tier">Рухавік ШІ-абароны</string>
     <string name="settings_telemetry">Ананімны абмен данымі супраць махлярства</string>
     <string name="settings_impact">Вынікі эфектыўнасці абароны</string>
+    <string name="modal_phishing_warning_title">Папярэджанне аб махлярскім сайце</string>
+    <string name="modal_phishing_warning_body">Гэта махлярскі сайт. Ён можа скрасці вашы асабістыя даныя або грошы.</string>
+    <string name="tab_statistics">Статыстыка</string>
+    <string name="stats_phishing_blocked">Заблакіраваныя фішынгавыя сайты</string>
+    <string name="engine_mode_auto">Аўтарэжым (Рэкамендуецца)</string>
+    <string name="engine_tier2_manual_warning">Узровень 2 запускае лакальную мадэль ШІ і выкарыстоўвае больш памяці. Калі ў вас магутны тэлефон (6 ГБ+ АЗП), выкарыстоўвайце яго для максімальнай дакладнасці.</string>
 </resources>

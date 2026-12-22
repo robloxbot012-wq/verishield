@@ -19,6 +19,11 @@ public struct Stage2WarningModalView: View {
         self.onAcknowledgeContinue = onAcknowledgeContinue
     }
 
+    private var isPhishingWarning: Bool {
+        pending.decision.action == .blockPhishingWithModal
+            || pending.decision.modalTitleKey == VeriShieldStringKey.modalPhishingWarningTitle.rawValue
+    }
+
     public var body: some View {
         ZStack {
             Color.black.opacity(0.68)
@@ -26,19 +31,19 @@ public struct Stage2WarningModalView: View {
 
             ScrollView {
                 VStack(spacing: 20) {
-                    Image(systemName: "exclamationmark.triangle.fill")
+                    Image(systemName: isPhishingWarning ? "exclamationmark.shield.fill" : "exclamationmark.triangle.fill")
                         .font(.system(size: 58, weight: .bold))
                         .symbolRenderingMode(.multicolor)
                         .padding(.top, 8)
                         .accessibilityHidden(true)
 
-                    Text(appState.t(.modalAIWarningTitle))
+                    Text(appState.t(isPhishingWarning ? .modalPhishingWarningTitle : .modalAIWarningTitle))
                         .font(.title.weight(.bold))
                         .multilineTextAlignment(.center)
                         .foregroundStyle(.primary)
                         .accessibilityAddTraits(.isHeader)
 
-                    Text(appState.t(.modalAIWarningBody))
+                    Text(appState.t(isPhishingWarning ? .modalPhishingWarningBody : .modalAIWarningBody))
                         .font(.title3.weight(.semibold))
                         .multilineTextAlignment(.center)
                         .foregroundStyle(HIGPalette.danger)
@@ -77,7 +82,11 @@ public struct Stage2WarningModalView: View {
                         Text(appState.t(.modalAcknowledgeContinue))
                     }
                     .buttonStyle(HIGSecondaryButtonStyle(tint: HIGPalette.danger))
-                    .accessibilityHint("Dismisses this warning after acknowledging the potential AI scam risk.")
+                    .accessibilityHint(
+                        isPhishingWarning
+                            ? "Dismisses this warning after acknowledging the potential phishing scam website risk."
+                            : "Dismisses this warning after acknowledging the potential AI scam risk."
+                    )
                 }
                 .padding(24)
                 .background(

@@ -44,7 +44,28 @@ private struct RootContainerView: View {
 
     var body: some View {
         ZStack {
-            ShieldHomeView()
+            TabView(selection: $appState.selectedTab) {
+                ShieldHomeView()
+                    .tabItem {
+                        Label("Shield", systemImage: "checkmark.shield.fill")
+                    }
+                    .tag(AppState.RootTab.shield)
+
+                StatisticsView()
+                    .tabItem {
+                        Label(appState.t(.tabStatistics), systemImage: "chart.bar.fill")
+                    }
+                    .tag(AppState.RootTab.statistics)
+
+                NavigationStack {
+                    SettingsView(isModal: false)
+                }
+                .tabItem {
+                    Label(appState.t(.settingsTitle), systemImage: "gearshape.fill")
+                }
+                .tag(AppState.RootTab.settings)
+            }
+
             if let pending = appState.pendingStage2Modal {
                 Stage2WarningModalView(
                     pending: pending,

@@ -32,4 +32,10 @@
     <string name="settings_device_tier">AI kaitsemootor</string>
     <string name="settings_telemetry">Anonüümne pettusekaitse jagamine</string>
     <string name="settings_impact">Kaitse mõju kokkuvõte</string>
+    <string name="modal_phishing_warning_title">Pettuse veebisaidi hoiatus</string>
+    <string name="modal_phishing_warning_body">See on pettuse veebisait. See võib varastada teie isikuandmeid või raha.</string>
+    <string name="tab_statistics">Statistika</string>
+    <string name="stats_phishing_blocked">Blokeeritud andmepüügisaidid</string>
+    <string name="engine_mode_auto">Automaatrežiim (Soovitatav)</string>
+    <string name="engine_tier2_manual_warning">2. tase käitab kohalikku tehisintellekti mudelit ja kasutab rohkem mälu. Kui teil on võimas telefon (6 GB+ RAM), kasutage seda maksimaalse täpsuse saavutamiseks.</string>
 </resources>

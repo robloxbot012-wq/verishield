@@ -32,4 +32,10 @@
     <string name="settings_device_tier">AI সুরক্ষা ইঞ্জিন</string>
     <string name="settings_telemetry">বেনামী প্রতারণা সুরক্ষা ভাগাভাগি</string>
     <string name="settings_impact">সুরক্ষা প্রভাবের সারসংক্ষেপ</string>
+    <string name="modal_phishing_warning_title">প্রতারণামূলক ওয়েবসাইট সতর্কতা</string>
+    <string name="modal_phishing_warning_body">এটি একটি প্রতারণামূলক ওয়েবসাইট। এটি আপনার ব্যক্তিগত তথ্য বা অর্থ চুরি করতে পারে।</string>
+    <string name="tab_statistics">পরিসংখ্যান</string>
+    <string name="stats_phishing_blocked">ব্লক করা ফিশিং সাইট</string>
+    <string name="engine_mode_auto">অটো মোড (প্রস্তাবিত)</string>
+    <string name="engine_tier2_manual_warning">টিয়ার ২ একটি স্থানীয় AI মডেল চালায় এবং বেশি মেমরি ব্যবহার করে। আপনার শক্তিশালী ফোন (6 GB+ RAM) থাকলে সর্বোচ্চ নির্ভুলতার জন্য এটি ব্যবহার করুন।</string>
 </resources>

@@ -3,23 +3,32 @@ package com.verishield.app.services
 import com.verishield.app.model.InterventionAction
 import com.verishield.app.model.LinkInterceptDecision
 import com.verishield.app.model.MediaVerdict
+import com.verishield.app.model.MonitoredAppSource
 import com.verishield.app.model.RiskLevel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * Active Stage-2 full-screen blocking modal state.
+ * Active Stage-2 full-screen blocking modal state for either:
+ * - AI-Generated Content / Ad (`InterventionAction.BLOCK_LINK_WITH_MODAL`)
+ * - Phishing / Scam Website (`InterventionAction.BLOCK_PHISHING_WITH_MODAL`)
  */
 data class BlockingModalState(
     val targetUrl: String,
     val riskLevel: RiskLevel,
     val confidence: Double,
+    val action: InterventionAction = InterventionAction.BLOCK_LINK_WITH_MODAL,
     val modalTitleKey: String = "modal_ai_warning_title",
     val modalBodyKey: String = "modal_ai_warning_body",
     val plainReason: String,
     val triggeredAtEpochMs: Long,
-)
+    val sourceApp: MonitoredAppSource = MonitoredAppSource.WEB_BROWSER,
+) {
+    val isPhishingWarning: Boolean
+        get() = action == InterventionAction.BLOCK_PHISHING_WITH_MODAL ||
+            modalTitleKey == "modal_phishing_warning_title"
+}
 
 enum class ModalResolution {
     TAKE_ME_BACK,
@@ -41,8 +50,9 @@ sealed interface Stage2EvaluationResult {
  *
  * - Stage 1: When AI-generated content appears on screen, records recent flagged screen context
  *   and requests a calm visual + haptic alert (`NOTIFY_AI_DETECTED`, rate-limited to avoid spam).
- * - Stage 2: When the user taps a flagged AI ad or suspicious link, intercepts navigation with
- *   a full-screen high-contrast Apple HIG modal (`BLOCK_LINK_WITH_MODAL`) offering oversized
+ * - Stage 2: When the user taps a flagged AI ad (`BLOCK_LINK_WITH_MODAL`) or phishing/scam website
+ *   (`BLOCK_PHISHING_WITH_MODAL`) across YouTube, Instagram, SMS, Email, WhatsApp, or browsers,
+ *   intercepts navigation with a full-screen high-contrast Apple HIG modal offering oversized
  *   `"Take Me Back"` (safe default) and explicit `"Acknowledge & Continue"` (grants a brief
  *   user-acknowledged pass so the user is never trapped in a loop).
  */
@@ -90,6 +100,7 @@ class TwoStageInterventionCoordinator(
     fun onLinkTapEvaluated(
         targetUrl: String,
         decision: LinkInterceptDecision,
+        sourceApp: MonitoredAppSource = MonitoredAppSource.WEB_BROWSER,
     ): Stage2EvaluationResult {
         val normalizedUrl = targetUrl.trim().lowercase()
         val now = clockMs()
@@ -104,7 +115,7 @@ class TwoStageInterventionCoordinator(
             }
         }
 
-        if (!decision.shouldBlock || decision.action != InterventionAction.BLOCK_LINK_WITH_MODAL) {
+        if (!decision.shouldBlock || !decision.action.isBlockingModal) {
             return Stage2EvaluationResult.AllowNavigation
         }
 
@@ -112,10 +123,12 @@ class TwoStageInterventionCoordinator(
             targetUrl = targetUrl,
             riskLevel = decision.riskLevel,
             confidence = decision.confidence,
+            action = decision.action,
             modalTitleKey = decision.modalTitleKey,
             modalBodyKey = decision.modalBodyKey,
             plainReason = decision.plainReason,
             triggeredAtEpochMs = now,
+            sourceApp = sourceApp,
         )
         _activeModal.value = modal
         return Stage2EvaluationResult.BlockWithModal(modal)

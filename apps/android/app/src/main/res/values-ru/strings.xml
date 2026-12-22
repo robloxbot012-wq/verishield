@@ -32,4 +32,10 @@
     <string name="settings_device_tier">Движок ИИ-защиты</string>
     <string name="settings_telemetry">Анонимный обмен данными о мошенничестве</string>
     <string name="settings_impact">Итоги работы защиты</string>
+    <string name="modal_phishing_warning_title">Предупреждение о мошенническом сайте</string>
+    <string name="modal_phishing_warning_body">Это мошеннический сайт. Он может украсть ваши личные данные или деньги.</string>
+    <string name="tab_statistics">Статистика</string>
+    <string name="stats_phishing_blocked">Заблокировано фишинговых сайтов</string>
+    <string name="engine_mode_auto">Авторежим (Рекомендуется)</string>
+    <string name="engine_tier2_manual_warning">Уровень 2 запускает локальную ИИ-модель и использует больше памяти. Если у вас мощный телефон (от 6 ГБ ОЗУ), используйте его для максимальной точности.</string>
 </resources>

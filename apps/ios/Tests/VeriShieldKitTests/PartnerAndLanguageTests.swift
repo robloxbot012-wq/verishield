@@ -104,20 +104,23 @@ final class PartnerAndLanguageTests: XCTestCase {
         var impact = ImpactMetricsSnapshot(cohortRegion: "HK", partnerID: "hkcss-elderly-centers")
         impact.recordAIFlagged()
         impact.recordLinkBlocked()
+        impact.recordPhishingBlocked()
         impact.recordCallScreened(wasScamBlocked: true)
         impact.recordCallScreened(wasScamBlocked: false)
 
         XCTAssertEqual(impact.aiItemsFlagged, 1)
         XCTAssertEqual(impact.aiLinksBlocked, 1)
+        XCTAssertEqual(impact.phishingSitesBlocked, 1)
         XCTAssertEqual(impact.callsScreened, 2)
         XCTAssertEqual(impact.scamCallsBlocked, 1)
-        XCTAssertEqual(impact.estimatedHKDSaved, 15_500)
+        XCTAssertEqual(impact.estimatedHKDSaved, 20_500)
 
         let exported = impact.exportGrantJSON()
         let decoded = try JSONDecoder().decode(ImpactMetricsSnapshot.self, from: Data(exported.utf8))
         XCTAssertEqual(decoded, impact)
         XCTAssertTrue(exported.contains("estimated_hkd_saved"))
-        XCTAssertTrue(exported.contains("15500"))
+        XCTAssertTrue(exported.contains("phishing_sites_blocked"))
+        XCTAssertTrue(exported.contains("20500"))
     }
 
     func testBundled125LanguageCatalogAndRTLMetadata() throws {
@@ -135,6 +138,7 @@ final class PartnerAndLanguageTests: XCTestCase {
         let data = try Data(contentsOf: languagesURL)
         let catalog = try LanguageCatalog.load(from: data)
 
+        XCTAssertEqual(VeriShieldStringKey.allCases.count, 36)
         XCTAssertGreaterThanOrEqual(catalog.languages.count, 125)
         XCTAssertTrue(catalog.isRTL(languageCode: "ar"))
         XCTAssertTrue(catalog.isRTL(languageCode: "he"))
@@ -143,7 +147,7 @@ final class PartnerAndLanguageTests: XCTestCase {
         XCTAssertFalse(catalog.isRTL(languageCode: "en"))
         XCTAssertFalse(catalog.isRTL(languageCode: "zh-HK"))
 
-        // Verify all 30 canonical keys exist and are non-empty across all 125 languages.
+        // Verify all 36 canonical keys exist and are non-empty across all 125 languages.
         for lang in catalog.languages {
             for key in VeriShieldStringKey.allCases {
                 let value = lang.strings[key.rawValue]
@@ -151,6 +155,12 @@ final class PartnerAndLanguageTests: XCTestCase {
                 XCTAssertFalse((value ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, "Empty key \(key.rawValue) in \(lang.code)")
             }
         }
+
+        // Verify localized modal strings include both AI and phishing warning keys.
+        let enModal = catalog.modalStrings(for: "en")
+        XCTAssertFalse(enModal.phishingModalTitle.isEmpty)
+        XCTAssertFalse(enModal.phishingModalBody.isEmpty)
+        XCTAssertNotEqual(enModal.phishingModalBody, enModal.modalBody)
 
         // Verify searchable picker filtering by native and English names.
         let cantoneseHits = catalog.search(query: "香港")

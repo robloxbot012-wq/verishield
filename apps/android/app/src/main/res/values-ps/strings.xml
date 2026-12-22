@@ -32,4 +32,10 @@
     <string name="settings_device_tier">د AI ساتنې انجن</string>
     <string name="settings_telemetry">د درغلۍ مخنیوي بې‌نومه شریکول</string>
     <string name="settings_impact">د ساتنې اغېزې لنډیز</string>
+    <string name="modal_phishing_warning_title">د درغلۍ وېبپاڼې خبرداری</string>
+    <string name="modal_phishing_warning_body">دا یوه درغلۍ وېبپاڼه ده. دا ستاسو شخصي معلومات یا پیسې غلا کولی شي.</string>
+    <string name="tab_statistics">احصایې</string>
+    <string name="stats_phishing_blocked">بندې شوې فشنگ پاڼې</string>
+    <string name="engine_mode_auto">اتومات حالت (وړاندیز شوی)</string>
+    <string name="engine_tier2_manual_warning">دویمه کچه سیمه‌ییز AI ماډل چلوي او ډېره حافظه کاروي. که تاسو پیاوړی موبایل (6 GB+ RAM) لرئ، د اعظمي دقت لپاره یې وکاروئ.</string>
 </resources>

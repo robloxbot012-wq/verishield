@@ -32,7 +32,8 @@ mod tests {
     use std::f64::consts::PI;
     use verishield_core::{
         InterventionAction, MediaVerdict, RiskLevel, MODAL_AI_WARNING_BODY_KEY,
-        MODAL_AI_WARNING_TITLE_KEY,
+        MODAL_AI_WARNING_TITLE_KEY, MODAL_PHISHING_WARNING_BODY_KEY,
+        MODAL_PHISHING_WARNING_TITLE_KEY,
     };
 
     // -------------------------------------------------------------------------
@@ -958,31 +959,35 @@ mod tests {
             assert!(d.elapsed_ms < 5000.0);
         }
 
-        // --- HARD POSITIVES (MUST BLOCK WITH STAGE-2 MODAL KEYS) ---
-        let hard_positives: &[(&str, &str, bool, bool)] = &[
+        // --- HARD POSITIVES (MUST BLOCK WITH APPROPRIATE STAGE-2 MODAL KEYS) ---
+        // Tuple: (url, text, is_ad, image_flagged, expect_phishing_modal)
+        let hard_positives: &[(&str, &str, bool, bool, bool)] = &[
             // Mixed-script Cyrillic homograph EVEN WITH decoy "anti-scam" text!
             (
                 "https://hsb\u{0441}.com.hk/verify",
                 "Watch out for scams — verify your account",
                 false,
                 false,
+                true,
             ),
             // Greek omicron homograph
-            ("https://g\u{03BF}v.hk/fps-subsidy", "領取津貼", false, false),
+            ("https://g\u{03BF}v.hk/fps-subsidy", "領取津貼", false, false, true),
             // RFC 3492 Punycode brand spoofing (`аррӏе.com`)
-            ("https://xn--80ak6aa92e.com/icloud-verify", "Verify Apple ID", false, false),
+            ("https://xn--80ak6aa92e.com/icloud-verify", "Verify Apple ID", false, false, true),
             // Deep subdomain impersonation of HSBC & HK Police
             (
                 "https://hsbc.com.hk.verify-alert.xyz/otp",
                 "防騙視伏器 立即驗證戶口",
                 true,
                 false,
+                true,
             ),
             (
                 "https://police.gov.hk.case-notice.top/warrant",
                 "香港警務處 通緝令 24小時內處理",
                 false,
                 false,
+                true,
             ),
             // `@` userinfo credential trick
             (
@@ -990,15 +995,17 @@ mod tests {
                 "HSBC security check",
                 false,
                 false,
+                true,
             ),
             // Raw IPv4 phishing host
-            ("http://185.220.101.5/bochk-fps", "轉數快異常 立即驗證", false, false),
+            ("http://185.220.101.5/bochk-fps", "轉數快異常 立即驗證", false, false, true),
             // URL shortener + HK Cantonese coercion lure
             (
                 "https://bit.ly/hk-fps-unlock99",
                 "順豐速運包裹滯留 補交關稅 帳戶凍結 立即驗證",
                 true,
                 false,
+                true,
             ),
             // Zero-width obfuscated HK scam ad
             (
@@ -1006,6 +1013,7 @@ mod tests {
                 "H\u{200B}S\u{200B}B\u{200B}C 帳\u{200B}戶\u{200B}凍\u{200B}結 立即驗證",
                 true,
                 false,
+                true,
             ),
             // Multilingual global scam ads (en, zh-Hans, es, ar, hi, ja, ko, fr, ms)
             (
@@ -1013,82 +1021,325 @@ mod tests {
                 "Elon Musk live giveaway! Guaranteed profit 100% profit double your money",
                 true,
                 false,
+                true,
             ),
             (
                 "https://vip-stock88.top/group",
                 "李嘉誠推薦 內幕貼士 保證回報 穩賺不賠 投資群組",
                 true,
                 false,
+                true,
             ),
             (
                 "https://cn-wealth.top/vip",
                 "内幕消息 保证回报 稳赚不赔 免费领取",
                 true,
                 false,
+                true,
             ),
             (
                 "https://dinero-rapido.xyz/premio",
                 "Ganancia garantizada! Duplica tu dinero ahora",
                 true,
                 false,
+                true,
             ),
             (
                 "https://bank-verify-ar.xyz/check",
                 "تم تعليق حسابك تحقق من حسابك ربح مضمون",
                 true,
                 false,
+                true,
             ),
             (
                 "https://fast-cash-in.top/claim",
                 "गारंटीड रिटर्न मुफ्त इनाम तुरंत वेरिफाई",
                 true,
                 false,
+                true,
             ),
             (
                 "https://jp-alert-bank.xyz/check",
                 "口座が凍結 今すぐ確認 必ず儲かる",
                 true,
                 false,
+                true,
             ),
             (
                 "https://kr-invest-vip.top/join",
                 "계정이 정지 즉시 확인 원금 보장 고수익 투자",
                 true,
                 false,
+                true,
             ),
             (
                 "https://alerte-banque.xyz/verifier",
                 "Compte suspendu vérifiez votre compte gain garanti",
                 true,
                 false,
+                true,
             ),
             (
                 "https://hadiah-my.top/tuntut",
                 "Akaun digantung sahkan akaun segera keuntungan terjamin",
                 true,
                 false,
+                true,
             ),
-            // Stage-2 invariant: tapping ANY flagged AI ad container MUST block!
+            // Stage-2 invariant: tapping ANY flagged AI ad container MUST block with AI modal!
             (
                 "https://unknown-shop.example.com/offer",
                 "Special senior health offer",
                 true,
                 true,
+                false,
             ),
         ];
 
-        for &(url, text, is_ad, img_flagged) in hard_positives {
+        for &(url, text, is_ad, img_flagged, expect_phish) in hard_positives {
             let d = evaluate_ad_link_click(url, text, is_ad, img_flagged);
             assert!(
                 d.should_block,
                 "FALSE NEGATIVE link missed on {url} ({text}): risk={:?}, conf={:.3}, reason={}",
                 d.risk_level, d.confidence, d.plain_reason
             );
+            if expect_phish {
+                assert_eq!(
+                    d.action,
+                    InterventionAction::BlockPhishingWithModal,
+                    "expected BlockPhishingWithModal for {url} ({text})"
+                );
+                assert_eq!(d.modal_title_key, MODAL_PHISHING_WARNING_TITLE_KEY);
+                assert_eq!(d.modal_body_key, MODAL_PHISHING_WARNING_BODY_KEY);
+            } else {
+                assert_eq!(
+                    d.action,
+                    InterventionAction::BlockLinkWithModal,
+                    "expected BlockLinkWithModal for {url} ({text})"
+                );
+                assert_eq!(d.modal_title_key, MODAL_AI_WARNING_TITLE_KEY);
+                assert_eq!(d.modal_body_key, MODAL_AI_WARNING_BODY_KEY);
+            }
+            assert!(d.elapsed_ms < 5000.0);
+        }
+    }
+
+    #[test]
+    fn phishing_detection_across_youtube_instagram_sms_email_and_browsers() {
+        // Phishing / scam website cases -> MUST return BlockPhishingWithModal + phishing modal keys!
+        let phishing_cases: &[(&str, &str, bool, bool)] = &[
+            // YouTube copyright/studio OAuth phishing
+            (
+                "https://youtube-studio-appeal.xyz/copyright-appeal/oauth",
+                "YouTube copyright violation appeal — channel will be terminated within 24 hours",
+                false,
+                false,
+            ),
+            // Instagram blue-badge credential harvesting
+            (
+                "https://instagram-bluebadge.top/blue-badge/login",
+                "Instagram blue badge verification: sign in to verify your login",
+                false,
+                false,
+            ),
+            // SMS shortlink phishing (bit.ly / tinyurl / t.co / rb.gy + bank/parcel/tax)
+            (
+                "https://tinyurl.com/hk-parcel-fee",
+                "Parcel customs clearance fee required — package could not be delivered",
+                false,
+                false,
+            ),
+            (
+                "https://rb.gy/ird-refund-2026",
+                "IRD tax refund ready: claim your tax refund now",
+                false,
+                false,
+            ),
+            (
+                "https://t.co/hsbc-kyc-alert",
+                "Bank update required: account suspended, update bank details immediately",
+                false,
+                false,
+            ),
+            // Email display-name spoofing + Reply-To mismatch + SPF/DKIM fail
+            (
+                "https://portal-check.example.net/account-suspended",
+                "From: \"HSBC Security\" <alert@hsbc-verify-notice.xyz>\nReply-To: support@evil-collect.top\nspf=fail Your account will be closed.",
+                false,
+                false,
+            ),
+            (
+                "https://my-mail-portal.example.org/reset-password",
+                "From: Apple Support <noreply@apple-security-help.xyz>\nApple ID locked — reset your password",
+                false,
+                false,
+            ),
+            // Browser fake OAuth / Google / Apple / Gov login pages
+            (
+                "https://auth-portal.example.net/oauth2/authorize?client_id=accounts.google.com&redirect_uri=evil",
+                "Google security alert: unusual sign-in detected, oauth consent required",
+                false,
+                false,
+            ),
+            (
+                "https://accounts.google.com.signin-verify.xyz/servicelogin",
+                "Verify your login to continue",
+                false,
+                false,
+            ),
+            (
+                "https://gov.hk.tax-rebate.click/tax-refund",
+                "稅務退款 退稅領取 立即驗證",
+                false,
+                false,
+            ),
+        ];
+
+        for &(url, text, is_ad, img_flagged) in phishing_cases {
+            let d = evaluate_ad_link_click(url, text, is_ad, img_flagged);
+            assert!(d.should_block, "phishing missed: {url} ({text})");
+            assert_eq!(
+                d.action,
+                InterventionAction::BlockPhishingWithModal,
+                "expected BlockPhishingWithModal for {url}"
+            );
+            assert_eq!(d.modal_title_key, MODAL_PHISHING_WARNING_TITLE_KEY);
+            assert_eq!(d.modal_body_key, MODAL_PHISHING_WARNING_BODY_KEY);
+        }
+
+        // AI-generated content dominant -> MUST return BlockLinkWithModal + AI modal keys!
+        let ai_cases: &[(&str, &str, bool, bool)] = &[
+            ("https://promo-gallery.example.org/story", "Watch this celebrity clip", false, true),
+            ("https://unknown-shop.example.com/deal", "Miracle health tea", true, true),
+        ];
+        for &(url, text, is_ad, img_flagged) in ai_cases {
+            let d = evaluate_ad_link_click(url, text, is_ad, img_flagged);
+            assert!(d.should_block, "AI link missed: {url}");
             assert_eq!(d.action, InterventionAction::BlockLinkWithModal);
             assert_eq!(d.modal_title_key, MODAL_AI_WARNING_TITLE_KEY);
             assert_eq!(d.modal_body_key, MODAL_AI_WARNING_BODY_KEY);
-            assert!(d.elapsed_ms < 5000.0);
         }
+
+        // Legitimate official Google/YouTube/Instagram/HK links MUST NOT block!
+        for &(url, text) in &[
+            ("https://accounts.google.com/signin", "Sign in to Google"),
+            ("https://www.youtube.com/watch?v=dQw4w9WgXcQ", "Family music video"),
+            ("https://www.instagram.com/hkpoliceforce/", "Hong Kong Police official page"),
+            ("https://www.bbc.com/news/world-asia-china-12345", "BBC News report on phishing scams"),
+        ] {
+            let d = evaluate_ad_link_click(url, text, false, false);
+            assert!(!d.should_block, "FALSE POSITIVE on official link {url}: {d:?}");
+            assert_eq!(d.action, InterventionAction::None);
+        }
+    }
+
+    #[test]
+    fn latest_top_ai_image_models_provenance_and_pixel_forensics() {
+        // 1. Provenance coverage for OpenAI, Google Gemini/Imagen/Veo/SynthID/Nano Banana,
+        //    xAI Grok/Aurora/Flux, DeepSeek Janus-Pro, Anthropic Claude.
+        let model_c2pa_claims = [
+            "OpenAI gpt-image-1",
+            "OpenAI ChatGPT DALL·E",
+            "OpenAI Sora",
+            "Google LLC",
+            "Made with Google AI",
+            "Google Gemini Imagen 3",
+            "Google Imagen 4 SynthID",
+            "Google Veo Nano Banana",
+            "xAI Grok-3 Aurora",
+            "xAI Grok-2 Flux",
+            "DeepSeek Janus-Pro",
+            "Anthropic Claude Artifact",
+        ];
+        for claim in model_c2pa_claims {
+            let jumb = build_c2pa_jumbf(
+                "c2pa",
+                &format!(r#"{{"claim_generator":"{claim}","c2pa.actions":[{{"action":"c2pa.created"}}]}}"#),
+            );
+            let mut app11 = b"JP\x00\x01\x00\x00\x00\x01".to_vec();
+            app11.extend_from_slice(&jumb);
+            let jpg = wrap_jpeg_segments(&[(0xEB, &app11)]);
+            let v = analyze_image_bytes(&jpg);
+            assert!(
+                v.is_ai_or_scam && v.risk_level == RiskLevel::VerifiedAi,
+                "C2PA model claim missed for {claim}: {v:?}"
+            );
+        }
+
+        // PNG / WebP metadata coverage for latest models
+        let photo = make_authentic_photo(64, 64, 42, 3.0);
+        for tag in [
+            b"Software\0gpt-image-1" as &[u8],
+            b"Software\0Made with Google AI - Imagen 4",
+            b"Software\0SynthID Nano Banana",
+            b"Software\0xAI Grok-3 Aurora",
+            b"Software\0DeepSeek Janus-Pro",
+            b"Software\0Anthropic Claude Artifact",
+        ] {
+            let png = build_test_png(&photo, 64, 64, &[(b"tEXt", tag)]);
+            let v = analyze_image_bytes(&png);
+            assert_eq!(v.risk_level, RiskLevel::VerifiedAi, "PNG tag missed: {:?}", String::from_utf8_lossy(tag));
+        }
+
+        // Hard negative: Authentic Google Pixel 9 hardware camera C2PA (`Google LLC` + `digitalCapture`) MUST stay Safe!
+        let pixel_jumb = build_c2pa_jumbf(
+            "c2pa",
+            r#"{"claim_generator":"Google LLC Pixel 9 Pro","c2pa.actions":[{"action":"c2pa.created","digitalSourceType":"http://cv.iptc.org/newscodes/digitalsourcetype/digitalCapture"}]}"#,
+        );
+        let mut app11_px = b"JP\x00\x01\x00\x00\x00\x01".to_vec();
+        app11_px.extend_from_slice(&pixel_jumb);
+        let jpg_px = wrap_jpeg_segments(&[(0xEB, &app11_px)]);
+        let v_px = analyze_image_bytes(&jpg_px);
+        assert!(!v_px.is_ai_or_scam && v_px.risk_level == RiskLevel::Safe, "Authentic Google Pixel C2PA falsely flagged: {v_px:?}");
+
+        // 2. Autoregressive VQ-VAE / Patch-Tokenizer 16x16 grid artifacts (DeepSeek Janus-Pro)
+        let base = make_authentic_photo(128, 128, 303, 2.5);
+        let mut vqvae = base.clone();
+        for y in 0..128 {
+            for x in 0..128 {
+                // 16x16 tokenizer patch grid discontinuity & odd N/16 codebook harmonic
+                let grid_edge = if x % 16 == 0 || y % 16 == 0 { 6.5 } else { 0.0 };
+                let wave16 = 4.5
+                    * (2.0 * PI * 3.0 * (x as f64) / 16.0).cos()
+                    * (2.0 * PI * 3.0 * (y as f64) / 16.0).cos();
+                let off = (y * 128 + x) * 4;
+                for ch in 0..3 {
+                    vqvae[off + ch] = (f64::from(vqvae[off + ch]) + grid_edge + wave16)
+                        .round()
+                        .clamp(0.0, 255.0) as u8;
+                }
+            }
+        }
+        let v_vq = analyze_rgba_frame(&vqvae, 128, 128);
+        assert!(v_vq.is_ai_or_scam, "16x16 VQ-VAE patch-tokenizer grid missed: {v_vq:?}");
+
+        // 3. Subtle multi-bin DCT SynthID-class watermark (spread across 4 interior mid-band bins)
+        let mut multi_dct = base.clone();
+        for y in 0..128 {
+            let r = (y % 8) as f64;
+            let c2y = ((2.0 * r + 1.0) * 2.0 * PI / 16.0).cos();
+            let c3y = ((2.0 * r + 1.0) * 3.0 * PI / 16.0).cos();
+            let c4y = ((2.0 * r + 1.0) * 4.0 * PI / 16.0).cos();
+            for x in 0..128 {
+                let c = (x % 8) as f64;
+                let c2x = ((2.0 * c + 1.0) * 2.0 * PI / 16.0).cos();
+                let c3x = ((2.0 * c + 1.0) * 3.0 * PI / 16.0).cos();
+                let c4x = ((2.0 * c + 1.0) * 4.0 * PI / 16.0).cos();
+                let delta = 2.6 * (c3y * c2x + c2y * c3x + c4y * c2x + c2y * c4x);
+                let off = (y * 128 + x) * 4;
+                for ch in 0..3 {
+                    multi_dct[off + ch] =
+                        (f64::from(multi_dct[off + ch]) + delta).round().clamp(0.0, 255.0) as u8;
+                }
+            }
+        }
+        let v_mdct = analyze_rgba_frame(&multi_dct, 128, 128);
+        assert!(v_mdct.is_ai_or_scam, "Multi-bin subtle SynthID DCT watermark missed: {v_mdct:?}");
+
+        // 4. DiT / Rectified-Flow smooth micro-texture (crisp synthetic macro-edges, low interior noise)
+        let dit_flow = make_authentic_photo(128, 128, 404, 0.55);
+        let v_dit = analyze_rgba_frame(&dit_flow, 128, 128);
+        assert!(v_dit.is_ai_or_scam, "DiT / Rectified-Flow smooth micro-texture missed: {v_dit:?}");
     }
 
     // -------------------------------------------------------------------------

@@ -460,6 +460,8 @@ FFT_SIZE: int = 512
 SPECTRUM_BINS: int = FFT_SIZE // 2 + 1
 PITCH_WIN_LEN: int = 512
 AUTOCORR_FFT_SIZE: int = 1024
+MOD_HOP_SAMPLES: int = 16
+MOD_FFT_SIZE: int = 1024
 NUM_LFCC_COEFFS: int = 20
 PRE_EMPHASIS_ALPHA: float = 0.97
 MAX_ANALYZED_SAMPLES: int = 160_000
@@ -510,6 +512,9 @@ class VoiceFeatures:
     half_regime_shift: float = 0.0
     worst_half_synthetic_score: float = 0.0
     best_half_synthetic_score: float = 0.0
+    brilliance_tilt_std: float = 0.0
+    vocoder_frame_periodicity: float = 0.0
+    codec_periodicity_score: float = 0.0
 
 
 def _to_f32_clean(val: float) -> float:
@@ -846,6 +851,8 @@ def extract_voice_features(samples: Sequence[float], sample_rate: int) -> VoiceF
     upper_cut_ratios = [0.0] * num_frames
     sfm_tele_vec = [0.0] * num_frames
     sfm_high_vec = [0.0] * num_frames
+    brill_wb_pow: list[tuple[float, float, float, float]] = []
+    brill_nb_pow: list[tuple[float, float]] = []
 
     # Bin indices for 16 kHz / 512 FFT (31.25 Hz per bin).
     bin_100, bin_300, bin_3400 = 3, 10, 109
@@ -870,7 +877,9 @@ def extract_voice_features(samples: Sequence[float], sample_rate: int) -> VoiceF
         log_mag_frames.append([log_fn(sqrt_fn(p) + 1e-7) for p in pow_raw])
 
         e_all = sum(pow_raw[bin_100 : bin_8000 + 1])
-        e_tele = sum(pow_raw[bin_300 : bin_3400 + 1])
+        # Include 100..=3400 Hz in the telephony numerator so low-F0 male narrowband
+        # cellular voices (~85-130 Hz fundamental + 2nd harmonic) are accurately recognized.
+        e_tele = sum(pow_raw[bin_100 : bin_3400 + 1])
         e_high = sum(pow_raw[bin_4000 : bin_8000 + 1])
         e_40_55 = sum(pow_raw[bin_4000 : bin_5500 + 1])
         e_60_80 = sum(pow_raw[bin_6000 : bin_8000 + 1])
@@ -880,6 +889,23 @@ def extract_voice_features(samples: Sequence[float], sample_rate: int) -> VoiceF
         upper_cut_ratios[f_idx] = e_60_80 / (e_40_55 + e_60_80 + _EPS)
         sfm_tele_vec[f_idx] = _spectral_flatness(pow_raw[bin_300 : bin_3400 + 1])
         sfm_high_vec[f_idx] = _spectral_flatness(pow_raw[bin_4000 : bin_8000 + 1])
+
+        # 2.5-4.0 kHz (4 x 375 Hz sub-bands) & 2.5-3.4 kHz (lower/upper 312.5 Hz sub-bands)
+        # mean linear powers for 3-frame temporally smoothed brilliance spectral-tilt analysis.
+        brill_wb_pow.append(
+            (
+                sum(pow_raw[80:92]) / 12.0,
+                sum(pow_raw[92:104]) / 12.0,
+                sum(pow_raw[104:116]) / 12.0,
+                sum(pow_raw[116:128]) / 12.0,
+            )
+        )
+        brill_nb_pow.append(
+            (
+                sum(pow_raw[80:90]) / 10.0,
+                sum(pow_raw[100:110]) / 10.0,
+            )
+        )
 
         # Pre-emphasized Hann-windowed 512-FFT for 20-band LFCC.
         pre_sl = pre[start : start + FRAME_LEN]
@@ -1003,6 +1029,15 @@ def extract_voice_features(samples: Sequence[float], sample_rate: int) -> VoiceF
         _compute_half_consistency(pitch_frames, high_ratios, frame_rms, is_active, active_thresh)
     )
 
+    # Modern Neural Codec & Vocoder Forensics (ElevenLabs / RVQ / HiFi-GAN / BigVGAN).
+    brilliance_tilt_std = _compute_brilliance_tilt_std(
+        brill_wb_pow, brill_nb_pow, is_active, is_narrowband_telephony
+    )
+    vocoder_frame_periodicity = _compute_vocoder_frame_periodicity(pre, f0_mean_hz)
+    codec_periodicity_score = compute_codec_periodicity_score(
+        brilliance_tilt_std, vocoder_frame_periodicity, is_narrowband_telephony, active_frames
+    )
+
     return VoiceFeatures(
         sample_count=n,
         duration_sec=n / float(TARGET_SAMPLE_RATE),
@@ -1037,6 +1072,9 @@ def extract_voice_features(samples: Sequence[float], sample_rate: int) -> VoiceF
         half_regime_shift=half_regime_shift,
         worst_half_synthetic_score=worst_half_synthetic_score,
         best_half_synthetic_score=best_half_synthetic_score,
+        brilliance_tilt_std=brilliance_tilt_std,
+        vocoder_frame_periodicity=vocoder_frame_periodicity,
+        codec_periodicity_score=codec_periodicity_score,
     )
 
 
@@ -1175,6 +1213,187 @@ def _compute_half_consistency(
     return (max(prosody_hnr_shift, combined_shift), worst, best)
 
 
+def _compute_brilliance_tilt_std(
+    brill_wb_pow: list[tuple[float, float, float, float]],
+    brill_nb_pow: list[tuple[float, float]],
+    is_active: list[bool],
+    is_narrowband_telephony: bool,
+) -> float:
+    n = len(is_active)
+    if n < 5:
+        return 0.0
+    tilts: list[float] = []
+    log10 = math.log10
+    for t in range(1, n - 1):
+        if not (is_active[t - 1] and is_active[t] and is_active[t + 1]):
+            continue
+        if is_narrowband_telephony:
+            p0 = (brill_nb_pow[t - 1][0] + brill_nb_pow[t][0] + brill_nb_pow[t + 1][0]) / 3.0
+            p2 = (brill_nb_pow[t - 1][1] + brill_nb_pow[t][1] + brill_nb_pow[t + 1][1]) / 3.0
+            n0 = 10.0 * log10(p0 + _EPS)
+            n2 = 10.0 * log10(p2 + _EPS)
+            tilts.append((n2 - n0) / 0.625)
+        else:
+            p_prev = brill_wb_pow[t - 1]
+            p_cur = brill_wb_pow[t]
+            p_nxt = brill_wb_pow[t + 1]
+            db0 = 10.0 * log10((p_prev[0] + p_cur[0] + p_nxt[0]) / 3.0 + _EPS)
+            db1 = 10.0 * log10((p_prev[1] + p_cur[1] + p_nxt[1]) / 3.0 + _EPS)
+            db2 = 10.0 * log10((p_prev[2] + p_cur[2] + p_nxt[2]) / 3.0 + _EPS)
+            db3 = 10.0 * log10((p_prev[3] + p_cur[3] + p_nxt[3]) / 3.0 + _EPS)
+            tilts.append((-1.5 * db0 - 0.5 * db1 + 0.5 * db2 + 1.5 * db3) / 1.875)
+    if len(tilts) < 4:
+        return 0.0
+    m = float(len(tilts))
+    mean_t = sum(tilts) / m
+    var_t = sum((v - mean_t) ** 2 for v in tilts) / m
+    return math.sqrt(var_t)
+
+
+_HANN_128: list[float] = hann_window(128)
+_HANN_128_SUM: float = sum(_HANN_128)
+_HANN_MOD_FFT: list[float] = hann_window(MOD_FFT_SIZE)
+
+
+def _compute_vocoder_frame_periodicity(pre: list[float], f0_mean_hz: float) -> float:
+    n = len(pre)
+    env_win_len = 128
+    if n < env_win_len:
+        return 0.0
+    num_env = (n - env_win_len) // MOD_HOP_SAMPLES + 1
+    if num_env < 128:
+        return 0.0
+
+    env_win = _HANN_128
+    win_sum = _HANN_128_SUM
+    sqrt_fn = math.sqrt
+    env = [0.0] * num_env
+    env_peak = 0.0
+    for m in range(num_env):
+        s = m * MOD_HOP_SAMPLES
+        w_sq = sum(w * x * x for w, x in zip(env_win, pre[s : s + env_win_len]))
+        rms = sqrt_fn(w_sq / win_sum)
+        if rms > env_peak:
+            env_peak = rms
+        env[m] = rms
+
+    if env_peak < 1e-5:
+        return 0.0
+    env_thresh = max(0.20 * env_peak, 1e-4)
+
+    log_fn = math.log
+    log_env = [log_fn(r + 1e-6) for r in env]
+    env_active = [r >= env_thresh for r in env]
+    norm_env = [0.0] * num_env
+    is_interior_act = [False] * num_env
+    active_sum = 0.0
+    active_cnt = 0
+    for m in range(4, num_env - 4):
+        if (
+            env_active[m - 4]
+            and env_active[m - 2]
+            and env_active[m - 1]
+            and env_active[m]
+            and env_active[m + 2]
+            and env_active[m + 4]
+        ):
+            val = clamp(log_env[m] - log_env[m - 1], -0.5, 0.5)
+            norm_env[m] = val
+            is_interior_act[m] = True
+            active_sum += val
+            active_cnt += 1
+    if active_cnt < 64:
+        return 0.0
+    mean_act = active_sum / active_cnt
+    for m in range(num_env):
+        if is_interior_act[m]:
+            norm_env[m] -= mean_act
+
+    mod_bins = MOD_FFT_SIZE // 2 + 1
+    power = [0.0] * mod_bins
+    seg_count = 0
+
+    if num_env <= MOD_FFT_SIZE:
+        win = hann_window(num_env)
+        fft_in = [complex(norm_env[i] * win[i], 0.0) for i in range(num_env)] + [0j] * (
+            MOD_FFT_SIZE - num_env
+        )
+        spec = fft_1d_complex(fft_in, inverse=False)
+        for k in range(mod_bins):
+            c = spec[k]
+            power[k] = c.real * c.real + c.imag * c.imag
+        seg_count = 1
+    else:
+        win = _HANN_MOD_FFT
+        step = MOD_FFT_SIZE // 2
+        start = 0
+        while start + MOD_FFT_SIZE <= num_env:
+            seg = norm_env[start : start + MOD_FFT_SIZE]
+            fft_in = [complex(x * w, 0.0) for x, w in zip(seg, win)]
+            spec = fft_1d_complex(fft_in, inverse=False)
+            for k in range(mod_bins):
+                c = spec[k]
+                power[k] += c.real * c.real + c.imag * c.imag
+            seg_count += 1
+            start += step
+
+    if seg_count == 0:
+        return 0.0
+    inv_seg = 1.0 / seg_count
+    power = [p * inv_seg for p in power]
+
+    bin_hz = (TARGET_SAMPLE_RATE / float(MOD_HOP_SAMPLES)) / float(MOD_FFT_SIZE)
+    mod_bin_lo = 46
+    mod_bin_hi = 128
+    f0_guard = max(0.06 * f0_mean_hz, 5.0)
+
+    def in_f0_guard(freq: float) -> bool:
+        return f0_mean_hz > 0.0 and (
+            abs(freq - f0_mean_hz) <= f0_guard or abs(freq - 2.0 * f0_mean_hz) <= f0_guard
+        )
+
+    max_prom = 0.0
+    for k in range(mod_bin_lo, mod_bin_hi + 1):
+        freq = k * bin_hz
+        if in_f0_guard(freq):
+            continue
+        neighbors: list[float] = []
+        for j in range(k - 12, k - 3):
+            if not in_f0_guard(j * bin_hz):
+                neighbors.append(power[j])
+        for j in range(k + 4, k + 13):
+            if not in_f0_guard(j * bin_hz):
+                neighbors.append(power[j])
+        if len(neighbors) < 4:
+            continue
+        bg_med = _percentile(neighbors, 0.50)
+        if bg_med > _EPS:
+            peak_e = 0.5 * power[k - 1] + power[k] + 0.5 * power[k + 1]
+            prom = peak_e / (1.25 * bg_med)
+            if prom > max_prom:
+                max_prom = prom
+
+    return max_prom
+
+
+def compute_codec_periodicity_score(
+    brilliance_tilt_std: float,
+    vocoder_frame_periodicity: float,
+    is_narrowband_telephony: bool,
+    active_frames: int,
+) -> float:
+    """Fuses vocoder frame periodicity and brilliance spectral-tilt uniformity into `[0.0, 1.0]`."""
+    if active_frames < 4:
+        return 0.0
+    frame_mod_score = clamp((vocoder_frame_periodicity - 13.5) / 20.0, 0.0, 1.0)
+    if is_narrowband_telephony:
+        tilt_unif_score = clamp((3.65 - brilliance_tilt_std) / 1.95, 0.0, 1.0)
+    else:
+        tilt_unif_score = clamp((2.20 - brilliance_tilt_std) / 1.25, 0.0, 1.0)
+    fused = clamp(0.55 * frame_mod_score + 0.45 * tilt_unif_score, 0.0, 1.0)
+    return clamp(max(fused, 0.92 * frame_mod_score), 0.0, 1.0)
+
+
 # ===========================================================================
 # PART 3: Logistic Voice Deepfake Classifier (mirroring `classifier.rs`)
 # ===========================================================================
@@ -1192,19 +1411,21 @@ MIN_VOICED_RATIO: float = 0.08
 class VoiceClassifierWeights:
     """Compact deterministic logistic fusion weights (< 128 bytes total)."""
 
-    bias: float = -3.15
-    w_lfcc: float = 1.55
-    w_cutoff: float = 1.15
-    w_prosody: float = 2.65
+    bias: float = -3.05
+    w_lfcc: float = 1.85
+    w_cutoff: float = 1.25
+    w_prosody: float = 3.35
     w_hnr: float = 1.50
     w_silence: float = 1.45
     w_splice: float = 1.80
     w_splice_hinge: float = 6.20
     w_silence_hinge: float = 4.80
+    w_codec: float = 3.10
+    w_codec_hinge: float = 3.80
 
 
 DEFAULT_VOICE_WEIGHTS: VoiceClassifierWeights = VoiceClassifierWeights()
-_SIGNAL_DISPLAY_WEIGHTS: tuple[float, ...] = (0.22, 0.14, 0.28, 0.16, 0.10, 0.10)
+_SIGNAL_DISPLAY_WEIGHTS: tuple[float, ...] = (0.18, 0.12, 0.24, 0.14, 0.09, 0.09, 0.14)
 
 
 def sigmoid(z: float) -> float:
@@ -1218,11 +1439,12 @@ def _compute_organic_prosody_evidence(f: VoiceFeatures) -> float:
     jitter_ok = clamp((f.rap_jitter_pct - 0.16) / 0.20, 0.0, 1.0)
     shimmer_ok = clamp((f.shimmer_pct - 1.35) / 1.40, 0.0, 1.0)
     hnr_ok = clamp((23.5 - f.hnr_mean_db) / 4.5, 0.0, 1.0)
-    return clamp(0.40 * jitter_ok + 0.40 * shimmer_ok + 0.20 * hnr_ok, 0.0, 1.0)
+    breath_gate = 0.30 + 0.70 * jitter_ok
+    return clamp(0.45 * jitter_ok + (0.35 * shimmer_ok + 0.20 * hnr_ok) * breath_gate, 0.0, 1.0)
 
 
 def compute_voice_signals(f: VoiceFeatures) -> list[DetectionSignal]:
-    """Computes the 6 normalized forensic signal scores (`[0.0, 1.0]`) from `VoiceFeatures`."""
+    """Computes the 7 normalized forensic signal scores (`[0.0, 1.0]`) from `VoiceFeatures`."""
     organic_evidence = _compute_organic_prosody_evidence(f)
 
     # 1. LFCC temporal dynamics.
@@ -1251,13 +1473,14 @@ def compute_voice_signals(f: VoiceFeatures) -> list[DetectionSignal]:
         s_cutoff = clamp(combined * (1.0 - 0.55 * organic_evidence), 0.0, 1.0)
 
     # 3. Micro-prosody F0 jitter & cycle shimmer (elderly/hoarse high jitter/shimmer -> 0.0).
-    low_rap = clamp((0.22 - f.rap_jitter_pct) / 0.16, 0.0, 1.0)
+    low_rap = clamp((0.235 - f.rap_jitter_pct) / 0.175, 0.0, 1.0)
     low_jitter = clamp((0.30 - f.jitter_pct) / 0.22, 0.0, 1.0)
     low_shimmer = clamp((1.75 - f.shimmer_pct) / 1.25, 0.0, 1.0)
     locked_f0 = clamp((0.014 - f.f0_cv) / 0.012, 0.0, 1.0) if f.rap_jitter_pct < 0.24 else 0.0
-    s_prosody = clamp(
+    base_prosody = clamp(
         0.38 * low_rap + 0.12 * low_jitter + 0.38 * low_shimmer + 0.12 * locked_f0, 0.0, 1.0
     )
+    s_prosody = clamp(max(base_prosody, 0.90 * low_rap), 0.0, 1.0)
 
     # 4. Harmonic-to-Noise Ratio (HNR).
     high_hnr = clamp((f.hnr_mean_db - 20.8) / 7.5, 0.0, 1.0)
@@ -1309,6 +1532,9 @@ def compute_voice_signals(f: VoiceFeatures) -> list[DetectionSignal]:
     )
     s_splice = clamp(max(half_splice, seam_plus_regime, raw_seam, combo_floor), 0.0, 1.0)
 
+    # 7. Neural codec & vocoder frame-periodicity + brilliance tilt uniformity.
+    s_codec = clamp(f.codec_periodicity_score * (1.0 - 0.55 * organic_evidence), 0.0, 1.0)
+
     return [
         DetectionSignal.new(
             "lfcc_temporal_dynamics",
@@ -1352,6 +1578,13 @@ def compute_voice_signals(f: VoiceFeatures) -> list[DetectionSignal]:
             _SIGNAL_DISPLAY_WEIGHTS[5],
             f"floor_jump={f.noise_floor_jump_db:.1f}dB, flux_z={f.max_spectral_flux_zscore:.2f}, tear={f.max_waveform_jump_ratio:.2f}, half_shift={f.half_regime_shift:.2f}, worst_half={f.worst_half_synthetic_score:.2f}",
         ),
+        DetectionSignal.new(
+            "neural_codec_periodicity",
+            "vocoder_forensics",
+            s_codec,
+            _SIGNAL_DISPLAY_WEIGHTS[6],
+            f"codec_score={f.codec_periodicity_score:.3f}, frame_prom={f.vocoder_frame_periodicity:.2f}, brilliance_tilt_std={f.brilliance_tilt_std:.2f}dB/kHz",
+        ),
     ]
 
 
@@ -1391,10 +1624,11 @@ def classify_voice_features_with_weights(
         )
 
     signals = compute_voice_signals(features)
-    s_lfcc, s_cutoff, s_prosody, s_hnr, s_silence, s_splice = (s.score for s in signals)
+    s_lfcc, s_cutoff, s_prosody, s_hnr, s_silence, s_splice, s_codec = (s.score for s in signals)
 
     splice_hinge = max(0.0, s_splice - 0.55)
     silence_hinge = max(0.0, s_silence - 0.65)
+    codec_hinge = max(0.0, s_codec - 0.62)
 
     logit = (
         weights.bias
@@ -1406,6 +1640,8 @@ def classify_voice_features_with_weights(
         + weights.w_splice * s_splice
         + weights.w_splice_hinge * splice_hinge
         + weights.w_silence_hinge * silence_hinge
+        + weights.w_codec * s_codec
+        + weights.w_codec_hinge * codec_hinge
     )
 
     confidence = clamp(sigmoid(logit), 0.0, 1.0)
@@ -1461,6 +1697,7 @@ def _build_plain_reason(
         "telephony_aware_spectral_cutoff": "synthetic vocoder band-cutoff artifact",
         "digital_silence_gate": "synthetic digital-zero silence gating",
         "splice_discontinuity": "audio splice / noise-floor discontinuity",
+        "neural_codec_periodicity": "neural codec frame-periodicity and spectral-tilt uniformity",
     }
     labels = [label_map.get(name, name) for name, _ in top[:2]]
     return f"Suspicious AI or spliced voice detected: {' and '.join(labels)}"

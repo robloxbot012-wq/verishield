@@ -32,4 +32,10 @@
     <string name="settings_device_tier">Công Cụ Bảo Vệ AI</string>
     <string name="settings_telemetry">Chia Sẻ Dữ Liệu Chống Lừa Đảo Ẩn Danh</string>
     <string name="settings_impact">Tóm Tắt Hiệu Quả Bảo Vệ</string>
+    <string name="modal_phishing_warning_title">Cảnh báo trang web lừa đảo</string>
+    <string name="modal_phishing_warning_body">Đây là một trang web lừa đảo. Trang này có thể đánh cắp thông tin cá nhân hoặc tiền của bạn.</string>
+    <string name="tab_statistics">Thống kê</string>
+    <string name="stats_phishing_blocked">Trang web lừa đảo đã chặn</string>
+    <string name="engine_mode_auto">Chế độ tự động (Khuyên dùng)</string>
+    <string name="engine_tier2_manual_warning">Cấp 2 chạy mô hình AI cục bộ và sử dụng nhiều bộ nhớ hơn. Nếu bạn có điện thoại cấu hình mạnh (RAM 6 GB trở lên), hãy sử dụng để đạt độ chính xác tối đa.</string>
 </resources>

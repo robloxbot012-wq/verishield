@@ -32,4 +32,10 @@
     <string name="settings_device_tier">AI حفاظت انجن</string>
     <string name="settings_telemetry">گمنام دھوکہ بچاوُک اشتراک</string>
     <string name="settings_impact">حفاظت اثرُک خلاصہ</string>
+    <string name="modal_phishing_warning_title">دھوکہ دہی ویب سایٹٕچ خبردٲری</string>
+    <string name="modal_phishing_warning_body">یہِ چھِ اَکھ دھوکہ دہی ویب سایٹ۔ یہِ ہیکہِ تُہٕنز ذٲتی مولوٗمات یا پونسہٕ ژوٗرِ نِتھ۔</string>
+    <string name="tab_statistics">شمارِیات</string>
+    <string name="stats_phishing_blocked">بند کرنہٕ آمژٕ فشنگ سایٹہٕ</string>
+    <string name="engine_mode_auto">آٹو موڈ (تجویز شُدٕ)</string>
+    <string name="engine_tier2_manual_warning">ٹیئر 2 چھُ مقٲمی AI ماڈل چلاوان تہٕ زیٛادٕ میموری اِستعمال کران۔ اگر تُہِس نِش طاقتور فون (6 GB+ RAM) چھُ، تیلہِ کٔرِو یہِ زیٛادٕ درستگی خٲطرٕ اِستعمال۔</string>
 </resources>

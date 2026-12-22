@@ -32,4 +32,10 @@
     <string name="settings_device_tier">Magna tal-Protezzjoni AI</string>
     <string name="settings_telemetry">Qsim Anonimu għall-Protezzjoni mill-Frodi</string>
     <string name="settings_impact">Sommarju tal-Impatt tal-Protezzjoni</string>
+    <string name="modal_phishing_warning_title">Twissija ta\' Sit ta\' Frodi</string>
+    <string name="modal_phishing_warning_body">Dan huwa sit elettroniku ta\' frodi. Jista\' jisraq l-informazzjoni personali jew il-flus tiegħek.</string>
+    <string name="tab_statistics">Statistika</string>
+    <string name="stats_phishing_blocked">Siti ta\' Phishing Imblukkati</string>
+    <string name="engine_mode_auto">Modalità Awtomatika (Rakkomandata)</string>
+    <string name="engine_tier2_manual_warning">Livell 2 iħaddem mudell AI lokali u juża aktar memorja. Jekk għandek telefon b\'saħħtu (6 GB+ RAM), użah għall-massimu ta\' preċiżjoni.</string>
 </resources>

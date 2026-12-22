@@ -32,4 +32,10 @@
     <string name="settings_device_tier">กลไกป้องกันด้วย AI</string>
     <string name="settings_telemetry">การแบ่งปันข้อมูลป้องกันกลโกงแบบไม่ระบุตัวตน</string>
     <string name="settings_impact">สรุปผลการป้องกัน</string>
+    <string name="modal_phishing_warning_title">คำเตือนเว็บไซต์หลอกลวง</string>
+    <string name="modal_phishing_warning_body">นี่คือเว็บไซต์หลอกลวง อาจขโมยข้อมูลส่วนตัวหรือเงินของคุณได้</string>
+    <string name="tab_statistics">สถิติ</string>
+    <string name="stats_phishing_blocked">เว็บไซต์ฟิชชิงที่บล็อกแล้ว</string>
+    <string name="engine_mode_auto">โหมดอัตโนมัติ (แนะนำ)</string>
+    <string name="engine_tier2_manual_warning">ระดับ 2 รันโมเดล AI บนเครื่องและใช้หน่วยความจำมากขึ้น หากคุณใช้โทรศัพท์ประสิทธิภาพสูง (RAM 6 GB ขึ้นไป) ควรเปิดใช้งานเพื่อความแม่นยำสูงสุด</string>
 </resources>

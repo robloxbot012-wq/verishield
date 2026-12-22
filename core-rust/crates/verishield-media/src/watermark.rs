@@ -195,7 +195,7 @@ pub fn analyze_haar_dwt(luma: &[f64], width: usize, height: usize) -> DwtReport 
     // JPEG 8x8 harmonics fall at L1 lags divisible by 4 and L2 lags divisible by 2, so those are excluded.
     let hh1_active = active_fraction(&hh1, 0.25);
     let hh2_active = active_fraction(&hh2, 0.25);
-    let mut max_autocorr = 0.0_f64;
+    let mut max_ac_l1 = 0.0_f64;
     if e_hh1 > 0.35 && rho_diag_level1 > 0.10 && hh1_active >= 0.30 && hh1_excess_kurtosis < 20.0 {
         const L1_LAGS: &[(isize, isize)] = &[
             (2, 2),
@@ -212,9 +212,10 @@ pub fn analyze_haar_dwt(luma: &[f64], width: usize, height: usize) -> DwtReport 
             (0, 6),
         ];
         for &(dx, dy) in L1_LAGS {
-            max_autocorr = max_autocorr.max(subband_autocorr(&hh1, w1, h1, dx, dy).abs());
+            max_ac_l1 = max_ac_l1.max(subband_autocorr(&hh1, w1, h1, dx, dy).abs());
         }
     }
+    let mut max_ac_l2 = 0.0_f64;
     if e_hh2 > 0.35 && rho_diag_level2 > 0.12 && hh2_active >= 0.30 && hh2_excess_kurtosis < 20.0 {
         const L2_HH_LAGS: &[(isize, isize)] = &[
             (3, 3),
@@ -226,12 +227,18 @@ pub fn analyze_haar_dwt(luma: &[f64], width: usize, height: usize) -> DwtReport 
             (0, 5),
         ];
         for &(dx, dy) in L2_HH_LAGS {
-            max_autocorr = max_autocorr.max(subband_autocorr(&hh2, w2, h2, dx, dy).abs());
+            max_ac_l2 = max_ac_l2.max(subband_autocorr(&hh2, w2, h2, dx, dy).abs());
         }
     }
+    let max_autocorr = max_ac_l1.max(max_ac_l2);
 
-    // 1. Periodic diagonal/mid-band watermark carrier score.
+    // 1. Periodic diagonal/mid-band watermark carrier score (single-scale + multi-scale SynthID coherence).
     let periodic_score = linear_ramp(max_autocorr, 0.28, 0.56);
+    let multiscale_periodic_score = if max_ac_l1 >= 0.18 && max_ac_l2 >= 0.18 {
+        linear_ramp(0.5 * (max_ac_l1 + max_ac_l2), 0.18, 0.38)
+    } else {
+        0.0
+    };
 
     // 2. Diagonal energy excess above physical isotropic white-noise ceiling (~1.0).
     let diag_excess_l1 = if e_hh1 > 0.80 {
@@ -249,9 +256,13 @@ pub fn analyze_haar_dwt(luma: &[f64], width: usize, height: usize) -> DwtReport 
     // 3. Dense SynthID-class mid-band spread-spectrum / bipolar watermark signature:
     //    Elevated Level-2 HH energy relative to both HH1 (excludes pixel-level white noise)
     //    and LH2/HL2 (excludes natural & JPEG images), paired with low/Gaussianized HH2 kurtosis.
-    let midband_wm_score = if e_hh2 > 1.50 && mid_band_ratio > 0.58 && rho_diag_level2 > 0.78 {
-        let ratio_s = linear_ramp(mid_band_ratio, 0.58, 0.76);
-        let diag_s = linear_ramp(rho_diag_level2, 0.78, 1.15);
+    let midband_wm_score = if e_hh2 > 1.00
+        && mid_band_ratio > 0.57
+        && rho_diag_level2 > 0.74
+        && hh2_active >= 0.35
+    {
+        let ratio_s = linear_ramp(mid_band_ratio, 0.57, 0.75);
+        let diag_s = linear_ramp(rho_diag_level2, 0.74, 1.12);
         let kurt_s = linear_ramp(1.4 - hh2_excess_kurtosis, 0.0, 1.6);
         (0.40 * ratio_s + 0.35 * diag_s + 0.25 * kurt_s).clamp(0.0, 1.0)
     } else {
@@ -259,6 +270,7 @@ pub fn analyze_haar_dwt(luma: &[f64], width: usize, height: usize) -> DwtReport 
     };
 
     let score = periodic_score
+        .max(multiscale_periodic_score)
         .max(diag_excess_score)
         .max(midband_wm_score)
         .clamp(0.0, 1.0);
@@ -528,18 +540,21 @@ fn analyze_dct_8x8(luma: &[f64], w: usize, h: usize) -> (f64, f64, f64, f64, f64
     let gamma_ml = e_mid / (e_low + eps);
 
     // 1. Coherent block-mean bias across interior mid-band AC bins (5 <= u+v <= 8, u>=1, v>=1).
-    //    Symmetric JPEG quantization preserves zero mean; additive/phase-locked DCT watermarks create bias.
+    //    Symmetric JPEG quantization preserves zero mean; additive/phase-locked DCT watermarks
+    //    create single-bin or multi-bin coherent bias (including subtle multi-bin SynthID-class watermarks).
     let mut max_bias = 0.0_f64;
     let mut interior_mid_energies = Vec::with_capacity(20);
+    let mut mid_biases = Vec::with_capacity(20);
     for u in 1..8 {
         for v in 1..8 {
             let k = u + v;
             if (5..=8).contains(&k) {
                 let e = energy[u][v];
                 interior_mid_energies.push((u, v, e));
-                if e > 6.0 {
+                if e > 4.0 {
                     let b = mean[u][v].abs() / (e + 1.0).sqrt();
-                    if b > max_bias {
+                    mid_biases.push(b);
+                    if e > 6.0 && b > max_bias {
                         max_bias = b;
                     }
                 }
@@ -570,13 +585,25 @@ fn analyze_dct_8x8(luma: &[f64], w: usize, h: usize) -> (f64, f64, f64, f64, f64
         }
     }
 
+    // 3. Multi-bin subtle mid-band coherent bias (top-4 mean across interior mid-band AC bins).
+    let multibin_bias_score = if n_blocks >= 64 && mid_biases.len() >= 4 {
+        mid_biases.sort_by(|a, b| b.total_cmp(a));
+        let top4_mean = (mid_biases[0] + mid_biases[1] + mid_biases[2] + mid_biases[3]) * 0.25;
+        linear_ramp(top4_mean, 0.26, 0.44)
+    } else {
+        0.0
+    };
+
     // Require sufficient block count for tight statistical confidence on coherent bias.
     let bias_thresh_lo = if n_blocks >= 64 { 0.36 } else { 0.50 };
     let bias_thresh_hi = if n_blocks >= 64 { 0.62 } else { 0.78 };
     let bias_score = linear_ramp(max_bias, bias_thresh_lo, bias_thresh_hi);
     let spike_score = linear_ramp(max_spike, 6.0, 12.5);
 
-    let dct_score = bias_score.max(spike_score).clamp(0.0, 1.0);
+    let dct_score = bias_score
+        .max(spike_score)
+        .max(multibin_bias_score)
+        .clamp(0.0, 1.0);
     (gamma_hm, gamma_ml, max_bias, max_spike, dct_score)
 }
 

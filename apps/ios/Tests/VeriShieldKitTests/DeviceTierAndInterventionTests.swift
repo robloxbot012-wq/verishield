@@ -35,6 +35,41 @@ final class DeviceTierAndInterventionTests: XCTestCase {
         XCTAssertEqual(OfflineProtectionCore.classifyDeviceTier(notOptedIn), .standard)
     }
 
+    func testAutoVsManualEngineSelectionMode() {
+        let flagship = DeviceCapabilities(
+            ramMB: 8192,
+            cpuCores: 6,
+            hasNPUOrFP16: true,
+            batteryPercent: 80,
+            lowPowerMode: false,
+            userOptedInTier2: false
+        )
+        let entryLevel = DeviceCapabilities(
+            ramMB: 4096,
+            cpuCores: 6,
+            hasNPUOrFP16: true,
+            batteryPercent: 80,
+            lowPowerMode: false,
+            userOptedInTier2: false
+        )
+
+        // Auto Mode selects Tier 2 on >= 6 GB RAM + NPU, Tier 1 on < 6 GB RAM.
+        XCTAssertEqual(OfflineProtectionCore.resolveDeviceTier(capabilities: flagship, mode: .auto), .enhanced)
+        XCTAssertEqual(OfflineProtectionCore.resolveDeviceTier(capabilities: entryLevel, mode: .auto), .standard)
+
+        // Manual Tier 1 forces Tier 1 even on flagship hardware.
+        XCTAssertEqual(OfflineProtectionCore.resolveDeviceTier(capabilities: flagship, mode: .manualTier1), .standard)
+
+        // Manual Tier 2 overrides hardware RAM threshold when battery & power allow.
+        XCTAssertEqual(OfflineProtectionCore.resolveDeviceTier(capabilities: entryLevel, mode: .manualTier2), .enhanced)
+
+        // Low Power Mode forces Tier 1 safety fallback in both Auto and Manual Tier 2.
+        var lowPowerFlagship = flagship
+        lowPowerFlagship.lowPowerMode = true
+        XCTAssertEqual(OfflineProtectionCore.resolveDeviceTier(capabilities: lowPowerFlagship, mode: .auto), .standard)
+        XCTAssertEqual(OfflineProtectionCore.resolveDeviceTier(capabilities: lowPowerFlagship, mode: .manualTier2), .standard)
+    }
+
     func testStage1ImageProvenanceAndStage2LinkModalBlock() {
         let fakeAIBytes = Data("PNG\r\n...c2pa trainedAlgorithmicMedia Midjourney v6...".utf8)
         let mediaVerdict = OfflineProtectionCore.analyzeImageBytes(fakeAIBytes)
@@ -61,6 +96,34 @@ final class DeviceTierAndInterventionTests: XCTestCase {
         )
         XCTAssertFalse(benignDecision.shouldBlock)
         XCTAssertEqual(benignDecision.action, .none)
+    }
+
+    func testSeparatePhishingWebsiteAndSMSBlockingModal() {
+        let phishingDecision = OfflineProtectionCore.evaluateAdLink(
+            url: "https://hsbc-hk-security-verify.xyz/login",
+            text: "Urgent: Verify bank account immediately to avoid suspension.",
+            isAdContainer: false,
+            imageFlagged: false
+        )
+        XCTAssertTrue(phishingDecision.shouldBlock)
+        XCTAssertEqual(phishingDecision.riskLevel, .highRiskScam)
+        XCTAssertEqual(phishingDecision.action, .blockPhishingWithModal)
+        XCTAssertEqual(phishingDecision.modalTitleKey, VeriShieldStringKey.modalPhishingWarningTitle.rawValue)
+        XCTAssertEqual(phishingDecision.modalBodyKey, VeriShieldStringKey.modalPhishingWarningBody.rawValue)
+
+        let smsPhishing = OfflineProtectionCore.screenSMSOrEmail(
+            sender: "+852 6000 1234",
+            body: "[HKPost] Parcel redelivery fee required. Pay now at https://hkpost-parcel-redelivery.cc/pay"
+        )
+        XCTAssertTrue(smsPhishing.shouldBlock)
+        XCTAssertEqual(smsPhishing.action, .blockPhishingWithModal)
+
+        let normalSMS = OfflineProtectionCore.screenSMSOrEmail(
+            sender: "+852 9123 4567",
+            body: "Hi Mom, dinner at 7pm tonight!"
+        )
+        XCTAssertFalse(normalSMS.shouldBlock)
+        XCTAssertEqual(normalSMS.action, .none)
     }
 
     func testCallScreeningScamVsTrustedContact() {

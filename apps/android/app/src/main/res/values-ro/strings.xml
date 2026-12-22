@@ -32,4 +32,10 @@
     <string name="settings_device_tier">Motor de protecție AI</string>
     <string name="settings_telemetry">Partajare anonimă anti-înșelătorii</string>
     <string name="settings_impact">Rezumatul impactului protecției</string>
+    <string name="modal_phishing_warning_title">Avertisment site fraudulos</string>
+    <string name="modal_phishing_warning_body">Acesta este un site de înșelătorie. Vă poate fura informațiile personale sau banii.</string>
+    <string name="tab_statistics">Statistici</string>
+    <string name="stats_phishing_blocked">Site-uri de phishing blocate</string>
+    <string name="engine_mode_auto">Mod automat (Recomandat)</string>
+    <string name="engine_tier2_manual_warning">Nivelul 2 rulează un model AI local și folosește mai multă memorie. Dacă aveți un telefon performant (6 GB+ RAM), folosiți-l pentru acuratețe maximă.</string>
 </resources>

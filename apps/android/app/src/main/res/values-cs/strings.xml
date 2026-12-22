@@ -32,4 +32,10 @@
     <string name="settings_device_tier">AI ochranný engine</string>
     <string name="settings_telemetry">Anonymní sdílení ochrany proti podvodům</string>
     <string name="settings_impact">Přehled dopadu ochrany</string>
+    <string name="modal_phishing_warning_title">Varování před podvodným webem</string>
+    <string name="modal_phishing_warning_body">Toto je podvodný web. Může ukrást vaše osobní údaje nebo peníze.</string>
+    <string name="tab_statistics">Statistiky</string>
+    <string name="stats_phishing_blocked">Zablokované phishingové weby</string>
+    <string name="engine_mode_auto">Automatický režim (Doporučeno)</string>
+    <string name="engine_tier2_manual_warning">Úroveň 2 spouští lokální model AI a využívá více paměti. Pokud máte výkonný telefon (6 GB+ RAM), použijte ji pro maximální přesnost.</string>
 </resources>

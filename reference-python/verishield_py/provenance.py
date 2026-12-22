@@ -82,16 +82,47 @@ C2PA_MANIFEST_UUID: bytes = bytes(
 )
 
 C2PA_AI_CLAIM_GENERATORS: tuple[tuple[str, str], ...] = (
+    # OpenAI
     ("openai", "OpenAI"),
+    ("chatgpt", "OpenAI ChatGPT"),
+    ("gpt-image-1", "OpenAI GPT-Image-1"),
+    ("gpt-image", "OpenAI GPT-Image"),
     ("dall-e", "DALL-E"),
     ("dall·e", "DALL-E"),
-    ("chatgpt", "OpenAI ChatGPT"),
+    ("dall e", "DALL-E"),
     ("sora", "OpenAI Sora"),
-    ("adobe firefly", "Adobe Firefly"),
-    ("firefly", "Adobe Firefly"),
+    # Google Gemini / Imagen / Veo / SynthID
+    ("made with google ai", "Google AI"),
+    ("gemini", "Google Gemini"),
+    ("imagen 4", "Google Imagen 4"),
+    ("imagen 3", "Google Imagen 3"),
     ("google imagen", "Google Imagen"),
     ("imagen", "Google Imagen"),
     ("google veo", "Google Veo"),
+    ("veo", "Google Veo"),
+    ("synthid", "Google SynthID"),
+    ("nano banana", "Google Nano Banana"),
+    # xAI Grok / Aurora / Flux
+    ("xai", "xAI Grok"),
+    ("grok-3", "xAI Grok-3"),
+    ("grok-2", "xAI Grok-2"),
+    ("grok", "xAI Grok"),
+    ("aurora", "xAI Aurora"),
+    ("flux.1", "Flux"),
+    ("flux", "Flux"),
+    ("black forest labs", "Black Forest Labs Flux"),
+    # DeepSeek
+    ("deepseek", "DeepSeek"),
+    ("janus-pro", "DeepSeek Janus-Pro"),
+    ("janus pro", "DeepSeek Janus-Pro"),
+    ("janus", "DeepSeek Janus"),
+    # Anthropic Claude
+    ("anthropic", "Anthropic Claude"),
+    ("claude artifact", "Anthropic Claude Artifact"),
+    ("claude", "Anthropic Claude"),
+    # Existing major generators
+    ("adobe firefly", "Adobe Firefly"),
+    ("firefly", "Adobe Firefly"),
     ("midjourney", "Midjourney"),
     ("runwayml", "Runway"),
     ("runway gen", "Runway"),
@@ -103,12 +134,50 @@ C2PA_AI_CLAIM_GENERATORS: tuple[tuple[str, str], ...] = (
     ("heygen", "HeyGen"),
     ("synthesia", "Synthesia"),
     ("bing image creator", "Bing Image Creator"),
-    ("flux.1", "Flux"),
     ("ideogram", "Ideogram"),
     ("leonardo.ai", "Leonardo.Ai"),
 )
 
 AI_GENERATOR_SIGNATURES: tuple[tuple[str, str], ...] = (
+    # OpenAI
+    ("openai", "OpenAI"),
+    ("chatgpt", "OpenAI ChatGPT"),
+    ("gpt-image-1", "OpenAI GPT-Image-1"),
+    ("gpt-image", "OpenAI GPT-Image"),
+    ("dall-e", "DALL-E"),
+    ("dall·e", "DALL-E"),
+    ("dall e", "DALL-E"),
+    ("sora", "OpenAI Sora"),
+    # Google Gemini / Imagen / Veo / SynthID
+    ("made with google ai", "Google AI"),
+    ("gemini", "Google Gemini"),
+    ("imagen 4", "Google Imagen 4"),
+    ("imagen 3", "Google Imagen 3"),
+    ("google imagen", "Google Imagen"),
+    ("imagen", "Google Imagen"),
+    ("google veo", "Google Veo"),
+    ("veo", "Google Veo"),
+    ("synthid", "Google SynthID"),
+    ("nano banana", "Google Nano Banana"),
+    # xAI Grok / Aurora / Flux
+    ("xai", "xAI Grok"),
+    ("grok-3", "xAI Grok-3"),
+    ("grok-2", "xAI Grok-2"),
+    ("grok", "xAI Grok"),
+    ("aurora", "xAI Aurora"),
+    ("flux.1", "Flux"),
+    ("flux", "Flux"),
+    ("black forest labs", "Black Forest Labs Flux"),
+    # DeepSeek
+    ("deepseek", "DeepSeek"),
+    ("janus-pro", "DeepSeek Janus-Pro"),
+    ("janus pro", "DeepSeek Janus-Pro"),
+    ("janus", "DeepSeek Janus"),
+    # Anthropic Claude
+    ("anthropic", "Anthropic Claude"),
+    ("claude artifact", "Anthropic Claude Artifact"),
+    ("claude", "Anthropic Claude"),
+    # Existing major generators
     ("stable diffusion", "Stable Diffusion"),
     ("stability ai", "Stability AI"),
     ("automatic1111", "Stable Diffusion A1111"),
@@ -116,18 +185,12 @@ AI_GENERATOR_SIGNATURES: tuple[tuple[str, str], ...] = (
     ("novelai", "NovelAI"),
     ("invokeai", "InvokeAI"),
     ("midjourney", "Midjourney"),
-    ("dall-e", "DALL-E"),
-    ("dall·e", "DALL-E"),
-    ("openai", "OpenAI"),
-    ("sora", "OpenAI Sora"),
     ("adobe firefly", "Adobe Firefly"),
-    ("google imagen", "Google Imagen"),
-    ("google veo", "Google Veo"),
     ("runwayml", "Runway"),
+    ("runway gen", "Runway"),
     ("heygen", "HeyGen"),
     ("synthesia", "Synthesia"),
     ("fooocus", "Fooocus"),
-    ("flux.1", "Flux"),
     ("ideogram", "Ideogram"),
     ("leonardo.ai", "Leonardo.Ai"),
     ("ai_generated", "AI Disclosure Tag"),
@@ -284,6 +347,14 @@ def analyze_provenance(data: bytes) -> ProvenanceReport:
             if marker in val_lc or marker in key_lc:
                 has_ai_metadata = True
                 _push_unique(matched_ai_markers, f"generator:{label}")
+        # Google LLC in XMP/metadata without Pixel hardware camera / digitalCapture context.
+        if (
+            ("google llc" in val_lc or "google llc" in key_lc)
+            and "digitalcapture" not in val_lc
+            and "pixel" not in val_lc
+        ):
+            has_ai_metadata = True
+            _push_unique(matched_ai_markers, "generator:Google AI")
 
         # Authentic hardware camera indicators in XMP/EXIF text.
         if "digitalcapture" in val_lc and "trainedalgorithmicmedia" not in val_lc:
@@ -305,6 +376,14 @@ def analyze_provenance(data: bytes) -> ProvenanceReport:
             if marker in lc:
                 has_ai_metadata = True
                 _push_unique(matched_ai_markers, f"exif_generator:{label}")
+        if (
+            "google llc" in lc
+            and "digitalcapture" not in lc
+            and "pixel" not in lc
+            and not _has_camera_exposure_context(lc)
+        ):
+            has_ai_metadata = True
+            _push_unique(matched_ai_markers, "exif_generator:Google AI")
         cam = _match_authentic_camera_make(lc)
         if cam is not None:
             has_authentic_camera_exif = True
@@ -822,6 +901,10 @@ def _inspect_c2pa_payload_bytes(payload: bytes, state: _JumbfState) -> None:
             if marker in lc:
                 state.has_ai_c2pa = True
                 _push_unique(state.ai_markers, f"c2pa_generator:{label}")
+        # Google LLC in C2PA without authentic Pixel / digitalCapture camera assertion.
+        if "google llc" in lc and "digitalcapture" not in lc and "pixel" not in lc:
+            state.has_ai_c2pa = True
+            _push_unique(state.ai_markers, "c2pa_generator:Google AI")
 
     has_digital_capture = "digitalcapture" in lc
     cam_match = _match_authentic_camera_make(lc)

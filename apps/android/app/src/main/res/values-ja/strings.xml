@@ -32,4 +32,10 @@
     <string name="settings_device_tier">AI保護エンジン</string>
     <string name="settings_telemetry">匿名の詐欺対策データ共有</string>
     <string name="settings_impact">保護効果のまとめ</string>
+    <string name="modal_phishing_warning_title">詐欺サイトの警告</string>
+    <string name="modal_phishing_warning_body">これは詐欺サイトです。個人情報や金銭を盗まれる恐れがあります。</string>
+    <string name="tab_statistics">統計</string>
+    <string name="stats_phishing_blocked">ブロックしたフィッシングサイト</string>
+    <string name="engine_mode_auto">自動モード（推奨）</string>
+    <string name="engine_tier2_manual_warning">ティア2は端末上でローカルAIモデルを実行するため、より多くのメモリを使用します。高性能なスマートフォン（6 GB以上のRAM）をお使いの場合は、最高の精度を得るために使用することをおすすめします。</string>
 </resources>

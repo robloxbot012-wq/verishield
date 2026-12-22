@@ -4,6 +4,7 @@ import com.verishield.app.model.CallScreenVerdict
 import com.verishield.app.model.DetectionSignal
 import com.verishield.app.model.DeviceCapabilities
 import com.verishield.app.model.DeviceTier
+import com.verishield.app.model.EngineSelectionMode
 import com.verishield.app.model.InterventionAction
 import com.verishield.app.model.LinkInterceptDecision
 import com.verishield.app.model.LocalizedModalStrings
@@ -230,14 +231,25 @@ object VeriShieldNativeBridge {
     fun parseLinkInterceptDecisionJson(json: String): LinkInterceptDecision {
         val obj = JSONObject(json)
         val risk = RiskLevel.fromWire(obj.optString("risk_level", "safe"))
+        val action = InterventionAction.fromWire(obj.optString("action", "none"))
+        val defaultTitleKey = if (action == InterventionAction.BLOCK_PHISHING_WITH_MODAL) {
+            "modal_phishing_warning_title"
+        } else {
+            "modal_ai_warning_title"
+        }
+        val defaultBodyKey = if (action == InterventionAction.BLOCK_PHISHING_WITH_MODAL) {
+            "modal_phishing_warning_body"
+        } else {
+            "modal_ai_warning_body"
+        }
         return LinkInterceptDecision(
             shouldBlock = obj.optBoolean("should_block", false),
             riskLevel = risk,
-            action = InterventionAction.fromWire(obj.optString("action", "none")),
+            action = action,
             confidence = obj.optDouble("confidence", 0.0).coerceIn(0.0, 1.0),
             signals = parseSignalsArray(obj.optJSONArray("signals")),
-            modalTitleKey = obj.optString("modal_title_key", "modal_ai_warning_title"),
-            modalBodyKey = obj.optString("modal_body_key", "modal_ai_warning_body"),
+            modalTitleKey = obj.optString("modal_title_key", defaultTitleKey),
+            modalBodyKey = obj.optString("modal_body_key", defaultBodyKey),
             plainReason = obj.optString("plain_reason", ""),
             elapsedMs = obj.optDouble("elapsed_ms", 0.0),
         )
@@ -321,6 +333,11 @@ object VeriShieldNativeBridge {
                 "modal_ai_warning_body",
                 "This is AI-generated. This might be a scam.",
             ),
+            modalPhishingWarningTitle = obj.optString("modal_phishing_warning_title", "Scam Website Warning"),
+            modalPhishingWarningBody = obj.optString(
+                "modal_phishing_warning_body",
+                "This is a scam website. It might steal your personal information or money.",
+            ),
             modalTakeMeBack = obj.optString("modal_take_me_back", "Take Me Back"),
             modalAcknowledgeContinue = obj.optString(
                 "modal_acknowledge_continue",
@@ -394,8 +411,19 @@ internal object OfflineFallbackEngine {
         "立即提現",
     )
 
-    private val SUSPICIOUS_TLDS = listOf(".xyz", ".top", ".buzz", ".click", ".gq", ".tk", ".ml", ".cf")
-    private val KNOWN_BRANDS = listOf("hsbc", "hangseng", "bochk", "paypal", "apple", "google", "gov", "hkpost")
+    private val SUSPICIOUS_TLDS = listOf(".xyz", ".top", ".buzz", ".click", ".gq", ".tk", ".ml", ".cf", ".vip", ".icu")
+    private val KNOWN_BRANDS = listOf("hsbc", "hangseng", "bochk", "paypal", "apple", "google", "gov", "hkpost", "whatsapp")
+    private val PHISHING_PATH_MARKERS = listOf(
+        "/login",
+        "/signin",
+        "/verify",
+        "/banking",
+        "/account-unlock",
+        "/reset-password",
+        "/claim-prize",
+        "/wallet-connect",
+    )
+    private val IPV4_HOST_REGEX = Regex("^\\d{1,3}(?:\\.\\d{1,3}){3}$")
     private val SCAM_CALL_PREFIXES = listOf("+8523900", "+8523899", "+852133", "+86170", "+86171", "+1900")
     private val KNOWN_SCAM_NUMBERS = setOf("+85239001234", "+85238990000", "+85266669999", "+18005550199")
 
@@ -571,6 +599,16 @@ internal object OfflineFallbackEngine {
         }
 
         val host = extractHost(urlLower)
+        if (IPV4_HOST_REGEX.matches(host)) {
+            signals += DetectionSignal(
+                name = "ip_literal_url",
+                category = "url_forensics",
+                score = 0.91,
+                weight = 2.4,
+                detail = "Direct IP address URL ('$host') is commonly used by phishing sites.",
+            )
+        }
+
         if (SUSPICIOUS_TLDS.any { host.endsWith(it) }) {
             signals += DetectionSignal(
                 name = "high_risk_tld",
@@ -592,6 +630,18 @@ internal object OfflineFallbackEngine {
                 score = 0.94,
                 weight = 2.6,
                 detail = "Lookalike domain mimics trusted brand '$impersonatedBrand'.",
+            )
+        }
+
+        val pathPart = urlLower.substringAfter("://", urlLower).substringAfter('/', "")
+        val hasPhishingPath = PHISHING_PATH_MARKERS.any { "/$pathPart".contains(it) }
+        if (hasPhishingPath && (impersonatedBrand != null || SUSPICIOUS_TLDS.any { host.endsWith(it) } || IPV4_HOST_REGEX.matches(host))) {
+            signals += DetectionSignal(
+                name = "phishing_credential_path",
+                category = "url_forensics",
+                score = 0.90,
+                weight = 2.3,
+                detail = "Suspicious login or credential verification path detected on '$host'.",
             )
         }
 
@@ -618,23 +668,39 @@ internal object OfflineFallbackEngine {
 
         val fused = fuseSignals(signals)
         val shouldBlock = imageFlagged || fused >= 0.72 || signals.any { it.score >= 0.90 }
+        val hasPhishingWebsiteSignal = signals.any {
+            it.name == "brand_lookalike_domain" ||
+                it.name == "punycode_homograph" ||
+                it.name == "ip_literal_url" ||
+                it.name == "phishing_credential_path"
+        }
+        val isPhishingBlock = shouldBlock && hasPhishingWebsiteSignal && !imageFlagged
+
         val risk = when {
-            signals.any { it.name == "brand_lookalike_domain" || it.name == "punycode_homograph" } -> RiskLevel.HIGH_RISK_SCAM
+            hasPhishingWebsiteSignal -> RiskLevel.HIGH_RISK_SCAM
             imageFlagged && shouldBlock -> RiskLevel.VERIFIED_AI
             shouldBlock -> RiskLevel.LIKELY_AI
             fused >= 0.45 -> RiskLevel.CAUTION
             else -> RiskLevel.SAFE
         }
 
+        val action = when {
+            isPhishingBlock -> InterventionAction.BLOCK_PHISHING_WITH_MODAL
+            shouldBlock -> InterventionAction.BLOCK_LINK_WITH_MODAL
+            else -> InterventionAction.NONE
+        }
+
+        val modalTitleKey = if (isPhishingBlock) "modal_phishing_warning_title" else "modal_ai_warning_title"
+        val modalBodyKey = if (isPhishingBlock) "modal_phishing_warning_body" else "modal_ai_warning_body"
         val reason = signals.firstOrNull()?.detail ?: "Link appears safe."
         return LinkInterceptDecision(
             shouldBlock = shouldBlock,
             riskLevel = risk,
-            action = if (shouldBlock) InterventionAction.BLOCK_LINK_WITH_MODAL else InterventionAction.NONE,
+            action = action,
             confidence = fused,
             signals = signals,
-            modalTitleKey = "modal_ai_warning_title",
-            modalBodyKey = "modal_ai_warning_body",
+            modalTitleKey = modalTitleKey,
+            modalBodyKey = modalBodyKey,
             plainReason = reason,
             elapsedMs = elapsedMs(start),
         )
@@ -790,7 +856,11 @@ internal object OfflineFallbackEngine {
             tactics += "investment_lure"
         }
 
-        val tier = DeviceCapabilities(ramMb = ramMb, hasNpuOrFp16 = hasNpu, userOptedInTier2 = true).classifyTier()
+        val tier = DeviceCapabilities(
+            ramMb = ramMb,
+            hasNpuOrFp16 = hasNpu,
+            engineMode = EngineSelectionMode.AUTO,
+        ).classifyTier()
         val confidence = min(1.0, tactics.size * 0.42)
         val scam = tactics.size >= 2 || confidence >= 0.75
         return SemanticVerdict(
@@ -856,6 +926,8 @@ internal object OfflineFallbackEngine {
         notifVoiceScamBody = "This call shows signs of an AI-generated voice or scam pattern.",
         modalAiWarningTitle = "AI-Generated Content Warning",
         modalAiWarningBody = "This is AI-generated. This might be a scam.",
+        modalPhishingWarningTitle = "Scam Website Warning",
+        modalPhishingWarningBody = "This is a scam website. It might steal your personal information or money.",
         modalTakeMeBack = "Take Me Back",
         modalAcknowledgeContinue = "Acknowledge & Continue",
     )

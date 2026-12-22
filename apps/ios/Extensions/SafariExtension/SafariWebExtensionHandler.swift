@@ -87,12 +87,18 @@ public final class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandli
         )
 
         if decision.shouldBlock {
+            let localized = sharedStore.loadLocalizedModalStrings()
             var impact = sharedStore.loadImpactSnapshot()
-            impact.recordLinkBlocked()
+            let isPhishing = decision.action == .blockPhishingWithModal
+            if isPhishing {
+                impact.recordPhishingBlocked()
+            } else {
+                impact.recordLinkBlocked()
+            }
             sharedStore.saveImpactSnapshot(impact)
             sharedStore.appendActivityRecord(ActivityRecord(
                 source: .safariShield,
-                title: sharedStore.loadLocalizedModalStrings().modalTitle,
+                title: isPhishing ? localized.phishingModalTitle : localized.modalTitle,
                 summary: decision.plainReason,
                 riskLevel: decision.riskLevel,
                 action: decision.action,
@@ -107,6 +113,8 @@ public final class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandli
             "should_block": decision.shouldBlock,
             "risk_level": decision.riskLevel.rawValue,
             "action": decision.action.rawValue,
+            "modal_title_key": decision.modalTitleKey,
+            "modal_body_key": decision.modalBodyKey,
             "confidence": decision.confidence,
             "plain_reason": decision.plainReason,
             "elapsed_ms": decision.elapsedMS,
@@ -124,6 +132,8 @@ public final class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandli
             "notif_ai_detected_body": strings.notifAIDetectedBody,
             "modal_ai_warning_title": strings.modalTitle,
             "modal_ai_warning_body": strings.modalBody,
+            "modal_phishing_warning_title": strings.phishingModalTitle,
+            "modal_phishing_warning_body": strings.phishingModalBody,
             "modal_take_me_back": strings.takeMeBack,
             "modal_acknowledge_continue": strings.acknowledgeContinue
         ]

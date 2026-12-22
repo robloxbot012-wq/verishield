@@ -32,4 +32,10 @@
     <string name="settings_device_tier">Süni İntellekt Qoruma Mühərriki</string>
     <string name="settings_telemetry">Anonim Dələduzluqdan Qoruma Paylaşımı</string>
     <string name="settings_impact">Qoruma Təsiri Xülasəsi</string>
+    <string name="modal_phishing_warning_title">Dələduzluq Saytı Xəbərdarlığı</string>
+    <string name="modal_phishing_warning_body">Bu, dələduzluq saytıdır. Şəxsi məlumatlarınızı və ya pulunuzu oğurlaya bilər.</string>
+    <string name="tab_statistics">Statistika</string>
+    <string name="stats_phishing_blocked">Bloklanmış Fişinq Saytları</string>
+    <string name="engine_mode_auto">Avtomatik Rejim (Tövsiyə olunur)</string>
+    <string name="engine_tier2_manual_warning">Səviyyə 2 yerli AI modelini işlədir və daha çox yaddaş istifadə edir. Güclü telefonunuz varsa (6 GB+ RAM), maksimum dəqiqlik üçün ondan istifadə edin.</string>
 </resources>

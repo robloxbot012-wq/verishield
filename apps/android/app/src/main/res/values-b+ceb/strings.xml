@@ -32,4 +32,10 @@
     <string name="settings_device_tier">Makina sa Proteksyon sa AI</string>
     <string name="settings_telemetry">Dili Mailhang Pagpaambit Batok sa Pangilad</string>
     <string name="settings_impact">Sumada sa Epekto sa Proteksyon</string>
+    <string name="modal_phishing_warning_title">Pasidaan sa Scam nga Website</string>
+    <string name="modal_phishing_warning_body">Kini usa ka scam nga website. Mahimo niining kawaton ang imong personal nga impormasyon o kwarta.</string>
+    <string name="tab_statistics">Mga Estadistika</string>
+    <string name="stats_phishing_blocked">Mga Na-block nga Phishing Site</string>
+    <string name="engine_mode_auto">Auto Mode (Girekomenda)</string>
+    <string name="engine_tier2_manual_warning">Ang Tier 2 nagpadagan og lokal nga AI model ug naggamit og mas daghang memorya. Kung kusog ang imong telepono (6 GB+ RAM), gamita kini alang sa kinatas-ang katukma.</string>
 </resources>

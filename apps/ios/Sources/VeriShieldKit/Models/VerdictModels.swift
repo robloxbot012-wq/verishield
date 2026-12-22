@@ -37,12 +37,20 @@ public enum InterventionAction: String, Codable, CaseIterable, Sendable, Hashabl
     case none = "none"
     case notifyAIDetected = "notify_ai_detected"
     case blockLinkWithModal = "block_link_with_modal"
+    case blockPhishingWithModal = "block_phishing_with_modal"
 }
 
-/// On-device inference tier determined strictly from hardware, power, and user opt-in.
+/// On-device inference tier determined strictly from hardware, power, and user mode selection.
 public enum DeviceTier: String, Codable, CaseIterable, Sendable, Hashable {
     case standard = "standard"
     case enhanced = "enhanced"
+}
+
+/// Engine selection mode: automatic hardware-based selection (default) or manual override.
+public enum EngineSelectionMode: String, Codable, CaseIterable, Sendable, Hashable {
+    case auto = "auto"
+    case manualTier1 = "manual_tier1"
+    case manualTier2 = "manual_tier2"
 }
 
 // MARK: - Canonical Contract Structs
@@ -379,6 +387,8 @@ public struct LocalizedModalStrings: Codable, Equatable, Sendable {
     public var notifVoiceScamBody: String
     public var modalTitle: String
     public var modalBody: String
+    public var phishingModalTitle: String
+    public var phishingModalBody: String
     public var takeMeBack: String
     public var acknowledgeContinue: String
 
@@ -392,6 +402,8 @@ public struct LocalizedModalStrings: Codable, Equatable, Sendable {
         case notifVoiceScamBody = "notif_voice_scam_body"
         case modalTitle = "modal_ai_warning_title"
         case modalBody = "modal_ai_warning_body"
+        case phishingModalTitle = "modal_phishing_warning_title"
+        case phishingModalBody = "modal_phishing_warning_body"
         case takeMeBack = "modal_take_me_back"
         case acknowledgeContinue = "modal_acknowledge_continue"
     }
@@ -414,6 +426,10 @@ public struct LocalizedModalStrings: Codable, Equatable, Sendable {
             ?? LocalizedModalStrings.englishDefault.modalTitle
         self.modalBody = try container.decodeIfPresent(String.self, forKey: .modalBody)
             ?? LocalizedModalStrings.englishDefault.modalBody
+        self.phishingModalTitle = try container.decodeIfPresent(String.self, forKey: .phishingModalTitle)
+            ?? LocalizedModalStrings.englishDefault.phishingModalTitle
+        self.phishingModalBody = try container.decodeIfPresent(String.self, forKey: .phishingModalBody)
+            ?? LocalizedModalStrings.englishDefault.phishingModalBody
         self.takeMeBack = try container.decodeIfPresent(String.self, forKey: .takeMeBack)
             ?? LocalizedModalStrings.englishDefault.takeMeBack
         self.acknowledgeContinue = try container.decodeIfPresent(String.self, forKey: .acknowledgeContinue)
@@ -431,6 +447,8 @@ public struct LocalizedModalStrings: Codable, Equatable, Sendable {
         try container.encode(notifVoiceScamBody, forKey: .notifVoiceScamBody)
         try container.encode(modalTitle, forKey: .modalTitle)
         try container.encode(modalBody, forKey: .modalBody)
+        try container.encode(phishingModalTitle, forKey: .phishingModalTitle)
+        try container.encode(phishingModalBody, forKey: .phishingModalBody)
         try container.encode(takeMeBack, forKey: .takeMeBack)
         try container.encode(acknowledgeContinue, forKey: .acknowledgeContinue)
     }
@@ -444,6 +462,8 @@ public struct LocalizedModalStrings: Codable, Equatable, Sendable {
         notifVoiceScamBody: "This call shows signs of an AI-generated voice or scam pattern.",
         modalTitle: "AI-Generated Content Warning",
         modalBody: "This is AI-generated. This might be a scam.",
+        phishingModalTitle: "Scam Website Warning",
+        phishingModalBody: "This is a scam website. It might steal your personal information or money.",
         takeMeBack: "Take Me Back",
         acknowledgeContinue: "Acknowledge & Continue"
     )
@@ -457,6 +477,8 @@ public struct LocalizedModalStrings: Codable, Equatable, Sendable {
         notifVoiceScamBody: String,
         modalTitle: String,
         modalBody: String,
+        phishingModalTitle: String = "Scam Website Warning",
+        phishingModalBody: String = "This is a scam website. It might steal your personal information or money.",
         takeMeBack: String,
         acknowledgeContinue: String
     ) {
@@ -468,6 +490,8 @@ public struct LocalizedModalStrings: Codable, Equatable, Sendable {
         self.notifVoiceScamBody = notifVoiceScamBody
         self.modalTitle = modalTitle
         self.modalBody = modalBody
+        self.phishingModalTitle = phishingModalTitle
+        self.phishingModalBody = phishingModalBody
         self.takeMeBack = takeMeBack
         self.acknowledgeContinue = acknowledgeContinue
     }
@@ -582,12 +606,14 @@ public struct FeedApplyReport: Codable, Equatable, Sendable {
 /// Zero-PII aggregate metrics for HK ITF / Gerontech grant and institutional reporting.
 public struct ImpactMetricsSnapshot: Codable, Equatable, Sendable {
     public static let defaultHKDSavedPerBlockedLink: UInt64 = 3_500
+    public static let defaultHKDSavedPerBlockedPhishing: UInt64 = 5_000
     public static let defaultHKDSavedPerBlockedCall: UInt64 = 12_000
 
     public var cohortRegion: String
     public var partnerID: String?
     public var aiItemsFlagged: UInt64
     public var aiLinksBlocked: UInt64
+    public var phishingSitesBlocked: UInt64
     public var callsScreened: UInt64
     public var scamCallsBlocked: UInt64
     public var estimatedHKDSaved: UInt64
@@ -597,6 +623,7 @@ public struct ImpactMetricsSnapshot: Codable, Equatable, Sendable {
         case partnerID = "partner_id"
         case aiItemsFlagged = "ai_items_flagged"
         case aiLinksBlocked = "ai_links_blocked"
+        case phishingSitesBlocked = "phishing_sites_blocked"
         case callsScreened = "calls_screened"
         case scamCallsBlocked = "scam_calls_blocked"
         case estimatedHKDSaved = "estimated_hkd_saved"
@@ -607,6 +634,7 @@ public struct ImpactMetricsSnapshot: Codable, Equatable, Sendable {
         partnerID: String? = nil,
         aiItemsFlagged: UInt64 = 0,
         aiLinksBlocked: UInt64 = 0,
+        phishingSitesBlocked: UInt64 = 0,
         callsScreened: UInt64 = 0,
         scamCallsBlocked: UInt64 = 0,
         estimatedHKDSaved: UInt64 = 0
@@ -615,9 +643,22 @@ public struct ImpactMetricsSnapshot: Codable, Equatable, Sendable {
         self.partnerID = partnerID
         self.aiItemsFlagged = aiItemsFlagged
         self.aiLinksBlocked = aiLinksBlocked
+        self.phishingSitesBlocked = phishingSitesBlocked
         self.callsScreened = callsScreened
         self.scamCallsBlocked = scamCallsBlocked
         self.estimatedHKDSaved = estimatedHKDSaved
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.cohortRegion = try container.decodeIfPresent(String.self, forKey: .cohortRegion) ?? "HK"
+        self.partnerID = try container.decodeIfPresent(String.self, forKey: .partnerID)
+        self.aiItemsFlagged = try container.decodeIfPresent(UInt64.self, forKey: .aiItemsFlagged) ?? 0
+        self.aiLinksBlocked = try container.decodeIfPresent(UInt64.self, forKey: .aiLinksBlocked) ?? 0
+        self.phishingSitesBlocked = try container.decodeIfPresent(UInt64.self, forKey: .phishingSitesBlocked) ?? 0
+        self.callsScreened = try container.decodeIfPresent(UInt64.self, forKey: .callsScreened) ?? 0
+        self.scamCallsBlocked = try container.decodeIfPresent(UInt64.self, forKey: .scamCallsBlocked) ?? 0
+        self.estimatedHKDSaved = try container.decodeIfPresent(UInt64.self, forKey: .estimatedHKDSaved) ?? 0
     }
 
     public mutating func recordAIFlagged() {
@@ -626,6 +667,11 @@ public struct ImpactMetricsSnapshot: Codable, Equatable, Sendable {
 
     public mutating func recordLinkBlocked(hkdSaved: UInt64 = defaultHKDSavedPerBlockedLink) {
         aiLinksBlocked &+= 1
+        estimatedHKDSaved &+= hkdSaved
+    }
+
+    public mutating func recordPhishingBlocked(hkdSaved: UInt64 = defaultHKDSavedPerBlockedPhishing) {
+        phishingSitesBlocked &+= 1
         estimatedHKDSaved &+= hkdSaved
     }
 
@@ -656,6 +702,10 @@ public enum ActivitySourceKind: String, Codable, CaseIterable, Sendable {
     case screenBroadcast = "screen_broadcast"
     case callShield = "call_shield"
     case voiceGuard = "voice_guard"
+    case smsFilter = "sms_filter"
+    case emailGuard = "email_guard"
+    case youtube = "youtube"
+    case instagram = "instagram"
     case quickCheck = "quick_check"
     case shareSheet = "share_sheet"
 
@@ -665,6 +715,10 @@ public enum ActivitySourceKind: String, Codable, CaseIterable, Sendable {
         case .screenBroadcast: return "rectangle.inset.filled.badge.record"
         case .callShield: return "phone.badge.shield.checkmark"
         case .voiceGuard: return "waveform.badge.magnifyingglass"
+        case .smsFilter: return "message.badge.filled.fill"
+        case .emailGuard: return "envelope.badge.shield.half.filled.fill"
+        case .youtube: return "play.rectangle.fill"
+        case .instagram: return "camera.aperture"
         case .quickCheck: return "checkmark.shield.fill"
         case .shareSheet: return "square.and.arrow.up.circle.fill"
         }
@@ -672,11 +726,15 @@ public enum ActivitySourceKind: String, Codable, CaseIterable, Sendable {
 
     public var displayTitle: String {
         switch self {
-        case .safariShield: return "Safari Shield"
-        case .screenBroadcast: return "Screen Broadcast"
-        case .callShield: return "Call Shield"
+        case .safariShield: return "Safari"
+        case .screenBroadcast: return "Screen Shield"
+        case .callShield: return "Phone Calls"
         case .voiceGuard: return "Voice Guard"
-        case .quickCheck: return "Quick Offline Check"
+        case .smsFilter: return "SMS Messages"
+        case .emailGuard: return "Mail / Email"
+        case .youtube: return "YouTube"
+        case .instagram: return "Instagram"
+        case .quickCheck: return "Offline Check"
         case .shareSheet: return "Share Extension"
         }
     }

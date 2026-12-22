@@ -148,8 +148,19 @@ class BlockingOverlayController(
             },
         )
 
+        val titleRes = if (modalState.isPhishingWarning) {
+            R.string.modal_phishing_warning_title
+        } else {
+            R.string.modal_ai_warning_title
+        }
+        val bodyRes = if (modalState.isPhishingWarning) {
+            R.string.modal_phishing_warning_body
+        } else {
+            R.string.modal_ai_warning_body
+        }
+
         val titleView = TextView(context).apply {
-            text = context.getString(R.string.modal_ai_warning_title)
+            text = context.getString(titleRes)
             setTextColor(Color.parseColor("#1C1C1E"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 24f)
             setTypeface(Typeface.DEFAULT_BOLD)
@@ -166,7 +177,7 @@ class BlockingOverlayController(
         )
 
         val bodyView = TextView(context).apply {
-            text = context.getString(R.string.modal_ai_warning_body)
+            text = context.getString(bodyRes)
             setTextColor(Color.parseColor("#1C1C1E"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
             gravity = Gravity.CENTER

@@ -2266,6 +2266,1516 @@
         }
       }
     },
+    "engine_mode_auto": {
+      "extractionState": "manual",
+      "localizations": {
+        "af": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outomodus (Aanbeveel)"
+          }
+        },
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ራስ-ሰር ሁነታ (የሚመከር)"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الوضع التلقائي (مُوصى به)"
+          }
+        },
+        "as": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "অটো ম'ড (পৰামৰ্শিত)"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avtomatik Rejim (Tövsiyə olunur)"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Аўтарэжым (Рэкамендуецца)"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Автоматичен режим (Препоръчително)"
+          }
+        },
+        "bho": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ऑटो मोड (सुझावल)"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "অটো মোড (প্রস্তাবিত)"
+          }
+        },
+        "bo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "རང་འགུལ་རྣམ་པ། (འོས་སྦྱོར།)"
+          }
+        },
+        "bs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatski režim (Preporučeno)"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mode automàtic (Recomanat)"
+          }
+        },
+        "ceb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto Mode (Girekomenda)"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatický režim (Doporučeno)"
+          }
+        },
+        "cy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modd Awtomatig (Argymhellir)"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autotilstand (Anbefales)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatikmodus (Empfohlen)"
+          }
+        },
+        "doi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ऑटो मोड (सिफारश)"
+          }
+        },
+        "dv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "އޮޓޯ މޯޑް (ލަފާދެވޭ)"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αυτόματη λειτουργία (Συνιστάται)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto Mode (Recommended)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modo automático (Recomendado)"
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modo automático (Recomendado)"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automaatrežiim (Soovitatav)"
+          }
+        },
+        "eu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modu automatikoa (Gomendatua)"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حالت خودکار (توصیه‌شده)"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automaattitila (Suositeltu)"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto Mode (Inirerekomenda)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mode automatique (Recommandé)"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mode automatique (Recommandé)"
+          }
+        },
+        "ga": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mód Uathoibríoch (Molta)"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modo automático (Recomendado)"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ઓટો મોડ (ભલામણ કરેલ)"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yanayin Kai-tsaye (An Ba da Shawara)"
+          }
+        },
+        "haw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ʻAno Aunoa (Manaʻo Paipai)"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מצב אוטומטי (מומלץ)"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ऑटो मोड (अनुशंसित)"
+          }
+        },
+        "hmn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hom Tsis Siv Neeg (Pom Zoo)"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatski način (Preporučeno)"
+          }
+        },
+        "ht": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mòd Otomatik (Rekòmande)"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatikus mód (Ajánlott)"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ավտոմատ ռեժիմ (Խորհուրդ է տրվում)"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mode Otomatis (Disarankan)"
+          }
+        },
+        "ig": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ụdị Akpaaka (Akwadoro)"
+          }
+        },
+        "ilo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto Mode (Mairekomenda)"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sjálfvirk stilling (Mælt með)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modalità automatica (Consigliata)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動モード（推奨）"
+          }
+        },
+        "jv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mode Otomatis (Disaranaké)"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ავტომატური რეჟიმი (რეკომენდებული)"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Автоматты режим (Ұсынылады)"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "មុខងារស្វ័យប្រវត្តិ (ណែនាំ)"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moda Xweser (Pêşniyarkirî)"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಸ್ವಯಂ ಮೋಡ್ (ಶಿಫಾರಸು ಮಾಡಲಾಗಿದೆ)"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "자동 모드(권장)"
+          }
+        },
+        "kok": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ऑटो मोड (शिफारस केल्लो)"
+          }
+        },
+        "ks": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آٹو موڈ (تجویز شُدٕ)"
+          }
+        },
+        "ku": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دۆخی خۆکار (پێشنیارکراو)"
+          }
+        },
+        "ky": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Автоматтык режим (Сунушталат)"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ໂໝດອັດຕະໂນມັດ (ແນະນຳ)"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatinis režimas (Rekomenduojama)"
+          }
+        },
+        "lus": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto Mode (Rawtpui)"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automātiskais režīms (Ieteicams)"
+          }
+        },
+        "mai": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ऑटो मोड (अनुशंसित)"
+          }
+        },
+        "mg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fomba Mandeha Ho Azy (Aroso)"
+          }
+        },
+        "mi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aratau Aunoa (E Tūtohutia Ana)"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Автоматски режим (Препорачано)"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ഓട്ടോ മോഡ് (ശുപാർശ ചെയ്യുന്നത്)"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Автомат горим (Санал болгох)"
+          }
+        },
+        "mni": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ꯑꯣꯇꯣ ꯃꯣꯗ (ꯔꯤꯀꯃꯦꯟꯗ ꯇꯧꯔꯕꯥ)"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ऑटो मोड (शिफारस केलेले)"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mod Auto (Disyorkan)"
+          }
+        },
+        "mt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modalità Awtomatika (Rakkomandata)"
+          }
+        },
+        "my": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "အလိုအလျောက်မုဒ် (အကြံပြုထားသည်)"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automodus (Anbefalt)"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अटो मोड (सिफारिस गरिएको)"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatische modus (Aanbevolen)"
+          }
+        },
+        "nn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automodus (Tilrådd)"
+          }
+        },
+        "om": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haala Ofumaan (Gorfama)"
+          }
+        },
+        "or": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ଅଟୋ ମୋଡ୍ (ସୁପାରିଶ)"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਆਟੋ ਮੋਡ (ਸਿਫ਼ਾਰਸ਼ ਕੀਤੀ)"
+          }
+        },
+        "pa-Arab": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آٹو موڈ (تجویز کردہ)"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tryb automatyczny (Zalecany)"
+          }
+        },
+        "prs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حالت خودکار (توصیه‌شده)"
+          }
+        },
+        "ps": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اتومات حالت (وړاندیز شوی)"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modo automático (Recomendado)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modo automático (Recomendado)"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mod automat (Recomandat)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Авторежим (Рекомендуется)"
+          }
+        },
+        "rw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uburyo bw'ikoranabuhanga (Byifuzwa)"
+          }
+        },
+        "sa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "स्वचालितप्रकारः (अनुशंसितः)"
+          }
+        },
+        "sat": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ᱚᱴᱚ ᱢᱚᱰ (ᱥᱩᱯᱟᱨᱤᱥ)"
+          }
+        },
+        "sd": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آٽو موڊ (تجويز ڪيل)"
+          }
+        },
+        "si": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ස්වයංක්‍රීය ප්‍රකාරය (නිර්දේශිත)"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatický režim (Odporúčané)"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Samodejni način (Priporočeno)"
+          }
+        },
+        "sm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faiga Otometi (Fautuaina)"
+          }
+        },
+        "sn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modhi Yega (Inokurudzirwa)"
+          }
+        },
+        "so": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Habka Tooska ah (La Talinayo)"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modaliteti automatik (Rekomandohet)"
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Аутоматски режим (Препоручено)"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatski režim (Preporučeno)"
+          }
+        },
+        "su": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mode Otomatis (Disarankeun)"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autoläge (Rekommenderas)"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hali ya Kiotomatiki (Inapendekezwa)"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "தானியங்கி பயன்முறை (பரிந்துரைக்கப்பட்டது)"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఆటో మోడ్ (సిఫార్సు చేయబడింది)"
+          }
+        },
+        "tg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ҳолати худкор (Тавсияшаванда)"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "โหมดอัตโนมัติ (แนะนำ)"
+          }
+        },
+        "ti": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ርእሰ-ዓይነት ኣገባብ (ዝምከር)"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Awtomatiki tertip (Maslahat berilýär)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otomatik Mod (Önerilen)"
+          }
+        },
+        "ug": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ئاپتوماتىك ھالەت (تەۋسىيە قىلىنىدۇ)"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Авторежим (Рекомендовано)"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آٹو موڈ (تجویز کردہ)"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avtomatik rejim (Tavsiya etiladi)"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chế độ tự động (Khuyên dùng)"
+          }
+        },
+        "xh": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imowudi Ezenzekelayo (Iyacetyiswa)"
+          }
+        },
+        "yi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אויטאָ־מאָדע (רעקאָמענדירט)"
+          }
+        },
+        "yo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ìpo Àdáṣe (Tí A Ṣedúró)"
+          }
+        },
+        "yue": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動模式（建議）"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动模式（推荐）"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動模式（建議）"
+          }
+        },
+        "zh-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動模式（建議）"
+          }
+        },
+        "zu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imodi Ezenzakalelayo (Kunconywa)"
+          }
+        }
+      }
+    },
+    "engine_tier2_manual_warning": {
+      "extractionState": "manual",
+      "localizations": {
+        "af": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vlak 2 gebruik 'n plaaslike KI-model en verg meer geheue. As jy 'n kragtige foon (6 GB+ RAM) het, gebruik dit vir maksimum akkuraatheid."
+          }
+        },
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ደረጃ 2 የአካባቢ AI ሞዴልን ያስኬዳል እና ተጨማሪ ማህደረ ትውስታን ይጠቀማል። ኃይለኛ ስልክ (6 GB+ RAM) ካለዎት ለከፍተኛ ትክክለኛነት ይጠቀሙበት።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يعمل المستوى 2 بنموذج ذكاء اصطناعي محلي ويستخدم ذاكرة أكبر. إذا كان لديك هاتف قوي (ذاكرة 6 غيغابايت فأكثر)، يُنصح باستخدامه للحصول على أعلى دقة."
+          }
+        },
+        "as": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "টিয়েৰ ২-এ স্থানীয় AI মডেল চলায় আৰু অধিক মেমৰি ব্যৱহাৰ কৰে। আপোনাৰ শক্তিশালী ফোন (6 GB+ RAM) থাকিলে সৰ্বাধিক সঠিকতাৰ বাবে ইয়াক ব্যৱহাৰ কৰক।"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Səviyyə 2 yerli AI modelini işlədir və daha çox yaddaş istifadə edir. Güclü telefonunuz varsa (6 GB+ RAM), maksimum dəqiqlik üçün ondan istifadə edin."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Узровень 2 запускае лакальную мадэль ШІ і выкарыстоўвае больш памяці. Калі ў вас магутны тэлефон (6 ГБ+ АЗП), выкарыстоўвайце яго для максімальнай дакладнасці."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ниво 2 изпълнява локален AI модел и използва повече памет. Ако имате мощен телефон (6 GB+ RAM), използвайте го за максимална точност."
+          }
+        },
+        "bho": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "टियर 2 लोकल AI मॉडल चलावेला आ बेसी मेमोरी लेला। अगर रउआ लगे बढ़िया फोन (6 GB+ RAM) बा, त सबसे सटीक नतीजा खातिर एकर इस्तेमाल करीं।"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "টিয়ার ২ একটি স্থানীয় AI মডেল চালায় এবং বেশি মেমরি ব্যবহার করে। আপনার শক্তিশালী ফোন (6 GB+ RAM) থাকলে সর্বোচ্চ নির্ভুলতার জন্য এটি ব্যবহার করুন।"
+          }
+        },
+        "bo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "རིམ་པ་ ༢ ཀྱིས་ས་གནས་ AI དཔེ་དབྱིབས་སྤྱོད་ཅིང་དྲན་ཚད་མང་བ་བེད་སྤྱོད་གཏོང་གི་ཡོད། གལ་ཏེ་ཁྱེད་ལ་ནུས་ཤུགས་ཆེ་བའི་ཁ་པར་ (6 GB+ RAM) ཡོད་ན་ཡང་དག་ཚད་མཐོ་ཤོས་ཆེད་སྤྱོད་དགོས།"
+          }
+        },
+        "bs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nivo 2 pokreće lokalni AI model i koristi više memorije. Ako imate snažan telefon (6 GB+ RAM), koristite ga za maksimalnu tačnost."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El nivell 2 executa un model d'IA local i utilitza més memòria. Si tens un telèfon potent (6 GB+ RAM), fes-lo servir per a la màxima precisió."
+          }
+        },
+        "ceb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ang Tier 2 nagpadagan og lokal nga AI model ug naggamit og mas daghang memorya. Kung kusog ang imong telepono (6 GB+ RAM), gamita kini alang sa kinatas-ang katukma."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Úroveň 2 spouští lokální model AI a využívá více paměti. Pokud máte výkonný telefon (6 GB+ RAM), použijte ji pro maximální přesnost."
+          }
+        },
+        "cy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mae Haen 2 yn rhedeg model AI lleol ac yn defnyddio mwy o gof. Os oes gennych ffôn pwerus (6 GB+ RAM), dylech ei ddefnyddio ar gyfer y cywirdeb mwyaf."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niveau 2 kører en lokal AI-model og bruger mere hukommelse. Hvis du har en kraftfuld telefon (6 GB+ RAM), bør du bruge den for maksimal nøjagtighed."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stufe 2 führt ein lokales KI-Modell aus und benötigt mehr Speicher. Wenn Sie ein leistungsstarkes Smartphone (6 GB+ RAM) haben, sollten Sie sie für maximale Genauigkeit nutzen."
+          }
+        },
+        "doi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "टियर 2 स्थानीय AI मॉडल चलांदा ऐ ते मती मेमोरी इस्तेमाल करदा ऐ। जे तुंदे कोल ताकतवर फोन (6 GB+ RAM) ऐ, तां सबतूं मती सटीकता लेई इसदा इस्तेमाल करो।"
+          }
+        },
+        "dv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ޓިއަރ 2 ގައި ލޯކަލް AI މޮޑެލްއެއް ހިންގާތީ އިތުރު މެމޮރީ ބޭނުންވާނެއެވެ. ބާރުގަދަ ފޯނެއް (6 GB+ RAM) ވާނަމަ، އެންމެ މަތީ ސައްޙަކަމަށްޓަކައި މިއީ ބޭނުންކުރުން ރަނގަޅު ގޮތެކެވެ."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το Επίπεδο 2 εκτελεί ένα τοπικό μοντέλο ΤΝ και χρησιμοποιεί περισσότερη μνήμη. Αν έχετε ισχυρό τηλέφωνο (6 GB+ RAM), χρησιμοποιήστε το για μέγιστη ακρίβεια."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tier 2 runs a local AI model and uses more memory. If you have a powerful phone (6 GB+ RAM), you should use it for maximum accuracy."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El nivel 2 ejecuta un modelo de IA local y usa más memoria. Si tienes un teléfono potente (6 GB+ de RAM), deberías usarlo para obtener la máxima precisión."
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El nivel 2 ejecuta un modelo de IA local y usa más memoria. Si tienes un celular potente (6 GB+ de RAM), te conviene usarlo para máxima precisión."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2. tase käitab kohalikku tehisintellekti mudelit ja kasutab rohkem mälu. Kui teil on võimas telefon (6 GB+ RAM), kasutage seda maksimaalse täpsuse saavutamiseks."
+          }
+        },
+        "eu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2. mailak AI eredu lokal bat exekutatzen du eta memoria gehiago erabiltzen du. Telefono indartsua baduzu (6 GB+ RAM), erabili zehaztasun handiena lortzeko."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سطح ۲ یک مدل هوش مصنوعی محلی اجرا می‌کند و حافظه بیشتری مصرف می‌کند. اگر گوشی قدرتمندی دارید (۶ گیگابایت رم یا بیشتر)، برای بیشترین دقت از آن استفاده کنید."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taso 2 käyttää paikallista tekoälymallia ja kuluttaa enemmän muistia. Jos sinulla on tehokas puhelin (6 Gt+ RAM), käytä sitä parhaan tarkkuuden saavuttamiseksi."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nagpapatakbo ang Tier 2 ng lokal na AI model at gumagamit ng mas maraming memory. Kung malakas ang iyong telepono (6 GB+ RAM), gamitin ito para sa pinakamataas na katumpakan."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le niveau 2 exécute un modèle d'IA local et utilise plus de mémoire. Si vous avez un téléphone puissant (6 Go+ de RAM), utilisez-le pour une précision maximale."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le niveau 2 exécute un modèle d'IA local et utilise plus de mémoire. Si vous avez un téléphone performant (6 Go+ de RAM), utilisez-le pour une précision maximale."
+          }
+        },
+        "ga": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ritheann Leibhéal 2 múnla AI áitiúil agus úsáideann sé níos mó cuimhne. Má tá fón cumhachtach agat (6 GB+ RAM), ba chóir duit é a úsáid le haghaidh an chruinnis is airde."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O nivel 2 executa un modelo de IA local e usa máis memoria. Se tes un teléfono potente (6 GB+ RAM), úsao para obter a máxima precisión."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ટિયર 2 સ્થાનિક AI મોડેલ ચલાવે છે અને વધુ મેમરી વાપરે છે. જો તમારી પાસે શક્તિશાળી ફોન (6 GB+ RAM) હોય, તો મહત્તમ ચોકસાઈ માટે તેનો ઉપયોગ કરો."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mataki na 2 yana amfani da tsarin AI na cikin na'ura kuma yana cin ƙwaƙwalwa fiye. Idan kana da waya mai ƙarfi (6 GB+ RAM), yi amfani da shi don mafi girman daidaito."
+          }
+        },
+        "haw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoʻohana ka Papa 2 i kahi kumu AI kūloko a hoʻohana i ka waihona nui aʻe. Inā he kelepona ikaika kāu (6 GB+ RAM), e hoʻohana no ka pololei loa."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "רמה 2 מריצה מודל AI מקומי וצורכת יותר זיכרון. אם יש לך טלפון חזק (6 GB RAM ומעלה), מומלץ להשתמש בה לדיוק מרבי."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "टियर 2 स्थानीय AI मॉडल चलाता है और अधिक मेमोरी का उपयोग करता है। यदि आपके पास शक्तिशाली फ़ोन (6 GB+ RAM) है, तो अधिकतम सटीकता के लिए इसका उपयोग करें।"
+          }
+        },
+        "hmn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Theem 2 khiav tus qauv AI hauv xov tooj thiab siv nco ntau dua. Yog koj muaj lub xov tooj muaj zog (6 GB+ RAM), koj yuav tsum siv nws kom raug siab tshaj plaws."
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Razina 2 pokreće lokalni AI model i troši više memorije. Ako imate snažan telefon (6 GB+ RAM), koristite je za maksimalnu točnost."
+          }
+        },
+        "ht": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nivo 2 itilize yon modèl IA lokal epi li pran plis memwa. Si ou gen yon telefòn ki pisan (6 GB+ RAM), itilize li pou pi gwo presizyon."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A 2. szint helyi MI-modellt futtat és több memóriát használ. Ha erős telefonod van (6 GB+ RAM), használd a maximális pontosság érdekében."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2-րդ մակարդակն աշխատեցնում է տեղական ԱԲ մոդել և օգտագործում է ավելի շատ հիշողություն։ Եթե ունեք հզոր հեռախոս (6 ԳԲ+ RAM), օգտագործեք այն առավելագույն ճշգրտության համար։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tingkat 2 menjalankan model AI lokal dan menggunakan lebih banyak memori. Jika Anda memiliki ponsel bertenaga (RAM 6 GB+), sebaiknya gunakan untuk akurasi maksimal."
+          }
+        },
+        "ig": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ọkwa 2 na-agba ụdị AI mpaghara ma na-eji ebe nchekwa karịa. Ọ bụrụ na ị nwere ekwentị siri ike (6 GB+ RAM), jiri ya maka izi ezi kachasị."
+          }
+        },
+        "ilo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ti Tier 2 ket agpataray iti lokal nga AI model ken agusar iti ad-adu a memoria. No napigsa ti teleponom (6 GB+ RAM), rumbeng nga usarem daytoy para iti kangatuan a kinaumno."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stig 2 keyrir staðbundið gervigreindarlíkan og notar meira minni. Ef þú átt öflugan síma (6 GB+ RAM) ættirðu að nota það fyrir hámarks nákvæmni."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il livello 2 esegue un modello IA locale e utilizza più memoria. Se hai uno smartphone potente (6 GB+ RAM), usalo per la massima precisione."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ティア2は端末上でローカルAIモデルを実行するため、より多くのメモリを使用します。高性能なスマートフォン（6 GB以上のRAM）をお使いの場合は、最高の精度を得るために使用することをおすすめします。"
+          }
+        },
+        "jv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tingkat 2 nglakokaké modhèl AI lokal lan nggunakaké mémori luwih akèh. Yèn sampeyan duwé ponsel kuwat (RAM 6 GB+), beciké gunakaké kanggo akurasi maksimal."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მე-2 დონე იყენებს ლოკალურ AI მოდელს და მეტ მეხსიერებას. თუ გაქვთ ძლიერი ტელეფონი (6 GB+ RAM), გამოიყენეთ ის მაქსიმალური სიზუსტისთვის."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2-деңгей жергілікті AI моделін іске қосады және көбірек жад пайдаланады. Егер телефоныңыз қуатты болса (6 GB+ RAM), ең жоғары дәлдік үшін осыны пайдаланыңыз."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "កម្រិត ២ ដំណើរការម៉ូដែល AI ក្នុងឧបករណ៍ និងប្រើប្រាស់អង្គចងចាំច្រើនជាងមុន។ ប្រសិនបើអ្នកមានទូរសព្ទខ្លាំង (RAM 6 GB+) អ្នកគួរប្រើវាដើម្បីទទួលបានភាពត្រឹមត្រូវខ្ពស់បំផុត។"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asta 2 modelek AI ya herêmî dixebitîne û bîra zêdetir bi kar tîne. Heke telefona te bihêz be (6 GB+ RAM), ji bo rastbûna herî bilind wê bi kar bîne."
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಟಿಯರ್ 2 ಸ್ಥಳೀಯ AI ಮಾದರಿಯನ್ನು ಚಲಾಯಿಸುತ್ತದೆ ಮತ್ತು ಹೆಚ್ಚು ಮೆಮೊರಿಯನ್ನು ಬಳಸುತ್ತದೆ. ನಿಮ್ಮ ಬಳಿ ಶಕ್ತಿಶಾಲಿ ಫೋನ್ (6 GB+ RAM) ಇದ್ದರೆ, ಗರಿಷ್ಠ ನಿಖರತೆಗಾಗಿ ಇದನ್ನು ಬಳಸಿ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2단계 엔진은 기기에서 로컬 AI 모델을 실행하므로 메모리를 더 많이 사용합니다. 고성능 스마트폰(6 GB 이상 RAM)을 사용 중이라면 최고의 정확도를 위해 사용하는 것이 좋습니다."
+          }
+        },
+        "kok": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "टियर 2 थळावें AI मॉडेल चलयता आनी चड मेमरी वापरता. तुमच्याकडेन बळिश्ट फोन (6 GB+ RAM) आसल्यार, चडांत चड अचूकतायेखातीर ताचो वापर करात."
+          }
+        },
+        "ks": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ٹیئر 2 چھُ مقٲمی AI ماڈل چلاوان تہٕ زیٛادٕ میموری اِستعمال کران۔ اگر تُہِس نِش طاقتور فون (6 GB+ RAM) چھُ، تیلہِ کٔرِو یہِ زیٛادٕ درستگی خٲطرٕ اِستعمال۔"
+          }
+        },
+        "ku": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ئاستی ٢ مۆدێلێکی AI ناوخۆیی کارپێدەکات و بیرگەی زیاتر بەکاردەهێنێت. ئەگەر مۆبایلێکی بەهێزت هەیە (6 GB+ RAM)، بۆ بەرزترین وردی بەکاریبهێنە."
+          }
+        },
+        "ky": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2-деңгээл жергиликтүү AI моделин иштетет жана көбүрөөк эс тутум колдонот. Эгер телефонуңуз кубаттуу болсо (6 GB+ RAM), эң жогорку тактык үчүн аны колдонуңуз."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ລະດັບ 2 ໃຊ້ໂມເດວ AI ໃນເຄື່ອງ ແລະ ໃຊ້ໜ່ວຍຄວາມຈຳຫຼາຍຂຶ້ນ. ຖ້າທ່ານມີໂທລະສັບປະສິດທິພາບສູງ (RAM 6 GB ຂຶ້ນໄປ), ຄວນໃຊ້ເພື່ອຄວາມແມ່ນຍຳສູງສຸດ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 lygis naudoja vietinį DI modelį ir daugiau atminties. Jei turite galingą telefoną (6 GB+ RAM), naudokite jį didžiausiam tikslumui."
+          }
+        },
+        "lus": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tier 2 chuan tualchhung AI model a hmang a, memory a heh zawk. Phone chak (6 GB+ RAM) i neih chuan, a dik ber nan hmang ang che."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2. līmenis darbina lokālu MI modeli un patērē vairāk atmiņas. Ja jums ir jaudīgs tālrunis (6 GB+ RAM), izmantojiet to maksimālai precizitātei."
+          }
+        },
+        "mai": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "टियर 2 स्थानीय AI मॉडल चलबैत अछि आ बेसी मेमोरी उपयोग करैत अछि। जँ अहाँ लग शक्तिशाली फोन (6 GB+ RAM) अछि, तँ अधिकतम सटीकता लेल एकर उपयोग करू।"
+          }
+        },
+        "mg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ny Ambaratonga 2 dia mampiasa modely AI eto an-toerana ary mandany fitadidiana betsaka kokoa. Raha manana finday matanjaka (6 GB+ RAM) ianao, ampiasao izany mba hahazoana fahamarinan-toerana ambony indrindra."
+          }
+        },
+        "mi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ka whakahaere te Taumata 2 i tētahi tauira AI ā-rohe ā, ka nui ake te pūmahara e whakamahia ana. Mēnā he waea kaha tōu (6 GB+ RAM), me whakamahi mō te tino tika."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ниво 2 извршува локален AI модел и користи повеќе меморија. Ако имате моќен телефон (6 GB+ RAM), користете го за максимална точност."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ടയർ 2 ലോക്കൽ AI മോഡൽ പ്രവർത്തിപ്പിക്കുകയും കൂടുതൽ മെമ്മറി ഉപയോഗിക്കുകയും ചെയ്യുന്നു. നിങ്ങൾക്ക് ശക്തമായ ഫോൺ (6 GB+ RAM) ഉണ്ടെങ്കിൽ, പരമാവധി കൃത്യതയ്ക്കായി ഇത് ഉപയോഗിക്കുക."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2-р түвшин нь төхөөрөмж дээрх локал AI загварыг ажиллуулж илүү их санах ой ашигладаг. Хэрэв та хүчирхэг утастай (6 GB+ RAM) бол хамгийн өндөр нарийвчлалын тулд ашиглаарай."
+          }
+        },
+        "mni": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ꯇꯤꯌꯔ ꯲ ꯅꯥ ꯂꯣꯀꯦꯜ AI ꯃꯣꯗꯦꯜ ꯆꯂꯥꯏ ꯑꯃꯁꯨꯡ ꯃꯦꯃꯣꯔꯤ ꯍꯦꯟꯅꯥ ꯁꯤꯖꯤꯟꯅꯩ꯫ ꯅꯍꯥꯛꯀꯤ ꯃꯄꯥꯡꯒꯜ ꯀꯟꯕꯥ ꯐꯣꯟ (6 GB+ RAM) ꯂꯩꯔꯕꯗꯤ ꯈ꯭ꯋꯥꯏꯗꯒꯤ ꯆꯨꯝꯕꯒꯤꯗꯃꯛ ꯃꯁꯤ ꯁꯤꯖꯤꯟꯅꯧ꯫"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "टियर 2 स्थानिक AI मॉडेल चालवते आणि अधिक मेमरी वापरते. तुमच्याकडे शक्तिशाली फोन (6 GB+ RAM) असल्यास, कमाल अचूकतेसाठी हे वापरा."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tahap 2 menjalankan model AI tempatan dan menggunakan lebih banyak memori. Jika anda mempunyai telefon berkuasa tinggi (RAM 6 GB+), anda harus menggunakannya untuk ketepatan maksimum."
+          }
+        },
+        "mt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Livell 2 iħaddem mudell AI lokali u juża aktar memorja. Jekk għandek telefon b'saħħtu (6 GB+ RAM), użah għall-massimu ta' preċiżjoni."
+          }
+        },
+        "my": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "အဆင့် ၂ သည် စက်တွင်း AI မော်ဒယ်ကို အသုံးပြုပြီး မှတ်ဉာဏ်ပိုမိုသုံးစွဲသည်။ စွမ်းဆောင်ရည်မြင့်ဖုန်း (6 GB+ RAM) ရှိပါက အမြင့်ဆုံးတိကျမှုအတွက် အသုံးပြုသင့်သည်။"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nivå 2 kjører en lokal AI-modell og bruker mer minne. Hvis du har en kraftig telefon (6 GB+ RAM), bør du bruke den for maksimal nøyaktighet."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "टियर २ ले स्थानीय AI मोडेल चलाउँछ र बढी मेमोरी प्रयोग गर्छ। यदि तपाईंसँग शक्तिशाली फोन (6 GB+ RAM) छ भने, अधिकतम शुद्धताका लागि यो प्रयोग गर्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niveau 2 draait een lokaal AI-model en gebruikt meer geheugen. Als u een krachtige telefoon heeft (6 GB+ RAM), gebruik dit dan voor maximale nauwkeurigheid."
+          }
+        },
+        "nn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nivå 2 køyrer ein lokal AI-modell og brukar meir minne. Om du har ein kraftig telefon (6 GB+ RAM), bør du bruke han for høgaste nøyaktigheit."
+          }
+        },
+        "om": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sadarkaan 2 moodeelii AI naannoo hojjechiisa, kuusaa yaadannoo caalaa fayyadama. Bilbila cimaa (6 GB+ RAM) yoo qabaatte, sirrummaa ol'aanaaf itti fayyadami."
+          }
+        },
+        "or": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ଟିଅର୍ 2 ସ୍ଥାନୀୟ AI ମଡେଲ୍ ଚଲାଏ ଏବଂ ଅଧିକ ମେମୋରୀ ବ୍ୟବହାର କରେ। ଯଦି ଆପଣଙ୍କ ପାଖରେ ଶକ୍ତିଶାଳୀ ଫୋନ୍ (6 GB+ RAM) ଅଛି, ସର୍ବାଧିକ ସଠିକତା ପାଇଁ ଏହାକୁ ବ୍ୟବହାର କରନ୍ତୁ।"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਟੀਅਰ 2 ਸਥਾਨਕ AI ਮਾਡਲ ਚਲਾਉਂਦਾ ਹੈ ਅਤੇ ਵੱਧ ਮੈਮੋਰੀ ਵਰਤਦਾ ਹੈ। ਜੇ ਤੁਹਾਡੇ ਕੋਲ ਸ਼ਕਤੀਸ਼ਾਲੀ ਫ਼ੋਨ (6 GB+ RAM) ਹੈ, ਤਾਂ ਵੱਧ ਤੋਂ ਵੱਧ ਸਟੀਕਤਾ ਲਈ ਇਸਨੂੰ ਵਰਤੋ।"
+          }
+        },
+        "pa-Arab": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ٹیئر 2 مقامی AI ماڈل چلاندا اے تے ودھ میموری ورتدا اے۔ جے تہاڈے کول طاقتور فون (6 GB+ RAM) اے، تاں ودھ توں ودھ درستگی لئی ایہنوں ورتو۔"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poziom 2 uruchamia lokalny model AI i zużywa więcej pamięci. Jeśli masz wydajny telefon (6 GB+ RAM), użyj go, aby uzyskać maksymalną dokładność."
+          }
+        },
+        "prs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سطح ۲ یک مدل هوش مصنوعی محلی را اجرا می‌کند و حافظه بیشتری مصرف می‌کند. اگر تیلفون قدرتمندی دارید (6 GB+ RAM)، برای بالاترین دقت از آن استفاده کنید."
+          }
+        },
+        "ps": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دویمه کچه سیمه‌ییز AI ماډل چلوي او ډېره حافظه کاروي. که تاسو پیاوړی موبایل (6 GB+ RAM) لرئ، د اعظمي دقت لپاره یې وکاروئ."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O nível 2 executa um modelo de IA local e utiliza mais memória. Se tiver um telemóvel potente (6 GB+ RAM), deve utilizá-lo para máxima precisão."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O nível 2 executa um modelo de IA local e usa mais memória. Se você tiver um celular potente (6 GB+ de RAM), use-o para máxima precisão."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nivelul 2 rulează un model AI local și folosește mai multă memorie. Dacă aveți un telefon performant (6 GB+ RAM), folosiți-l pentru acuratețe maximă."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Уровень 2 запускает локальную ИИ-модель и использует больше памяти. Если у вас мощный телефон (от 6 ГБ ОЗУ), используйте его для максимальной точности."
+          }
+        },
+        "rw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Urwego rwa 2 rukoresha ubwenge buhangano bw'imbere kandi rukoresha ububiko bwinshi. Niba ufite telefoni ikomeye (6 GB+ RAM), rukoreshe kugira ngo ugere ku kuri kwisumbuye."
+          }
+        },
+        "sa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "द्वितीयस्तरः स्थानीयम् AI प्रतिरूपं चालयति अधिकां स्मृतिं च उपयुङ्क्ते। यदि भवतः समीपे शक्तिशाली दूरवाणी (6 GB+ RAM) अस्ति, तर्हि परमायै सटीकतायै एतत् उपयुज्यताम्।"
+          }
+        },
+        "sat": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ᱴᱤᱭᱟᱨ 2 ᱫᱚ ᱞᱚᱠᱟᱞ AI ᱢᱚᱰᱮᱞ ᱮ ᱪᱟᱞᱟᱣᱟ ᱟᱨ ᱰᱷᱮᱨ ᱢᱮᱢᱚᱨᱤ ᱵᱮᱵᱷᱟᱨᱟ ᱾ ᱡᱩᱫᱤ ᱟᱢ ᱴᱷᱮᱱ ᱫᱟᱲᱮᱭᱟᱱ ᱯᱷᱚᱱ (6 GB+ RAM) ᱢᱮᱱᱟᱜᱼᱟ, ᱡᱚᱛᱚ ᱠᱷᱚᱱ ᱴᱷᱤᱠ ᱞᱟᱹᱜᱤᱫ ᱱᱚᱣᱟ ᱵᱮᱵᱷᱟᱨ ᱢᱮ ᱾"
+          }
+        },
+        "sd": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ٽيئر 2 مقامي AI ماڊل هلائي ٿو ۽ وڌيڪ ميموري استعمال ڪري ٿو. جيڪڏهن توهان وٽ طاقتور فون (6 GB+ RAM) آهي، ته وڌ ۾ وڌ درستگي لاءِ اهو استعمال ڪريو."
+          }
+        },
+        "si": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 වන මට්ටම දේශීය AI මාදිලියක් ක්‍රියාත්මක කරන අතර වැඩි මතකයක් භාවිතා කරයි. ඔබ සතුව ප්‍රබල දුරකථනයක් (6 GB+ RAM) තිබේ නම්, උපරිම නිරවද්‍යතාව සඳහා එය භාවිතා කරන්න."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Úroveň 2 spúšťa lokálny model AI a využíva viac pamäte. Ak máte výkonný telefón (6 GB+ RAM), použite ju pre maximálnu presnosť."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raven 2 izvaja lokalni model UI in porabi več pomnilnika. Če imate zmogljiv telefon (6 GB+ RAM), jo uporabite za največjo natančnost."
+          }
+        },
+        "sm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O le Vaega 2 e fa'agaoioi ai se fa'ata'ita'iga AI i luga o le telefoni ma fa'aaoga ai le tele o le manatua. Afai e malosi lau telefoni (6 GB+ RAM), e tatau ona e fa'aaogaina mo le sa'o atoatoa."
+          }
+        },
+        "sn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chikamu chechipiri chinoshandisa modhi yeAI yemuno uye chinoshandisa ndangariro yakawanda. Kana uine foni ine simba (6 GB+ RAM), chishandise kuti uwane chokwadi chakanyanya."
+          }
+        },
+        "so": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heerka 2 wuxuu adeegsadaa moodel AI gudaha ah wuxuuna cunaa xusuus badan. Haddii aad haysato telefoon awood leh (6 GB+ RAM), u adeegso saxnaanta ugu sarreysa."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niveli 2 përdor një model lokal të AI dhe konsumon më shumë memorie. Nëse keni një telefon të fuqishëm (6 GB+ RAM), përdoreni për saktësi maksimale."
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ниво 2 покреће локални AI модел и користи више меморије. Ако имате снажан телефон (6 GB+ RAM), користите га за максималну тачност."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nivo 2 pokreće lokalni AI model i koristi više memorije. Ako imate snažan telefon (6 GB+ RAM), koristite ga za maksimalnu tačnost."
+          }
+        },
+        "su": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tingkat 2 ngajalankeun modél AI lokal sareng nganggo mémori langkung seueur. Upami anjeun gaduh telepon anu kuat (RAM 6 GB+), saéna dianggo pikeun katepatan maksimal."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nivå 2 kör en lokal AI-modell och använder mer minne. Om du har en kraftfull telefon (6 GB+ RAM) bör du använda den för maximal noggrannhet."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ngazi ya 2 inaendesha muundo wa AI wa ndani na inatumia kumbukumbu zaidi. Ikiwa una simu yenye nguvu (6 GB+ RAM), itumie kwa usahihi wa hali ya juu."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "நிலை 2 உள்ளூர் AI மாதிரியை இயக்குகிறது மற்றும் அதிக நினைவகத்தைப் பயன்படுத்துகிறது. உங்களிடம் சக்திவாய்ந்த தொலைபேசி (6 GB+ RAM) இருந்தால், அதிகபட்ச துல்லியத்திற்கு இதைப் பயன்படுத்தவும்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "టియర్ 2 స్థానిక AI మోడల్‌ను నడుపుతుంది మరియు ఎక్కువ మెమరీని ఉపయోగిస్తుంది. మీ వద్ద శక్తివంతమైన ఫోన్ (6 GB+ RAM) ఉంటే, గరిష్ట ఖచ్చితత్వం కోసం దీనిని ఉపయోగించండి."
+          }
+        },
+        "tg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сатҳи 2 модели маҳаллии AI-ро иҷро мекунад ва хотираи бештар истифода мебарад. Агар телефони пуриқтидор (6 GB+ RAM) дошта бошед, барои дақиқии баландтарин онро истифода баред."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ระดับ 2 รันโมเดล AI บนเครื่องและใช้หน่วยความจำมากขึ้น หากคุณใช้โทรศัพท์ประสิทธิภาพสูง (RAM 6 GB ขึ้นไป) ควรเปิดใช้งานเพื่อความแม่นยำสูงสุด"
+          }
+        },
+        "ti": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ደረጃ 2 ኣብ መሳርሒ ዝሰርሕ AI ሞዴል ይጥቀም እሞ ዝያዳ ሚሞሪ ይወስድ። ሓያል ቴሌፎን (6 GB+ RAM) እንተሃልዩካ ንዝለዓለ ትኽክለኛነት ተጠቐመሉ።"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2-nji dereje ýerli AI modelini işledýär we has köp ýat ulanýar. Güýçli telefonyňyz bar bolsa (6 GB+ RAM), iň ýokary takyklyk üçin ony ulanyň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Katman 2, yerel bir yapay zeka modeli çalıştırır ve daha fazla bellek kullanır. Güçlü bir telefonunuz varsa (6 GB+ RAM), maksimum doğruluk için bunu kullanmalısınız."
+          }
+        },
+        "ug": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2-دەرىجە يەرلىك AI مودېلىنى ئىجرا قىلىدۇ ۋە كۆپرەك ئىچكى ساقلىغۇچ ئىشلىتىدۇ. ئەگەر كۈچلۈك تېلېفونىڭىز (6 GB+ RAM) بولسا، ئەڭ يۇقىرى توغرىلىق ئۈچۈن ئىشلىتىڭ."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рівень 2 запускає локальну модель ШІ та використовує більше пам'яті. Якщо у вас потужний телефон (6 ГБ+ ОЗП), використовуйте його для максимальної точності."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ٹیئر 2 مقامی AI ماڈل چلاتا ہے اور زیادہ میموری استعمال کرتا ہے۔ اگر آپ کے پاس طاقتور فون (6 GB+ RAM) ہے تو زیادہ سے زیادہ درستگی کے لیے اسے استعمال کریں۔"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2-daraja mahalliy AI modelini ishga tushiradi va koʻproq xotira ishlatadi. Agar telefoningiz kuchli boʻlsa (6 GB+ RAM), eng yuqori aniqlik uchun undan foydalaning."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cấp 2 chạy mô hình AI cục bộ và sử dụng nhiều bộ nhớ hơn. Nếu bạn có điện thoại cấu hình mạnh (RAM 6 GB trở lên), hãy sử dụng để đạt độ chính xác tối đa."
+          }
+        },
+        "xh": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inqanaba 2 lisebenzisa imodeli ye-AI yasekhaya kwaye lisebenzisa imemori eninzi. Ukuba unefowuni enamandla (6 GB+ RAM), yisebenzise ukufumana ukuchaneka okuphezulu."
+          }
+        },
+        "yi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מדרגה 2 פֿירט אויס אַ לאָקאַלן AI מאָדעל און ניצט מער זכּרון. אויב איר האָט אַ שטאַרקן טעלעפֿאָן (6 GB+ RAM), ניצט עס פֿאַר מאַקסימאַלער גענויקייט."
+          }
+        },
+        "yo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ìpele 2 ń lo àwòṣe AI abẹ́lé ó sì ń lo ìrántí púpọ̀ sí i. Tí o bá ní fóònù alágbára (6 GB+ RAM), lo ó fún ìpéye gíga jùlọ."
+          }
+        },
+        "yue": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第二層引擎會喺手機行本地 AI 模型，會用多啲記憶體。如果你部手機效能強（6 GB 以上 RAM），建議用佢嚟達到最高準確度。"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第二层引擎会在设备运行本地 AI 模型并占用较多内存。如果您使用高性能手机（6 GB 及以上内存），建议开启以获得最高准确度。"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第二層引擎會在裝置運行本地 AI 模型並使用較多記憶體。如您使用高效能手機（6 GB 以上記憶體），建議開啟以獲得最高準確度。"
+          }
+        },
+        "zh-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第二層引擎會在裝置上執行本地 AI 模型並使用較多記憶體。若您使用高效能手機（6 GB 以上記憶體），建議使用以獲得最高準確度。"
+          }
+        },
+        "zu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izinga 2 lisebenzisa imodeli ye-AI yasendaweni futhi lisebenzisa inkumbulo eyengeziwe. Uma unefoni enamandla (6 GB+ RAM), lisebenzise ukuze uthole ukunemba okuphezulu."
+          }
+        }
+      }
+    },
     "guard_call_shield": {
       "extractionState": "manual",
       "localizations": {
@@ -7547,6 +9057,1516 @@
           "stringUnit": {
             "state": "translated",
             "value": "Isexwayiso Sokuqukethwe Kwe-AI"
+          }
+        }
+      }
+    },
+    "modal_phishing_warning_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "af": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hierdie is 'n bedrogwebwerf. Dit kan jou persoonlike inligting of geld steel."
+          }
+        },
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ይህ የማጭበርበሪያ ድረ-ገጽ ነው። የግል መረጃዎን ወይም ገንዘብዎን ሊሰርቅ ይችላል።"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا موقع احتيالي. قد يسرق معلوماتك الشخصية أو أموالك."
+          }
+        },
+        "as": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এইটো এটা প্ৰতাৰণামূলক ৱেবছাইট। ই আপোনাৰ ব্যক্তিগত তথ্য বা ধন চুৰি কৰিব পাৰে।"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu, dələduzluq saytıdır. Şəxsi məlumatlarınızı və ya pulunuzu oğurlaya bilər."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гэта махлярскі сайт. Ён можа скрасці вашы асабістыя даныя або грошы."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Това е измамен уебсайт. Може да открадне личната ви информация или пари."
+          }
+        },
+        "bho": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ई एगो धोखाधड़ी वाला वेबसाइट ह। ई राउर निजी जानकारी भा पईसा चोरा सकेला।"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এটি একটি প্রতারণামূলক ওয়েবসাইট। এটি আপনার ব্যক্তিগত তথ্য বা অর্থ চুরি করতে পারে।"
+          }
+        },
+        "bo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "འདི་ནི་མགོ་སྐོར་དྲ་ཚིགས་ཤིག་རེད། དེས་ཁྱེད་ཀྱི་སྒེར་གྱི་གནས་ཚུལ་དང་དངུལ་བརྐུ་སྲིད།"
+          }
+        },
+        "bs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovo je prevarantska web stranica. Mogla bi ukrasti vaše lične podatke ili novac."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquest és un lloc web fraudulent. Podria robar la teva informació personal o diners."
+          }
+        },
+        "ceb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kini usa ka scam nga website. Mahimo niining kawaton ang imong personal nga impormasyon o kwarta."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toto je podvodný web. Může ukrást vaše osobní údaje nebo peníze."
+          }
+        },
+        "cy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gwefan sgam yw hon. Gallai ddwyn eich gwybodaeth bersonol neu'ch arian."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dette er et svindelwebsted. Det kan stjæle dine personlige oplysninger eller penge."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dies ist eine Betrugswebsite. Sie könnte Ihre persönlichen Daten oder Ihr Geld stehlen."
+          }
+        },
+        "doi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "एह् इक धोखाधड़ी आह्ली वेबसाइट ऐ। एह् तुंदी निजी जानकारी जां पैसे चोरी करी सकदी ऐ।"
+          }
+        },
+        "dv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "މިއީ މަކަރުވެރި ވެބްސައިޓެކެވެ. މީގެ ސަބަބުން ތިބާގެ ޒާތީ މައުލޫމާތު ނުވަތަ ފައިސާ ވަގަށް ނެގިދާނެއެވެ."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αυτός είναι ένας απατηλός ιστότοπος. Μπορεί να κλέψει τα προσωπικά σας στοιχεία ή χρήματα."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is a scam website. It might steal your personal information or money."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este es un sitio web fraudulento. Podría robar tu información personal o tu dinero."
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este es un sitio web de estafa. Podría robar tu información personal o tu dinero."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See on pettuse veebisait. See võib varastada teie isikuandmeid või raha."
+          }
+        },
+        "eu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iruzurrezko webgunea da hau. Zure datu pertsonalak edo dirua lapur ditzake."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "این یک وب‌سایت کلاهبرداری است. ممکن است اطلاعات شخصی یا پول شما را سرقت کند."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tämä on huijaussivusto. Se voi varastaa henkilötietosi tai rahasi."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isa itong scam na website. Maaari nitong nakawin ang iyong personal na impormasyon o pera."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce site est une arnaque. Il pourrait voler vos informations personnelles ou votre argent."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ceci est un site frauduleux. Il pourrait voler vos renseignements personnels ou votre argent."
+          }
+        },
+        "ga": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Is suíomh gréasáin camscéime é seo. D'fhéadfadh sé do chuid faisnéise pearsanta nó do chuid airgid a ghoid."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este é un sitio web fraudulento. Podería roubar a túa información persoal ou o teu diñeiro."
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "આ એક છેતરપિંડી કરતી વેબસાઇટ છે. તે તમારી અંગત માહિતી અથવા પૈસા ચોરી શકે છે."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wannan shafin zamba ne. Yana iya satar bayanan sirrinka ko kuɗinka."
+          }
+        },
+        "haw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "He pūnaewele hoʻopunipuni kēia. Hiki ke ʻaihue i kāu ʻike pilikino a i ʻole kālā."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "זהו אתר הונאה. הוא עלול לגנוב את המידע האישי או הכסף שלך."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह एक धोखाधड़ी वाली वेबसाइट है। यह आपकी व्यक्तिगत जानकारी या पैसे चुरा सकती है।"
+          }
+        },
+        "hmn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qhov no yog lub vev xaib dag. Nws tej zaum yuav nyiag koj cov ntaub ntawv ntiag tug lossis nyiaj txiag."
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovo je lažna web stranica. Mogla bi ukrasti vaše osobne podatke ili novac."
+          }
+        },
+        "ht": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sa a se yon sitwèb eswokri. Li ka vòlè enfòmasyon pèsonèl ou oswa lajan ou."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ez egy csaló weboldal. Ellophatja a személyes adataidat vagy a pénzedet."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Սա խարդախ կայք է։ Այն կարող է գողանալ ձեր անձնական տվյալները կամ գումարը։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ini adalah situs penipuan. Situs ini dapat mencuri informasi pribadi atau uang Anda."
+          }
+        },
+        "ig": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nke a bụ webụsaịtị aghụghọ. Ọ nwere ike izuru ozi nkeonwe gị ma ọ bụ ego gị."
+          }
+        },
+        "ilo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daytoy ket scam a website. Mabalinna a takawen ti personal nga impormasionmo wenno kuartam."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Þetta er svikavefsíða. Hún gæti stolið persónuupplýsingum þínum eða peningum."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo è un sito truffa. Potrebbe rubare le tue informazioni personali o il tuo denaro."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これは詐欺サイトです。個人情報や金銭を盗まれる恐れがあります。"
+          }
+        },
+        "jv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iki situs web penipuan. Bisa uga nyolong informasi pribadhi utawa dhuwit sampeyan."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ეს თაღლითური ვებსაიტია. მას შეუძლია მოიპაროს თქვენი პირადი ინფორმაცია ან ფული."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұл алаяқтық веб-сайт. Ол сіздің жеке ақпаратыңызды немесе ақшаңызды ұрлауы мүмкін."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "នេះជាគេហទំព័របោកប្រាស់។ វាអាចលួចព័ត៌មានផ្ទាល់ខ្លួន ឬប្រាក់របស់អ្នក។"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ev malpereke xapandinê ye. Dibe ku agahiyên te yên kesane an pereyên te bidize."
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಇದು ವಂಚನೆಯ ವೆಬ್‌ಸೈಟ್ ಆಗಿದೆ. ಇದು ನಿಮ್ಮ ವೈಯಕ್ತಿಕ ಮಾಹಿತಿ ಅಥವಾ ಹಣವನ್ನು ಕದಿಯಬಹುದು."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 사이트는 사기 웹사이트입니다. 개인정보나 금전을 탈취할 수 있습니다."
+          }
+        },
+        "kok": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ही एक फसवणूक करपी वॅबसायट आसा. ती तुमची वैयक्तिक म्हायती वा पयशे चोरूं शकता."
+          }
+        },
+        "ks": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہِ چھِ اَکھ دھوکہ دہی ویب سایٹ۔ یہِ ہیکہِ تُہٕنز ذٲتی مولوٗمات یا پونسہٕ ژوٗرِ نِتھ۔"
+          }
+        },
+        "ku": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ئەمە ماڵپەڕێکی ساختەکارییە. لەوانەیە زانیاری کەسی یان پارەکانت بدزێت."
+          }
+        },
+        "ky": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бул алдамчы веб-сайт. Ал сиздин жеке маалыматыңызды же акчаңызды уурдап кетиши мүмкүн."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ນີ້ແມ່ນເວັບໄຊຫຼອກລວງ. ມັນອາດລັກຂໍ້ມູນສ່ວນຕົວ ຫຼື ເງິນຂອງທ່ານ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tai apgaulinga svetainė. Ji gali pavogti jūsų asmeninę informaciją arba pinigus."
+          }
+        },
+        "lus": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hei hi website bumhmang a ni. I mimal chanchin emaw i pawisa emaw a ru thei."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šī ir krāpnieciska vietne. Tā var nozagt jūsu personas datus vai naudu."
+          }
+        },
+        "mai": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ई एकटा ठगी वेबसाइट अछि। ई अहाँक व्यक्तिगत जानकारी वा पैसा चोरा सकैत अछि।"
+          }
+        },
+        "mg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tranonkala fisolokiana ity. Mety hangalatra ny mombamomba anao na ny volanao izy."
+          }
+        },
+        "mi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "He paetukutuku tinihanga tēnei. Tērā pea ka tāhae i ō mōhiohio whaiaro, i tō moni rānei."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ова е измамничка веб-страница. Може да ги украде вашите лични податоци или пари."
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ഇതൊരു തട്ടിപ്പ് വെബ്സൈറ്റാണ്. ഇത് നിങ്ങളുടെ സ്വകാര്യ വിവരങ്ങളോ പണമോ മോഷ്ടിച്ചേക്കാം."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ бол залилангийн вэбсайт юм. Энэ нь таны хувийн мэдээлэл эсвэл мөнгийг хулгайлж болзошгүй."
+          }
+        },
+        "mni": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ꯃꯁꯤ ꯅꯝꯊꯥꯛ ꯋꯦꯕꯁꯥꯏꯠ ꯑꯃꯅꯤ꯫ ꯃꯁꯤꯅꯥ ꯅꯍꯥꯛꯀꯤ ꯂꯅꯥꯏꯒꯤ ꯏ-ꯄꯥꯎ ꯅꯠꯇ꯭ꯔꯒꯥ ꯁꯦꯜ ꯍꯨꯔꯥꯟꯕꯥ ꯌꯥꯏ꯫"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ही एक फसवणूक करणारी वेबसाइट आहे. ती तुमची वैयक्तिक माहिती किंवा पैसे चोरू शकते."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ini ialah laman web penipuan. Ia mungkin mencuri maklumat peribadi atau wang anda."
+          }
+        },
+        "mt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dan huwa sit elettroniku ta' frodi. Jista' jisraq l-informazzjoni personali jew il-flus tiegħek."
+          }
+        },
+        "my": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ဤဝဘ်ဆိုက်သည် လိမ်လည်ဝဘ်ဆိုက်ဖြစ်သည်။ သင့်ကိုယ်ရေးကိုယ်တာအချက်အလက် သို့မဟုတ် ငွေကြေးကို ခိုးယူနိုင်သည်။"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dette er et svindelnettsted. Det kan stjele personopplysningene eller pengene dine."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो एउटा ठगी वेबसाइट हो। यसले तपाईंको व्यक्तिगत जानकारी वा पैसा चोर्न सक्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit is een oplichtingswebsite. Deze kan uw persoonlijke gegevens of geld stelen."
+          }
+        },
+        "nn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dette er ein svindelnettstad. Han kan stele personopplysningane eller pengane dine."
+          }
+        },
+        "om": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kuni marsariitii gowwoomsaa ti. Odeeffannoo dhuunfaa kee yookiin maallaqa kee hatuu danda'a."
+          }
+        },
+        "or": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ଏହା ଏକ ଠକେଇ ୱେବସାଇଟ୍ ଅଟେ। ଏହା ଆପଣଙ୍କର ବ୍ୟକ୍ତିଗତ ତଥ୍ୟ କିମ୍ବା ଟଙ୍କା ଚୋରି କରିପାରେ।"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਇਹ ਇੱਕ ਧੋਖਾਧੜੀ ਵਾਲੀ ਵੈੱਬਸਾਈਟ ਹੈ। ਇਹ ਤੁਹਾਡੀ ਨਿੱਜੀ ਜਾਣਕਾਰੀ ਜਾਂ ਪੈਸੇ ਚੋਰੀ ਕਰ ਸਕਦੀ ਹੈ।"
+          }
+        },
+        "pa-Arab": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ایہہ اک دھوکہ دہی والی ویب سائٹ اے۔ ایہہ تہاڈی ذاتی معلومات یا پیسے چوری کر سکدی اے۔"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To jest strona wyłudzająca. Może ukraść Twoje dane osobowe lub pieniądze."
+          }
+        },
+        "prs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "این یک وب‌سایت فریبکاری است. ممکن است معلومات شخصی یا پول شما را بدزدد."
+          }
+        },
+        "ps": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دا یوه درغلۍ وېبپاڼه ده. دا ستاسو شخصي معلومات یا پیسې غلا کولی شي."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este é um site fraudulento. Pode roubar as suas informações pessoais ou o seu dinheiro."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este é um site de golpe. Ele pode roubar suas informações pessoais ou seu dinheiro."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acesta este un site de înșelătorie. Vă poate fura informațiile personale sau banii."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это мошеннический сайт. Он может украсть ваши личные данные или деньги."
+          }
+        },
+        "rw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uru ni urubuga rw'uburiganya. Rushobora kwiba amakuru yawe bwite cyangwa amafaranga yawe."
+          }
+        },
+        "sa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "एतत् कपटजालस्थलम् अस्ति। एतत् भवतः वैयक्तिकसूचनां धनं वा चोरयितुं शक्नोति।"
+          }
+        },
+        "sat": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ᱱᱚᱣᱟ ᱫᱚ ᱢᱤᱫ ᱮᱲᱮ ᱣᱮᱵᱽᱥᱟᱭᱤᱴ ᱠᱟᱱᱟ ᱾ ᱱᱚᱣᱟ ᱫᱚ ᱟᱢᱟᱜ ᱱᱤᱡᱮᱨᱟᱜ ᱠᱷᱚᱵᱚᱨ ᱥᱮ ᱴᱟᱠᱟ ᱠᱚ ᱠᱩᱢᱵᱽᱲᱩ ᱫᱟᱲᱮᱭᱟᱜᱼᱟ ᱾"
+          }
+        },
+        "sd": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هي هڪ فريب ويب سائيٽ آهي. اها توهان جي ذاتي معلومات يا پئسا چوري ڪري سگهي ٿي."
+          }
+        },
+        "si": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "මෙය වංචනික වෙබ් අඩවියකි. එය ඔබගේ පුද්ගලික තොරතුරු හෝ මුදල් සොරකම් කළ හැකිය."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toto je podvodná webová stránka. Môže ukradnúť vaše osobné údaje alebo peniaze."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To je goljufivo spletno mesto. Lahko vam ukrade osebne podatke ali denar."
+          }
+        },
+        "sm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O se upega tafa'ilagi fa'a'ole'ole lenei. E ono gaoia au fa'amatalaga patino po'o tupe."
+          }
+        },
+        "sn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iyi iwebhusaiti yehutsotsi. Inogona kuba ruzivo rwako rwakavanzika kana mari yako."
+          }
+        },
+        "so": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kani waa bog khiyaano ah. Wuxuu xadi karaa macluumaadkaaga gaarka ah ama lacagtaada."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kjo është një faqe mashtruese. Mund t'ju vjedhë informacionin personal ose paratë."
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ово је преварантски веб-сајт. Могао би да украде ваше личне податке или новац."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovo je prevarantski veb-sajt. Mogao bi da ukrade vaše lične podatke ili novac."
+          }
+        },
+        "su": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ieu mangrupikeun situs wéb panipuan. Bisa waé maling inpormasi pribadi atanapi artos anjeun."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det här är en bluffwebbplats. Den kan stjäla din personliga information eller dina pengar."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hii ni tovuti ya ulaghai. Inaweza kuiba taarifa zako binafsi au pesa zako."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "இது ஒரு மோசடி இணையதளம். இது உங்கள் தனிப்பட்ட தகவல் அல்லது பணத்தைத் திருடக்கூடும்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఇది మోసపూరిత వెబ్‌సైట్. ఇది మీ వ్యక్తిగత సమాచారాన్ని లేదా డబ్బును దొంగిలించవచ్చు."
+          }
+        },
+        "tg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ин вебсайти қаллобӣ аст. Он метавонад маълумоти шахсӣ ё пули шуморо дуздад."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "นี่คือเว็บไซต์หลอกลวง อาจขโมยข้อมูลส่วนตัวหรือเงินของคุณได้"
+          }
+        },
+        "ti": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "እዚ መታለሊ መርበብ ሓበሬታ እዩ። ውልቃዊ ሓበሬታኻ ወይ ገንዘብካ ክሰርቕ ይኽእል እዩ።"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kezzap web sahypasydyr. Ol şahsy maglumatlaryňyzy ýa-da puluňyzy ogurlap biler."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu bir dolandırıcılık sitesidir. Kişisel bilgilerinizi veya paranızı çalabilir."
+          }
+        },
+        "ug": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بۇ بىر ئالدامچىلىق تور بېتى. ئۇ شەخسىي ئۇچۇرىڭىزنى ياكى پۇلىڭىزنى ئوغرىلىشى مۇمكىن."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Це шахрайський сайт. Він може викрасти вашу особисту інформацію або гроші."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ ایک دھوکہ دہی والی ویب سائٹ ہے۔ یہ آپ کی ذاتی معلومات یا رقم چرا سکتی ہے۔"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu firibgarlik sayti. U shaxsiy maʼlumotlaringizni yoki pulingizni oʻgʻirlashi mumkin."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đây là một trang web lừa đảo. Trang này có thể đánh cắp thông tin cá nhân hoặc tiền của bạn."
+          }
+        },
+        "xh": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le yiwebhusayithi yobuqhophololo. Inokuba ulwazi lwakho lobuqu okanye imali yakho."
+          }
+        },
+        "yi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "דאָס איז אַ שווינדל־וועבזײַט. עס קען גנבענען אײַערע פּערזענלעכע אינפֿאָרמאַציע אָדער געלט."
+          }
+        },
+        "yo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ojú-òpó wẹ́ẹ̀bù jìbìtì ni èyí. Ó lè jí ìsọfúnni rẹ tàbí owó rẹ."
+          }
+        },
+        "yue": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "呢個係詐騙網站。佢可能會偷走你嘅個人資料或者錢財。"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这是诈骗网站。它可能会盗取您的个人信息或钱财。"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這是詐騙網站。它可能會盜取您的個人資料或金錢。"
+          }
+        },
+        "zh-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這是詐騙網站。它可能會竊取您的個人資料或金錢。"
+          }
+        },
+        "zu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lena yiwebhusayithi yobugebengu. Ingantshontsha ulwazi lwakho lomuntu siqu noma imali yakho."
+          }
+        }
+      }
+    },
+    "modal_phishing_warning_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "af": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waarskuwing oor Bedrogwebwerf"
+          }
+        },
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "የማጭበርበሪያ ድረ-ገጽ ማስጠንቀቂያ"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحذير من موقع احتيالي"
+          }
+        },
+        "as": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "প্ৰতাৰণা ৱেবছাইট সতৰ্কবাণী"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dələduzluq Saytı Xəbərdarlığı"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Папярэджанне аб махлярскім сайце"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Предупреждение за измамен уебсайт"
+          }
+        },
+        "bho": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "धोखाधड़ी वेबसाइट चेतावनी"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "প্রতারণামূলক ওয়েবসাইট সতর্কতা"
+          }
+        },
+        "bo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "མགོ་སྐོར་དྲ་ཚིགས་ཉེན་བརྡ།"
+          }
+        },
+        "bs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upozorenje o prevarantskoj web stranici"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avís de lloc web fraudulent"
+          }
+        },
+        "ceb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pasidaan sa Scam nga Website"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Varování před podvodným webem"
+          }
+        },
+        "cy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rhybudd Gwefan Sgam"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Advarsel om svindelwebsted"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warnung vor Betrugswebsite"
+          }
+        },
+        "doi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "धोखाधड़ी वेबसाइट चेतावनी"
+          }
+        },
+        "dv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "މަކަރުވެރި ވެބްސައިޓްގެ އިންޒާރު"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Προειδοποίηση απατηλού ιστότοπου"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scam Website Warning"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Advertencia de sitio web fraudulento"
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Advertencia de sitio web de estafa"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pettuse veebisaidi hoiatus"
+          }
+        },
+        "eu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iruzurrezko webgunearen abisua"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هشدار وب‌سایت کلاهبرداری"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Huijaussivuston varoitus"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Babala sa Scam na Website"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avertissement de site frauduleux"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avertissement de site frauduleux"
+          }
+        },
+        "ga": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rabhadh Suíomh Gréasáin Camscéime"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aviso de sitio web fraudulento"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "છેતરપિંડી વેબસાઇટ ચેતવણી"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gargaɗin Shafin Zamba"
+          }
+        },
+        "haw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aʻo Paʻa Pūnaewele Hoʻopunipuni"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אזהרת אתר הונאה"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "धोखाधड़ी वेबसाइट चेतावनी"
+          }
+        },
+        "hmn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ceeb Toom Txog Lub Vev Xaib Dag"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upozorenje o lažnoj web stranici"
+          }
+        },
+        "ht": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avètisman Sitwèb Eswokri"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adathalász webhely figyelmeztetés"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Խարդախ կայքի նախազգուշացում"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peringatan Situs Penipuan"
+          }
+        },
+        "ig": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ịdọ Aka ná Ntị Webụsaịtị Aghụghọ"
+          }
+        },
+        "ilo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ballaag iti Scam a Website"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viðvörun um svikavefsíðu"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avviso di sito truffa"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "詐欺サイトの警告"
+          }
+        },
+        "jv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pèngetan Situs Web Penipuan"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "თაღლითური ვებსაიტის გაფრთხილება"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Алаяқтық веб-сайт туралы ескерту"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ការព្រមានគេហទំព័របោកប្រាស់"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hişyariya Malpera Xapandinê"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ವಂಚನೆ ವೆಬ್‌ಸೈಟ್ ಎಚ್ಚರಿಕೆ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사기 웹사이트 경고"
+          }
+        },
+        "kok": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "फसवणूक वॅबसायट शिटकावणी"
+          }
+        },
+        "ks": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دھوکہ دہی ویب سایٹٕچ خبردٲری"
+          }
+        },
+        "ku": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ئاگادارکردنەوەی ماڵپەڕی ساختەکاری"
+          }
+        },
+        "ky": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Алдамчы веб-сайт жөнүндө эскертүү"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຄຳເຕືອນເວັບໄຊຫຼອກລວງ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Įspėjimas apie apgaulingą svetainę"
+          }
+        },
+        "lus": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Website Bumhmang Vaukhanna"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brīdinājums par krāpniecisku vietni"
+          }
+        },
+        "mai": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ठगी वेबसाइट चेतावनी"
+          }
+        },
+        "mg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fampitandremana Tranonkala Fisolokiana"
+          }
+        },
+        "mi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Whakatūpato Paetukutuku Tinihanga"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Предупредување за измамничка веб-страница"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "വഞ്ചനാപരമായ വെബ്സൈറ്റ് മുന്നറിയിപ്പ്"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Залилангийн вэбсайтын анхааруулга"
+          }
+        },
+        "mni": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ꯅꯝꯊꯥꯛ ꯋꯦꯕꯁꯥꯏꯠ ꯆꯦꯛꯁꯤꯟꯋꯥ"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "फसवणूक वेबसाइट चेतावणी"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amaran Laman Web Penipuan"
+          }
+        },
+        "mt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twissija ta' Sit ta' Frodi"
+          }
+        },
+        "my": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "လိမ်လည်ဝဘ်ဆိုက် သတိပေးချက်"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Advarsel om svindelnettsted"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ठगी वेबसाइट चेतावनी"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waarschuwing voor oplichtingswebsite"
+          }
+        },
+        "nn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Åtvaring om svindelnettstad"
+          }
+        },
+        "om": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Akeekkachiisa Marsariitii Gowwoomsaa"
+          }
+        },
+        "or": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ଠକେଇ ୱେବସାଇଟ୍ ଚେତାବନୀ"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਧੋਖਾਧੜੀ ਵੈੱਬਸਾਈਟ ਚੇਤਾਵਨੀ"
+          }
+        },
+        "pa-Arab": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دھوکہ دہی ویب سائٹ دی وارننگ"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ostrzeżenie o fałszywej stronie"
+          }
+        },
+        "prs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هشدار وب‌سایت فریبکاری"
+          }
+        },
+        "ps": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "د درغلۍ وېبپاڼې خبرداری"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aviso de site fraudulento"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aviso de site fraudulento"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avertisment site fraudulos"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Предупреждение о мошенническом сайте"
+          }
+        },
+        "rw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iburira ku rubuga rw'uburiganya"
+          }
+        },
+        "sa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कपटजालस्थलसचेतना"
+          }
+        },
+        "sat": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ᱮᱲᱮ ᱣᱮᱵᱽᱥᱟᱭᱤᱴ ᱪᱮᱛᱟᱣᱱᱤ"
+          }
+        },
+        "sd": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فريب ويب سائيٽ خبرداري"
+          }
+        },
+        "si": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "වංචනික වෙබ් අඩවි අනතුරු ඇඟවීම"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upozornenie na podvodnú stránku"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opozorilo o goljufivem spletnem mestu"
+          }
+        },
+        "sm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lapata'iga o Upega Tafa'ilagi Fa'a'ole'ole"
+          }
+        },
+        "sn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yambiro yeWebhusaiti yeHutsotsi"
+          }
+        },
+        "so": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Digniin Bogga Khiyaanada"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paralajmërim për faqe mashtruese"
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Упозорење о преварантском сајту"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upozorenje o prevarantskom sajtu"
+          }
+        },
+        "su": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peringatan Situs Wéb Panipuan"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Varning för bluffwebbplats"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onyo la Tovuti ya Ulaghai"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "மோசடி இணையதள எச்சரிக்கை"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "మోసపూరిత వెబ్‌సైట్ హెచ్చరిక"
+          }
+        },
+        "tg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Огоҳии вебсайти қаллобӣ"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คำเตือนเว็บไซต์หลอกลวง"
+          }
+        },
+        "ti": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "መጠንቀቕታ መታለሊ መርበብ ሓበሬታ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kezzap web sahypasy duýduryşy"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dolandırıcılık Sitesi Uyarısı"
+          }
+        },
+        "ug": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ئالدامچىلىق تور بېتى ئاگاھلاندۇرۇشى"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Попередження про шахрайський сайт"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دھوکہ دہی ویب سائٹ کی وارننگ"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Firibgarlik sayti haqida ogohlantirish"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cảnh báo trang web lừa đảo"
+          }
+        },
+        "xh": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isilumkiso Sewebhusayithi Yobuqhophololo"
+          }
+        },
+        "yi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שווינדל־וועבזײַט ווארענונג"
+          }
+        },
+        "yo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ìkìlọ̀ Ojú-òpó Wẹ́ẹ̀bù Jìbìtì"
+          }
+        },
+        "yue": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "騙案網站警告"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "诈骗网站警告"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "詐騙網站警告"
+          }
+        },
+        "zh-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "詐騙網站警告"
+          }
+        },
+        "zu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isexwayiso Sewebhusayithi Yobugebengu"
           }
         }
       }
@@ -19631,6 +22651,761 @@
         }
       }
     },
+    "stats_phishing_blocked": {
+      "extractionState": "manual",
+      "localizations": {
+        "af": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uitvissingswerwe Geblokkeer"
+          }
+        },
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "የታገዱ የማጭበርበሪያ ጣቢያዎች"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مواقع التصيّد المحظورة"
+          }
+        },
+        "as": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ব্লক কৰা ফিশ্বিং ছাইট"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloklanmış Fişinq Saytları"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заблакіраваныя фішынгавыя сайты"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Блокирани фишинг сайтове"
+          }
+        },
+        "bho": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ब्लॉक कइल फिशिंग साइट"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ব্লক করা ফিশিং সাইট"
+          }
+        },
+        "bo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "བཀག་པའི་གཡོ་བསླུའི་དྲ་ཚིགས།"
+          }
+        },
+        "bs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blokirane phishing stranice"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llocs de pesca bloquejats"
+          }
+        },
+        "ceb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mga Na-block nga Phishing Site"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zablokované phishingové weby"
+          }
+        },
+        "cy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gwefannau Gwe-rwydo wedi'u Rhwystro"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blokerede phishing-sider"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blockierte Phishing-Seiten"
+          }
+        },
+        "doi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ब्लॉक कीतियां फिशिंग साइटां"
+          }
+        },
+        "dv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ބްލޮކްކުރެވުނު ފިޝިންގ ސައިޓްތައް"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αποκλεισμένοι ιστότοποι phishing"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phishing Sites Blocked"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sitios de phishing bloqueados"
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sitios de phishing bloqueados"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blokeeritud andmepüügisaidid"
+          }
+        },
+        "eu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blokeatutako phishing guneak"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سایت‌های فیشینگ مسدودشده"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estetyt tietojenkalastelusivustot"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mga Na-block na Phishing Site"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sites d'hameçonnage bloqués"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sites d'hameçonnage bloqués"
+          }
+        },
+        "ga": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suíomhanna Fioscaireachta Coiscthe"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sitios de phishing bloqueados"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "બ્લોક કરેલી ફિશિંગ સાઇટ્સ"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shafukan Phishing da Aka Toshe"
+          }
+        },
+        "haw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nā Pūnaewele Hoʻopunipuni i Kāpae ʻia"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אתרי דיוג שנחסמו"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "फ़िशिंग साइटें ब्लॉक की गईं"
+          }
+        },
+        "hmn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cov Vev Xaib Dag Uas Raug Thaiv"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blokirane phishing stranice"
+          }
+        },
+        "ht": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sit Phishing ki Bloke"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blokkolt adathalász oldalak"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Արգելափակված ֆիշինգ կայքեր"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Situs Phishing Diblokir"
+          }
+        },
+        "ig": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saịtị Phishing Egbochiri"
+          }
+        },
+        "ilo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dagiti Na-block a Phishing Site"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lokaðar vefveiðisíður"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siti di phishing bloccati"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ブロックしたフィッシングサイト"
+          }
+        },
+        "jv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Situs Phishing Diblokir"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დაბლოკილი ფიშინგ საიტები"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұғатталған фишинг сайттары"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "គេហទំព័របន្លំដែលបានទប់ស្កាត់"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Malperên Phishingê yên Astengkirî"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ನಿರ್ಬಂಧಿಸಿದ ಫಿಶಿಂಗ್ ಸೈಟ್‌ಗಳು"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "차단된 피싱 사이트"
+          }
+        },
+        "kok": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अडायिल्ल्यो फिशिंग सायटी"
+          }
+        },
+        "ks": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بند کرنہٕ آمژٕ فشنگ سایٹہٕ"
+          }
+        },
+        "ku": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ماڵپەڕە فیشینگە بلۆککراوەکان"
+          }
+        },
+        "ky": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бөгөттөлгөн фишинг сайттары"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ເວັບໄຊຫຼອກລວງທີ່ບລັອກແລ້ວ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Užblokuotos sukčiavimo svetainės"
+          }
+        },
+        "lus": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phishing Site Dan Tatte"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloķētās pikšķerēšanas vietnes"
+          }
+        },
+        "mai": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "रोकल गेल फिशिंग साइट"
+          }
+        },
+        "mg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tranonkala Phishing Voasakana"
+          }
+        },
+        "mi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ngā Pae Tinihanga Kua Āraia"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Блокирани фишинг страници"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "തടഞ്ഞ ഫിഷിംഗ് സൈറ്റുകൾ"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Хаасан фишинг сайтууд"
+          }
+        },
+        "mni": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ꯊꯤꯡꯖꯤꯟꯈ꯭ꯔꯕꯥ ꯐꯤꯁꯤꯡ ꯁꯥꯏꯠꯁꯤꯡ"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ब्लॉक केलेल्या फिशिंग साइट्स"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laman Pancingan Data Disekat"
+          }
+        },
+        "mt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siti ta' Phishing Imblukkati"
+          }
+        },
+        "my": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ပိတ်ဆို့ထားသော ဖစ်ရှင်းဆိုက်များ"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blokkerte phishing-nettsteder"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "रोकिएका फिसिङ साइटहरू"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geblokkeerde phishingsites"
+          }
+        },
+        "nn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blokkerte phishing-nettstader"
+          }
+        },
+        "om": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marsariitota Phishing Dhorkaman"
+          }
+        },
+        "or": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ବ୍ଲକ୍ ହୋଇଥିବା ଫିଶିଂ ସାଇଟ୍"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਬਲੌਕ ਕੀਤੀਆਂ ਫਿਸ਼ਿੰਗ ਸਾਈਟਾਂ"
+          }
+        },
+        "pa-Arab": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بلاک کیتیاں فشنگ سائٹاں"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zablokowane strony phishingowe"
+          }
+        },
+        "prs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سایت‌های فیشینگ مسدودشده"
+          }
+        },
+        "ps": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بندې شوې فشنگ پاڼې"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sites de phishing bloqueados"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sites de phishing bloqueados"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Site-uri de phishing blocate"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заблокировано фишинговых сайтов"
+          }
+        },
+        "rw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imbuga z'uburiganya zahagaritswe"
+          }
+        },
+        "sa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अवरुद्धानि कपटजालस्थलानि"
+          }
+        },
+        "sat": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ᱟᱴᱠᱟᱣ ᱟᱠᱟᱱ ᱯᱷᱤᱥᱤᱝ ᱥᱟᱭᱤᱴ ᱠᱚ"
+          }
+        },
+        "sd": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بلاڪ ڪيل فشنگ سائيٽون"
+          }
+        },
+        "si": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "අවහිර කළ තතුබෑම් අඩවි"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zablokované phishingové stránky"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blokirana lažna spletna mesta"
+          }
+        },
+        "sm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upega Fa'a'ole'ole ua Poloka"
+          }
+        },
+        "sn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MaWebhusaiti ePhishing Akavharwa"
+          }
+        },
+        "so": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bogagga Phishing ee la Xannibay"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faqe phishing të bllokuara"
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Блокирани фишинг сајтови"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blokirani fišing sajtovi"
+          }
+        },
+        "su": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Situs Phishing Diblokir"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blockerade nätfiskesidor"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tovuti za Hadaa Zilizozuiwa"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "தடுக்கப்பட்ட பிஷிங் தளங்கள்"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "నిరోధించబడిన ఫిషింగ్ సైట్లు"
+          }
+        },
+        "tg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сомонаҳои фишингии басташуда"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เว็บไซต์ฟิชชิงที่บล็อกแล้ว"
+          }
+        },
+        "ti": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ዝተዓገቱ ናይ ምትላል መርበባት"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Petiklenen fişing sahypalary"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Engellenen Oltalama Siteleri"
+          }
+        },
+        "ug": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "توسۇلغان بېلىقچىلىق تور بېكەتلىرى"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заблоковано фішингових сайтів"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بلاک کردہ فشنگ سائٹس"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloklangan fishing saytlari"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trang web lừa đảo đã chặn"
+          }
+        },
+        "xh": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iisayithi Ze-Phishing Ezivaliweyo"
+          }
+        },
+        "yi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "בלאָקירטע פֿישינג־זײַטן"
+          }
+        },
+        "yo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Àwọn Ojú-òpó Phishing Tí A Dènà"
+          }
+        },
+        "yue": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已攔截詐騙網站"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已拦截诈骗网站"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已攔截詐騙網站"
+          }
+        },
+        "zh-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已封鎖釣魚網站"
+          }
+        },
+        "zu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amasayithi Obugebengu Avinjelwe"
+          }
+        }
+      }
+    },
     "summary_ai_flagged": {
       "extractionState": "manual",
       "localizations": {
@@ -22647,6 +26422,761 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ukuvikeleka Kwanamuhla"
+          }
+        }
+      }
+    },
+    "tab_statistics": {
+      "extractionState": "manual",
+      "localizations": {
+        "af": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statistieke"
+          }
+        },
+        "am": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ስታቲስቲክስ"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإحصاءات"
+          }
+        },
+        "as": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "পৰিসংখ্যা"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statistika"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Статыстыка"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Статистика"
+          }
+        },
+        "bho": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आँकड़ा"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "পরিসংখ্যান"
+          }
+        },
+        "bo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "སྡོམ་རྩིས།"
+          }
+        },
+        "bs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statistika"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estadístiques"
+          }
+        },
+        "ceb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mga Estadistika"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statistiky"
+          }
+        },
+        "cy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ystadegau"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statistik"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statistiken"
+          }
+        },
+        "doi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आंकड़े"
+          }
+        },
+        "dv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ތަފާސްހިސާބު"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Στατιστικά"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statistics"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estadísticas"
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estadísticas"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statistika"
+          }
+        },
+        "eu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estatistikak"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آمار"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tilastot"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mga Estadistika"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statistiques"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statistiques"
+          }
+        },
+        "ga": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Staitisticí"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estatísticas"
+          }
+        },
+        "gu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "આંકડા"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ƙididdiga"
+          }
+        },
+        "haw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heluhelu ʻIkepili"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "סטטיסטיקה"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आँकड़े"
+          }
+        },
+        "hmn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cov Ntaub Ntawv Suav"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statistika"
+          }
+        },
+        "ht": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estatistik"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statisztikák"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Վիճակագրություն"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statistik"
+          }
+        },
+        "ig": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ọnụọgụgụ"
+          }
+        },
+        "ilo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estadistika"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tölfræði"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statistiche"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "統計"
+          }
+        },
+        "jv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statistik"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "სტატისტიკა"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Статистика"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ស្ថិតិ"
+          }
+        },
+        "kmr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amar"
+          }
+        },
+        "kn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ಅಂಕಿಅಂಶಗಳು"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "통계"
+          }
+        },
+        "kok": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आकडेवारी"
+          }
+        },
+        "ks": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شمارِیات"
+          }
+        },
+        "ku": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ئامارەکان"
+          }
+        },
+        "ky": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Статистика"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ສະຖິຕິ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statistika"
+          }
+        },
+        "lus": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chhinchhiahna"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statistika"
+          }
+        },
+        "mai": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आँकड़ा"
+          }
+        },
+        "mg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antontan'isa"
+          }
+        },
+        "mi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tatauranga"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Статистика"
+          }
+        },
+        "ml": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "സ്ഥിതിവിവരക്കണക്കുകൾ"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Статистик"
+          }
+        },
+        "mni": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ꯆꯥꯡꯗꯝꯅꯕꯥ ꯃꯁꯤꯡ"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आकडेवारी"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statistik"
+          }
+        },
+        "mt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statistika"
+          }
+        },
+        "my": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "စာရင်းအင်းများ"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statistikk"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तथ्याङ्क"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statistieken"
+          }
+        },
+        "nn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statistikk"
+          }
+        },
+        "om": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Istaatistiksii"
+          }
+        },
+        "or": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ପରିସଂଖ୍ୟାନ"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਅੰਕੜੇ"
+          }
+        },
+        "pa-Arab": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اعداد و شمار"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statystyki"
+          }
+        },
+        "prs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "احصائیه"
+          }
+        },
+        "ps": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "احصایې"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estatísticas"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estatísticas"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statistici"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Статистика"
+          }
+        },
+        "rw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imibare"
+          }
+        },
+        "sa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सांख्यिकी"
+          }
+        },
+        "sat": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ᱞᱮᱠᱷᱟᱡᱚᱠᱷᱟ"
+          }
+        },
+        "sd": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انگ اکر"
+          }
+        },
+        "si": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "සංඛ්‍යාලේඛන"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Štatistiky"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statistika"
+          }
+        },
+        "sm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fa'amaumauga"
+          }
+        },
+        "sn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Huwandu"
+          }
+        },
+        "so": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tirokoobka"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statistika"
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Статистика"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statistika"
+          }
+        },
+        "su": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statistik"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statistik"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Takwimu"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "புள்ளிவிவரங்கள்"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "గణాంకాలు"
+          }
+        },
+        "tg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Омор"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "สถิติ"
+          }
+        },
+        "ti": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ስታቲስቲክስ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statistika"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İstatistikler"
+          }
+        },
+        "ug": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ئىستاتىستىكا"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Статистика"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اعداد و شمار"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statistika"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thống kê"
+          }
+        },
+        "xh": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amanani"
+          }
+        },
+        "yi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "סטאַטיסטיק"
+          }
+        },
+        "yo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Àwọn Ìṣirò"
+          }
+        },
+        "yue": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "統計數據"
+          }
+        },
+        "zh-CN": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "统计数据"
+          }
+        },
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "統計數據"
+          }
+        },
+        "zh-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "統計資料"
+          }
+        },
+        "zu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izibalo"
           }
         }
       }

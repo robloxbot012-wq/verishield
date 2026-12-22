@@ -32,4 +32,10 @@
     <string name="settings_device_tier">AI ସୁରକ୍ଷା ଇଞ୍ଜିନ୍</string>
     <string name="settings_telemetry">ଅଜ୍ଞାତ ଠକାମି ସୁରକ୍ଷା ଅଂଶୀଦାର</string>
     <string name="settings_impact">ସୁରକ୍ଷା ପ୍ରଭାବ ସାରାଂଶ</string>
+    <string name="modal_phishing_warning_title">ଠକେଇ ୱେବସାଇଟ୍ ଚେତାବନୀ</string>
+    <string name="modal_phishing_warning_body">ଏହା ଏକ ଠକେଇ ୱେବସାଇଟ୍ ଅଟେ। ଏହା ଆପଣଙ୍କର ବ୍ୟକ୍ତିଗତ ତଥ୍ୟ କିମ୍ବା ଟଙ୍କା ଚୋରି କରିପାରେ।</string>
+    <string name="tab_statistics">ପରିସଂଖ୍ୟାନ</string>
+    <string name="stats_phishing_blocked">ବ୍ଲକ୍ ହୋଇଥିବା ଫିଶିଂ ସାଇଟ୍</string>
+    <string name="engine_mode_auto">ଅଟୋ ମୋଡ୍ (ସୁପାରିଶ)</string>
+    <string name="engine_tier2_manual_warning">ଟିଅର୍ 2 ସ୍ଥାନୀୟ AI ମଡେଲ୍ ଚଲାଏ ଏବଂ ଅଧିକ ମେମୋରୀ ବ୍ୟବହାର କରେ। ଯଦି ଆପଣଙ୍କ ପାଖରେ ଶକ୍ତିଶାଳୀ ଫୋନ୍ (6 GB+ RAM) ଅଛି, ସର୍ବାଧିକ ସଠିକତା ପାଇଁ ଏହାକୁ ବ୍ୟବହାର କରନ୍ତୁ।</string>
 </resources>

@@ -32,4 +32,10 @@
     <string name="settings_device_tier">محرك الحماية بالذكاء الاصطناعي</string>
     <string name="settings_telemetry">مشاركة بيانات الحماية من الاحتيال بشكل مجهول</string>
     <string name="settings_impact">ملخص أثر الحماية</string>
+    <string name="modal_phishing_warning_title">تحذير من موقع احتيالي</string>
+    <string name="modal_phishing_warning_body">هذا موقع احتيالي. قد يسرق معلوماتك الشخصية أو أموالك.</string>
+    <string name="tab_statistics">الإحصاءات</string>
+    <string name="stats_phishing_blocked">مواقع التصيّد المحظورة</string>
+    <string name="engine_mode_auto">الوضع التلقائي (مُوصى به)</string>
+    <string name="engine_tier2_manual_warning">يعمل المستوى 2 بنموذج ذكاء اصطناعي محلي ويستخدم ذاكرة أكبر. إذا كان لديك هاتف قوي (ذاكرة 6 غيغابايت فأكثر)، يُنصح باستخدامه للحصول على أعلى دقة.</string>
 </resources>

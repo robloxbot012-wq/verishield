@@ -12,9 +12,9 @@ import com.verishield.app.data.DeviceCapabilityProbe
 import com.verishield.app.data.VeriShieldAppState
 import com.verishield.app.data.VeriShieldStateStore
 import com.verishield.app.i18n.LanguageCatalogRepository
+import com.verishield.app.model.EngineSelectionMode
 import com.verishield.app.model.GuardKind
 import com.verishield.app.model.LanguageOption
-import com.verishield.app.model.RiskLevel
 import com.verishield.app.services.BlockingModalState
 import com.verishield.app.services.TwoStageInterventionCoordinator
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -40,7 +40,7 @@ class VeriShieldViewModel(application: Application) : AndroidViewModel(applicati
     init {
         val probedCaps = DeviceCapabilityProbe.probe(
             context = application,
-            userOptedInTier2 = appState.value.deviceCapabilities.userOptedInTier2,
+            engineMode = appState.value.deviceCapabilities.engineMode,
         )
         VeriShieldStateStore.updateDeviceCapabilities(probedCaps)
         VeriShieldStateStore.setSelectedLanguageCode(languageRepository.currentSelectedLanguageCode())
@@ -104,8 +104,8 @@ class VeriShieldViewModel(application: Application) : AndroidViewModel(applicati
         _partnerFeedback.value = "Partner badge cleared. Consumer scam protection remains 100% free and active."
     }
 
-    fun setTier2OptIn(enabled: Boolean) {
-        VeriShieldStateStore.setTier2OptIn(enabled)
+    fun setEngineMode(mode: EngineSelectionMode) {
+        VeriShieldStateStore.setEngineMode(mode)
     }
 
     fun verifyOfflineModelPack() {
@@ -120,51 +120,6 @@ class VeriShieldViewModel(application: Application) : AndroidViewModel(applicati
     }
 
     fun buildImpactSummaryJson(): String = VeriShieldStateStore.buildImpactSummaryJson()
-
-    fun logQuickCheckResult(
-        headline: String,
-        detail: String,
-        riskLevel: RiskLevel,
-        confidence: Double,
-        isLinkBlock: Boolean,
-    ) {
-        if (isLinkBlock) {
-            VeriShieldStateStore.recordLinkBlocked(
-                headline = headline,
-                plainSummary = detail,
-                sourceLabel = "Quick Offline Check · Stage-2",
-                riskLevel = riskLevel,
-                confidence = confidence,
-                signals = emptyList(),
-            )
-        } else if (riskLevel.isFlagged) {
-            VeriShieldStateStore.recordAiMediaFlagged(
-                headline = headline,
-                plainSummary = detail,
-                sourceLabel = "Quick Offline Check · Offline Forensics",
-                riskLevel = riskLevel,
-                confidence = confidence,
-                signals = emptyList(),
-            )
-        }
-    }
-
-    fun triggerInAppBlockingModal(modalState: BlockingModalState) {
-        TwoStageInterventionCoordinator.Shared.onLinkTapEvaluated(
-            targetUrl = modalState.targetUrl,
-            decision = com.verishield.app.model.LinkInterceptDecision(
-                shouldBlock = true,
-                riskLevel = modalState.riskLevel,
-                action = com.verishield.app.model.InterventionAction.BLOCK_LINK_WITH_MODAL,
-                confidence = modalState.confidence,
-                signals = emptyList(),
-                modalTitleKey = modalState.modalTitleKey,
-                modalBodyKey = modalState.modalBodyKey,
-                plainReason = modalState.plainReason,
-                elapsedMs = 1.0,
-            ),
-        )
-    }
 
     fun resolveModalTakeMeBack() {
         TwoStageInterventionCoordinator.Shared.onTakeMeBack {}

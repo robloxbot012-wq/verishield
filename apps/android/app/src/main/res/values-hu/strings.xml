@@ -32,4 +32,10 @@
     <string name="settings_device_tier">AI védelmi motor</string>
     <string name="settings_telemetry">Névtelen csalásvédelmi megosztás</string>
     <string name="settings_impact">Védelmi hatás összefoglaló</string>
+    <string name="modal_phishing_warning_title">Adathalász webhely figyelmeztetés</string>
+    <string name="modal_phishing_warning_body">Ez egy csaló weboldal. Ellophatja a személyes adataidat vagy a pénzedet.</string>
+    <string name="tab_statistics">Statisztikák</string>
+    <string name="stats_phishing_blocked">Blokkolt adathalász oldalak</string>
+    <string name="engine_mode_auto">Automatikus mód (Ajánlott)</string>
+    <string name="engine_tier2_manual_warning">A 2. szint helyi MI-modellt futtat és több memóriát használ. Ha erős telefonod van (6 GB+ RAM), használd a maximális pontosság érdekében.</string>
 </resources>

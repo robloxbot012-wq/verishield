@@ -32,4 +32,10 @@
     <string name="settings_device_tier">Motè Pwoteksyon AI</string>
     <string name="settings_telemetry">Pataj Anonim Pwoteksyon Kont Fwod</string>
     <string name="settings_impact">Rezime Enpak Pwoteksyon</string>
+    <string name="modal_phishing_warning_title">Avètisman Sitwèb Eswokri</string>
+    <string name="modal_phishing_warning_body">Sa a se yon sitwèb eswokri. Li ka vòlè enfòmasyon pèsonèl ou oswa lajan ou.</string>
+    <string name="tab_statistics">Estatistik</string>
+    <string name="stats_phishing_blocked">Sit Phishing ki Bloke</string>
+    <string name="engine_mode_auto">Mòd Otomatik (Rekòmande)</string>
+    <string name="engine_tier2_manual_warning">Nivo 2 itilize yon modèl IA lokal epi li pran plis memwa. Si ou gen yon telefòn ki pisan (6 GB+ RAM), itilize li pou pi gwo presizyon.</string>
 </resources>

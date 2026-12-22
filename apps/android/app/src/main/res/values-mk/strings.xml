@@ -32,4 +32,10 @@
     <string name="settings_device_tier">ВИ мотор за заштита</string>
     <string name="settings_telemetry">Анонимно споделување за заштита од измами</string>
     <string name="settings_impact">Преглед на ефектот од заштитата</string>
+    <string name="modal_phishing_warning_title">Предупредување за измамничка веб-страница</string>
+    <string name="modal_phishing_warning_body">Ова е измамничка веб-страница. Може да ги украде вашите лични податоци или пари.</string>
+    <string name="tab_statistics">Статистика</string>
+    <string name="stats_phishing_blocked">Блокирани фишинг страници</string>
+    <string name="engine_mode_auto">Автоматски режим (Препорачано)</string>
+    <string name="engine_tier2_manual_warning">Ниво 2 извршува локален AI модел и користи повеќе меморија. Ако имате моќен телефон (6 GB+ RAM), користете го за максимална точност.</string>
 </resources>

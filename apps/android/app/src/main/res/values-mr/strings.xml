@@ -32,4 +32,10 @@
     <string name="settings_device_tier">AI संरक्षण इंजिन</string>
     <string name="settings_telemetry">अनामिक फसवणूक संरक्षण सामायिकरण</string>
     <string name="settings_impact">संरक्षण प्रभाव सारांश</string>
+    <string name="modal_phishing_warning_title">फसवणूक वेबसाइट चेतावणी</string>
+    <string name="modal_phishing_warning_body">ही एक फसवणूक करणारी वेबसाइट आहे. ती तुमची वैयक्तिक माहिती किंवा पैसे चोरू शकते.</string>
+    <string name="tab_statistics">आकडेवारी</string>
+    <string name="stats_phishing_blocked">ब्लॉक केलेल्या फिशिंग साइट्स</string>
+    <string name="engine_mode_auto">ऑटो मोड (शिफारस केलेले)</string>
+    <string name="engine_tier2_manual_warning">टियर 2 स्थानिक AI मॉडेल चालवते आणि अधिक मेमरी वापरते. तुमच्याकडे शक्तिशाली फोन (6 GB+ RAM) असल्यास, कमाल अचूकतेसाठी हे वापरा.</string>
 </resources>

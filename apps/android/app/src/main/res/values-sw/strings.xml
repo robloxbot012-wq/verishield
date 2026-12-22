@@ -32,4 +32,10 @@
     <string name="settings_device_tier">Injini ya Ulinzi ya AI</string>
     <string name="settings_telemetry">Ushiriki Bila Jina wa Ulinzi Dhidi ya Utapeli</string>
     <string name="settings_impact">Muhtasari wa Matokeo ya Ulinzi</string>
+    <string name="modal_phishing_warning_title">Onyo la Tovuti ya Ulaghai</string>
+    <string name="modal_phishing_warning_body">Hii ni tovuti ya ulaghai. Inaweza kuiba taarifa zako binafsi au pesa zako.</string>
+    <string name="tab_statistics">Takwimu</string>
+    <string name="stats_phishing_blocked">Tovuti za Hadaa Zilizozuiwa</string>
+    <string name="engine_mode_auto">Hali ya Kiotomatiki (Inapendekezwa)</string>
+    <string name="engine_tier2_manual_warning">Ngazi ya 2 inaendesha muundo wa AI wa ndani na inatumia kumbukumbu zaidi. Ikiwa una simu yenye nguvu (6 GB+ RAM), itumie kwa usahihi wa hali ya juu.</string>
 </resources>

@@ -32,4 +32,10 @@
     <string name="settings_device_tier">AI تحفظ انجن</string>
     <string name="settings_telemetry">گمنام دھوکہ دہی سے بچاؤ کی شراکت</string>
     <string name="settings_impact">تحفظ کے اثرات کا خلاصہ</string>
+    <string name="modal_phishing_warning_title">دھوکہ دہی ویب سائٹ کی وارننگ</string>
+    <string name="modal_phishing_warning_body">یہ ایک دھوکہ دہی والی ویب سائٹ ہے۔ یہ آپ کی ذاتی معلومات یا رقم چرا سکتی ہے۔</string>
+    <string name="tab_statistics">اعداد و شمار</string>
+    <string name="stats_phishing_blocked">بلاک کردہ فشنگ سائٹس</string>
+    <string name="engine_mode_auto">آٹو موڈ (تجویز کردہ)</string>
+    <string name="engine_tier2_manual_warning">ٹیئر 2 مقامی AI ماڈل چلاتا ہے اور زیادہ میموری استعمال کرتا ہے۔ اگر آپ کے پاس طاقتور فون (6 GB+ RAM) ہے تو زیادہ سے زیادہ درستگی کے لیے اسے استعمال کریں۔</string>
 </resources>

@@ -32,4 +32,10 @@
     <string name="settings_device_tier">Gervigreindarvarnarvél</string>
     <string name="settings_telemetry">Nafnlaus deiling svikavarnar</string>
     <string name="settings_impact">Yfirlit yfir áhrif verndar</string>
+    <string name="modal_phishing_warning_title">Viðvörun um svikavefsíðu</string>
+    <string name="modal_phishing_warning_body">Þetta er svikavefsíða. Hún gæti stolið persónuupplýsingum þínum eða peningum.</string>
+    <string name="tab_statistics">Tölfræði</string>
+    <string name="stats_phishing_blocked">Lokaðar vefveiðisíður</string>
+    <string name="engine_mode_auto">Sjálfvirk stilling (Mælt með)</string>
+    <string name="engine_tier2_manual_warning">Stig 2 keyrir staðbundið gervigreindarlíkan og notar meira minni. Ef þú átt öflugan síma (6 GB+ RAM) ættirðu að nota það fyrir hámarks nákvæmni.</string>
 </resources>

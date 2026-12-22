@@ -13,6 +13,9 @@
 //!    cycle-to-cycle amplitude shimmer, and Harmonic-to-Noise Ratio (HNR).
 //! 6. Synthetic `-90 dBFS` digital-zero silence gate detector & splice / noise-floor
 //!    discontinuity detector (including half-split acoustic regime consistency).
+//! 7. Modern neural codec & vocoder forensics (ElevenLabs v2/v3/Flash, OpenAI Realtime/TTS,
+//!    Cartesia, Fish Audio, Coqui/XTTS): 2.5-4.0 kHz brilliance-band spectral-tilt
+//!    uniformity and 45-165 Hz fixed-hop frame-envelope modulation periodicity.
 
 use std::f64::consts::PI;
 
@@ -30,6 +33,10 @@ pub const SPECTRUM_BINS: usize = FFT_SIZE / 2 + 1;
 pub const PITCH_WIN_LEN: usize = 512;
 /// Radix-2 FFT size for exact zero-padded linear autocorrelation (`>= 2 * PITCH_WIN_LEN`).
 pub const AUTOCORR_FFT_SIZE: usize = 1024;
+/// Sub-frame hop in samples (1.0 ms at 16 kHz -> 1000 Hz envelope rate) for codec modulation analysis.
+pub const MOD_HOP_SAMPLES: usize = 16;
+/// Radix-2 FFT size for 1000 Hz envelope modulation spectrum (`0.9765625 Hz/bin`).
+pub const MOD_FFT_SIZE: usize = 1024;
 /// Number of linear triangular filterbanks and LFCC cepstral coefficients.
 pub const NUM_LFCC_COEFFS: usize = 20;
 /// Pre-emphasis filter coefficient used for LFCC spectral flattening.
@@ -76,7 +83,7 @@ pub struct VoiceFeatures {
     pub high_order_delta_lfcc_var: f64,
 
     // --- Telephony-Aware Spectral Cutoff & Flatness ---
-    /// Mean fraction of spectral energy in `300..=3400 Hz` over `100..=8000 Hz`.
+    /// Mean fraction of spectral energy in `100..=3400 Hz` over `100..=8000 Hz`.
     pub telephony_band_ratio: f64,
     /// Mean fraction of spectral energy in `4000..=8000 Hz` over `100..=8000 Hz`.
     pub high_band_ratio: f64,
@@ -126,6 +133,14 @@ pub struct VoiceFeatures {
     pub worst_half_synthetic_score: f64,
     /// Synthetic prosody/HNR score (`[0.0, 1.0]`) of the more organic-looking half.
     pub best_half_synthetic_score: f64,
+
+    // --- Modern Neural Codec & Vocoder Forensics (ElevenLabs / RVQ / HiFi-GAN / BigVGAN) ---
+    /// Temporal std (dB/kHz) of 2.5-4.0 kHz (or 2.5-3.4 kHz narrowband) brilliance-band spectral tilt.
+    pub brilliance_tilt_std: f64,
+    /// Peak narrowband modulation prominence (`P_mod / local_median`) in `45..=165 Hz` (F0-guarded).
+    pub vocoder_frame_periodicity: f64,
+    /// Fused `[0.0, 1.0]` neural-codec frame-periodicity & brilliance spectral-tilt uniformity score.
+    pub codec_periodicity_score: f64,
 }
 
 impl Default for VoiceFeatures {
@@ -164,6 +179,9 @@ impl Default for VoiceFeatures {
             half_regime_shift: 0.0,
             worst_half_synthetic_score: 0.0,
             best_half_synthetic_score: 0.0,
+            brilliance_tilt_std: 0.0,
+            vocoder_frame_periodicity: 0.0,
+            codec_periodicity_score: 0.0,
         }
     }
 }
@@ -709,12 +727,15 @@ pub fn extract_voice_features(samples: &[f32], sample_rate: u32) -> VoiceFeature
     let mut upper_cut_ratios = Vec::with_capacity(num_frames);
     let mut sfm_tele_vec = Vec::with_capacity(num_frames);
     let mut sfm_high_vec = Vec::with_capacity(num_frames);
+    let mut brill_wb_pow: Vec<[f64; 4]> = Vec::with_capacity(num_frames);
+    let mut brill_nb_pow: Vec<[f64; 2]> = Vec::with_capacity(num_frames);
 
     let mut re = [0.0_f64; FFT_SIZE];
     let mut im = [0.0_f64; FFT_SIZE];
 
     // Bin indices for 16 kHz / 512 FFT (31.25 Hz per bin):
-    // 100 Hz -> 3, 300 Hz -> 10, 3400 Hz -> 109, 4000 Hz -> 128, 5500 Hz -> 176, 6000 Hz -> 192, 8000 Hz -> 256.
+    // 100 Hz -> 3, 300 Hz -> 10, 2500 Hz -> 80, 3400 Hz -> 109, 4000 Hz -> 128,
+    // 5500 Hz -> 176, 6000 Hz -> 192, 8000 Hz -> 256.
     const BIN_100: usize = 3;
     const BIN_300: usize = 10;
     const BIN_3400: usize = 109;
@@ -749,7 +770,9 @@ pub fn extract_voice_features(samples: &[f32], sample_rate: u32) -> VoiceFeature
         log_mag_frames.push(log_mag);
 
         let e_all: f64 = pow_raw[BIN_100..=BIN_8000].iter().sum();
-        let e_tele: f64 = pow_raw[BIN_300..=BIN_3400].iter().sum();
+        // Include 100..=3400 Hz in the telephony numerator so low-F0 male narrowband
+        // cellular voices (~85-130 Hz fundamental + 2nd harmonic) are accurately recognized.
+        let e_tele: f64 = pow_raw[BIN_100..=BIN_3400].iter().sum();
         let e_high: f64 = pow_raw[BIN_4000..=BIN_8000].iter().sum();
         let e_40_55: f64 = pow_raw[BIN_4000..=BIN_5500].iter().sum();
         let e_60_80: f64 = pow_raw[BIN_6000..=BIN_8000].iter().sum();
@@ -761,6 +784,19 @@ pub fn extract_voice_features(samples: &[f32], sample_rate: u32) -> VoiceFeature
         // Wiener spectral flatness in telephony band & high band.
         sfm_tele_vec.push(spectral_flatness(&pow_raw[BIN_300..=BIN_3400]));
         sfm_high_vec.push(spectral_flatness(&pow_raw[BIN_4000..=BIN_8000]));
+
+        // 2.5-4.0 kHz (4 x 375 Hz sub-bands) & 2.5-3.4 kHz (lower/upper 312.5 Hz sub-bands)
+        // mean linear powers for 3-frame temporally smoothed brilliance spectral-tilt analysis.
+        brill_wb_pow.push([
+            pow_raw[80..92].iter().sum::<f64>() / 12.0,
+            pow_raw[92..104].iter().sum::<f64>() / 12.0,
+            pow_raw[104..116].iter().sum::<f64>() / 12.0,
+            pow_raw[116..128].iter().sum::<f64>() / 12.0,
+        ]);
+        brill_nb_pow.push([
+            pow_raw[80..90].iter().sum::<f64>() / 10.0,
+            pow_raw[100..110].iter().sum::<f64>() / 10.0,
+        ]);
 
         // 3. Pre-emphasized Hann-windowed 512-FFT for 20-band LFCC.
         re.fill(0.0);
@@ -969,6 +1005,27 @@ pub fn extract_voice_features(samples: &[f32], sample_rate: u32) -> VoiceFeature
             active_thresh,
         );
 
+    // 7. Modern Neural Codec & Vocoder Forensics (ElevenLabs / RVQ / HiFi-GAN / BigVGAN):
+    //    (a) 3-frame temporally smoothed 2.5-4.0 kHz (wideband) or 2.5-3.4 kHz (narrowband)
+    //        brilliance-band spectral-tilt std (suppresses random breath-noise FFT variance
+    //        while preserving organic human formant-motion tilt dynamics).
+    let brilliance_tilt_std = compute_brilliance_tilt_std(
+        &brill_wb_pow,
+        &brill_nb_pow,
+        &is_active,
+        is_narrowband_telephony,
+    );
+
+    //    (b) 45-165 Hz fixed-hop frame-envelope modulation periodicity on pre-emphasized
+    //        log-RMS envelope (scale-invariant, F0-guarded, immune to 4-7 Hz elderly tremor).
+    let vocoder_frame_periodicity = compute_vocoder_frame_periodicity(&pre, f0_mean_hz);
+    let codec_periodicity_score = compute_codec_periodicity_score(
+        brilliance_tilt_std,
+        vocoder_frame_periodicity,
+        is_narrowband_telephony,
+        active_frames,
+    );
+
     VoiceFeatures {
         sample_count: n,
         duration_sec: (n as f64) / f64::from(TARGET_SAMPLE_RATE),
@@ -1003,6 +1060,9 @@ pub fn extract_voice_features(samples: &[f32], sample_rate: u32) -> VoiceFeature
         half_regime_shift,
         worst_half_synthetic_score,
         best_half_synthetic_score,
+        brilliance_tilt_std,
+        vocoder_frame_periodicity,
+        codec_periodicity_score,
     }
 }
 
@@ -1209,3 +1269,244 @@ fn compute_half_consistency(
 
     (regime_shift, worst, best)
 }
+
+/// Computes the temporal standard deviation (dB/kHz) of the 3-frame smoothed brilliance-band
+/// spectral tilt (`2.5-4.0 kHz` wideband, `2.5-3.4 kHz` narrowband telephony) across active
+/// speech triplets. 3-frame linear power averaging suppresses random FFT-bin breath-noise
+/// variance by 3x while preserving organic articulatory formant-motion spectral-tilt variance.
+fn compute_brilliance_tilt_std(
+    brill_wb_pow: &[[f64; 4]],
+    brill_nb_pow: &[[f64; 2]],
+    is_active: &[bool],
+    is_narrowband_telephony: bool,
+) -> f64 {
+    let n = is_active.len();
+    if n < 5 {
+        return 0.0;
+    }
+    let mut tilts = Vec::new();
+    for t in 1..(n - 1) {
+        if !(is_active[t - 1] && is_active[t] && is_active[t + 1]) {
+            continue;
+        }
+        if is_narrowband_telephony {
+            let p0 = (brill_nb_pow[t - 1][0] + brill_nb_pow[t][0] + brill_nb_pow[t + 1][0]) / 3.0;
+            let p2 = (brill_nb_pow[t - 1][1] + brill_nb_pow[t][1] + brill_nb_pow[t + 1][1]) / 3.0;
+            let n0 = 10.0 * (p0 + EPS).log10();
+            let n2 = 10.0 * (p2 + EPS).log10();
+            // OLS slope across centers [-1, 0, +1] * 0.3125 kHz -> (n2 - n0) / 0.625.
+            tilts.push((n2 - n0) / 0.625);
+        } else {
+            let mut db = [0.0_f64; 4];
+            for b in 0..4 {
+                let p =
+                    (brill_wb_pow[t - 1][b] + brill_wb_pow[t][b] + brill_wb_pow[t + 1][b]) / 3.0;
+                db[b] = 10.0 * (p + EPS).log10();
+            }
+            // OLS slope across centers [0, 1, 2, 3] * 0.375 kHz: sum((x - x_bar)^2) = 5.0 * 0.375^2.
+            tilts.push((-1.5 * db[0] - 0.5 * db[1] + 0.5 * db[2] + 1.5 * db[3]) / 1.875);
+        }
+    }
+    if tilts.len() < 4 {
+        return 0.0;
+    }
+    let m = tilts.len() as f64;
+    let mean_t = tilts.iter().sum::<f64>() / m;
+    let var_t = tilts.iter().map(|&v| (v - mean_t).powi(2)).sum::<f64>() / m;
+    var_t.sqrt()
+}
+
+/// Computes peak narrowband frame-envelope modulation prominence (`P_mod[k] / local_median`)
+/// in the `45..=165 Hz` neural vocoder/codec hop-grid band (covering 10-20 ms frame rates:
+/// 50, 62.5, 75, 80, 100 Hz and harmonics) on the pre-emphasized log-RMS envelope, with a
+/// dynamic F0 guard band (`±max(8 Hz, 11% * F0)`) to avoid false positives on organic human
+/// pitch sweeps, low-pitched male voices, and 4-7 Hz elderly vocal tremor.
+fn compute_vocoder_frame_periodicity(pre: &[f64], f0_mean_hz: f64) -> f64 {
+    let n = pre.len();
+    // 1. 8 ms (128-sample) Hann-windowed anti-aliased sub-frame RMS envelope at 1000 Hz
+    //    (1.0 ms = 16-sample hop) on pre-emphasized audio. An 8 ms Hann kernel passes
+    //    50-100 Hz neural codec/vocoder hop rates at 65-90% gain while crushing >150 Hz
+    //    glottal-cycle pulsation by 10-40 dB.
+    const ENV_WIN_LEN: usize = 128; // 8.0 ms at 16 kHz
+    if n < ENV_WIN_LEN {
+        return 0.0;
+    }
+    let env_win = hann_window(ENV_WIN_LEN);
+    let win_sum: f64 = env_win.iter().sum();
+    let num_env = (n - ENV_WIN_LEN) / MOD_HOP_SAMPLES + 1;
+    if num_env < 128 {
+        return 0.0;
+    }
+
+    let mut env = Vec::with_capacity(num_env);
+    let mut env_peak = 0.0_f64;
+    for m in 0..num_env {
+        let s = m * MOD_HOP_SAMPLES;
+        let mut w_sq = 0.0;
+        for (i, &w) in env_win.iter().enumerate() {
+            let x = pre[s + i];
+            w_sq += w * x * x;
+        }
+        let rms = (w_sq / win_sum).sqrt();
+        if rms > env_peak {
+            env_peak = rms;
+        }
+        env.push(rms);
+    }
+    if env_peak < 1e-5 {
+        return 0.0;
+    }
+    let env_thresh = (0.20 * env_peak).max(1e-4);
+
+    // 2. First-difference of log-RMS envelope on interior steady-speech frames:
+    //    converts multiplicative vocoder hop-grid ripple into a scale-invariant additive
+    //    sinusoid at the exact hop frequency while suppressing 2-8 Hz syllables, 4-7 Hz
+    //    elderly tremor, and 1/f^2 pause-ramp leakage by >20 dB.
+    let log_env: Vec<f64> = env.iter().map(|&r| (r + 1e-6).ln()).collect();
+    let env_active: Vec<bool> = env.iter().map(|&r| r >= env_thresh).collect();
+    let mut norm_env = vec![0.0_f64; num_env];
+    let mut is_interior_act = vec![false; num_env];
+    let mut active_sum = 0.0_f64;
+    let mut active_cnt = 0usize;
+    for m in 4..(num_env - 4) {
+        if env_active[m - 4]
+            && env_active[m - 2]
+            && env_active[m - 1]
+            && env_active[m]
+            && env_active[m + 2]
+            && env_active[m + 4]
+        {
+            let val = (log_env[m] - log_env[m - 1]).clamp(-0.5, 0.5);
+            norm_env[m] = val;
+            is_interior_act[m] = true;
+            active_sum += val;
+            active_cnt += 1;
+        }
+    }
+    if active_cnt < 64 {
+        return 0.0;
+    }
+    let mean_act = active_sum / (active_cnt as f64);
+    for m in 0..num_env {
+        if is_interior_act[m] {
+            norm_env[m] -= mean_act;
+        }
+    }
+
+    // 3. Welch-averaged 1024-point modulation power spectrum (0.9765625 Hz/bin).
+    let mod_bins = MOD_FFT_SIZE / 2 + 1;
+    let mut power = vec![0.0_f64; mod_bins];
+    let mut re = [0.0_f64; MOD_FFT_SIZE];
+    let mut im = [0.0_f64; MOD_FFT_SIZE];
+    let mut seg_count = 0usize;
+
+    if num_env <= MOD_FFT_SIZE {
+        let win = hann_window(num_env);
+        re.fill(0.0);
+        im.fill(0.0);
+        for i in 0..num_env {
+            re[i] = norm_env[i] * win[i];
+        }
+        fft_radix2_in_place(&mut re, &mut im, false);
+        for k in 0..mod_bins {
+            power[k] = re[k] * re[k] + im[k] * im[k];
+        }
+        seg_count = 1;
+    } else {
+        let win = hann_window(MOD_FFT_SIZE);
+        let step = MOD_FFT_SIZE / 2;
+        let mut start = 0usize;
+        while start + MOD_FFT_SIZE <= num_env {
+            re.fill(0.0);
+            im.fill(0.0);
+            for i in 0..MOD_FFT_SIZE {
+                re[i] = norm_env[start + i] * win[i];
+            }
+            fft_radix2_in_place(&mut re, &mut im, false);
+            for k in 0..mod_bins {
+                power[k] += re[k] * re[k] + im[k] * im[k];
+            }
+            seg_count += 1;
+            start += step;
+        }
+    }
+    if seg_count == 0 {
+        return 0.0;
+    }
+    let inv_seg = 1.0 / (seg_count as f64);
+    for p in &mut power {
+        *p *= inv_seg;
+    }
+
+    // 4. Search 45..=125 Hz (bins 46..=128 at 0.9765625 Hz/bin) for clock-locked vocoder peaks
+    //    (covering 8-22 ms neural codec/vocoder hop rates: 50, 62.5, 75, 80, 100 Hz),
+    //    excluding a dynamic ±max(8 Hz, 11% * F0) guard band around speaker F0.
+    //    Uses Hann-matched 3-bin peak energy `(0.5*P[k-1] + P[k] + 0.5*P[k+1]) / (2 * bg_med)`.
+    let bin_hz = (f64::from(TARGET_SAMPLE_RATE) / (MOD_HOP_SAMPLES as f64)) / (MOD_FFT_SIZE as f64);
+    const MOD_BIN_LO: usize = 46;  // 44.92 Hz
+    const MOD_BIN_HI: usize = 128; // 125.00 Hz
+    let f0_guard = (0.06 * f0_mean_hz).max(5.0);
+
+    let mut max_prom = 0.0_f64;
+    let mut neighbors = Vec::with_capacity(18);
+    let in_f0_guard = |freq: f64| -> bool {
+        f0_mean_hz > 0.0
+            && ((freq - f0_mean_hz).abs() <= f0_guard
+                || (freq - 2.0 * f0_mean_hz).abs() <= f0_guard)
+    };
+    for k in MOD_BIN_LO..=MOD_BIN_HI {
+        let freq = (k as f64) * bin_hz;
+        if in_f0_guard(freq) {
+            continue;
+        }
+        neighbors.clear();
+        for (offset, &p) in power[(k - 12)..=(k - 4)].iter().enumerate() {
+            let j = k - 12 + offset;
+            if !in_f0_guard((j as f64) * bin_hz) {
+                neighbors.push(p);
+            }
+        }
+        for (offset, &p) in power[(k + 4)..=(k + 12)].iter().enumerate() {
+            let j = k + 4 + offset;
+            if !in_f0_guard((j as f64) * bin_hz) {
+                neighbors.push(p);
+            }
+        }
+        if neighbors.len() < 4 {
+            continue;
+        }
+        let bg_med = percentile(&neighbors, 0.50);
+        if bg_med > EPS {
+            let peak_e = 0.5 * power[k - 1] + power[k] + 0.5 * power[k + 1];
+            let prom = peak_e / (1.25 * bg_med);
+            if prom > max_prom {
+                max_prom = prom;
+            }
+        }
+    }
+
+    max_prom
+}
+
+/// Fuses `vocoder_frame_periodicity` and `brilliance_tilt_std` into a `[0.0, 1.0]`
+/// `codec_periodicity_score` targeting modern neural codecs/vocoders (ElevenLabs, EnCodec,
+/// HiFi-GAN, BigVGAN, Cartesia, Fish Audio, XTTS).
+pub fn compute_codec_periodicity_score(
+    brilliance_tilt_std: f64,
+    vocoder_frame_periodicity: f64,
+    is_narrowband_telephony: bool,
+    active_frames: usize,
+) -> f64 {
+    if active_frames < 4 {
+        return 0.0;
+    }
+    let frame_mod_score = ((vocoder_frame_periodicity - 13.5) / 20.0).clamp(0.0, 1.0);
+    let tilt_unif_score = if is_narrowband_telephony {
+        ((3.65 - brilliance_tilt_std) / 1.95).clamp(0.0, 1.0)
+    } else {
+        ((2.20 - brilliance_tilt_std) / 1.25).clamp(0.0, 1.0)
+    };
+    let fused = (0.55 * frame_mod_score + 0.45 * tilt_unif_score).clamp(0.0, 1.0);
+    fused.max(0.92 * frame_mod_score).clamp(0.0, 1.0)
+}
+

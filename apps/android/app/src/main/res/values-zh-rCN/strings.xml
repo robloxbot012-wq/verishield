@@ -32,4 +32,10 @@
     <string name="settings_device_tier">AI 防护引擎</string>
     <string name="settings_telemetry">匿名反诈保护共享</string>
     <string name="settings_impact">防护成效摘要</string>
+    <string name="modal_phishing_warning_title">诈骗网站警告</string>
+    <string name="modal_phishing_warning_body">这是诈骗网站。它可能会盗取您的个人信息或钱财。</string>
+    <string name="tab_statistics">统计数据</string>
+    <string name="stats_phishing_blocked">已拦截诈骗网站</string>
+    <string name="engine_mode_auto">自动模式（推荐）</string>
+    <string name="engine_tier2_manual_warning">第二层引擎会在设备运行本地 AI 模型并占用较多内存。如果您使用高性能手机（6 GB 及以上内存），建议开启以获得最高准确度。</string>
 </resources>

@@ -32,4 +32,10 @@
     <string name="settings_device_tier">AI सुरक्षा इंजन</string>
     <string name="settings_telemetry">गुमनाम ठगी सुरक्षा सांझाकरण</string>
     <string name="settings_impact">सुरक्षा असर दा सार</string>
+    <string name="modal_phishing_warning_title">धोखाधड़ी वेबसाइट चेतावनी</string>
+    <string name="modal_phishing_warning_body">एह् इक धोखाधड़ी आह्ली वेबसाइट ऐ। एह् तुंदी निजी जानकारी जां पैसे चोरी करी सकदी ऐ।</string>
+    <string name="tab_statistics">आंकड़े</string>
+    <string name="stats_phishing_blocked">ब्लॉक कीतियां फिशिंग साइटां</string>
+    <string name="engine_mode_auto">ऑटो मोड (सिफारश)</string>
+    <string name="engine_tier2_manual_warning">टियर 2 स्थानीय AI मॉडल चलांदा ऐ ते मती मेमोरी इस्तेमाल करदा ऐ। जे तुंदे कोल ताकतवर फोन (6 GB+ RAM) ऐ, तां सबतूं मती सटीकता लेई इसदा इस्तेमाल करो।</string>
 </resources>

@@ -269,32 +269,43 @@ def analyze_haar_dwt(luma: list[float], width: int, height: int) -> DwtReport:
 
     hh1_active = _active_fraction(hh1, 0.25)
     hh2_active = _active_fraction(hh2, 0.25)
-    max_autocorr = 0.0
+    max_ac_l1 = 0.0
     if e_hh1 > 0.35 and rho_diag_level1 > 0.10 and hh1_active >= 0.30 and hh1_excess_kurtosis < 20.0:
         for dx, dy in _L1_LAGS:
             ac = abs(_subband_autocorr(hh1, w1, h1, dx, dy))
-            if ac > max_autocorr:
-                max_autocorr = ac
+            if ac > max_ac_l1:
+                max_ac_l1 = ac
+    max_ac_l2 = 0.0
     if e_hh2 > 0.35 and rho_diag_level2 > 0.12 and hh2_active >= 0.30 and hh2_excess_kurtosis < 20.0:
         for dx, dy in _L2_HH_LAGS:
             ac = abs(_subband_autocorr(hh2, w2, h2, dx, dy))
-            if ac > max_autocorr:
-                max_autocorr = ac
+            if ac > max_ac_l2:
+                max_ac_l2 = ac
+    max_autocorr = max(max_ac_l1, max_ac_l2)
 
     periodic_score = linear_ramp(max_autocorr, 0.28, 0.56)
+    multiscale_periodic_score = (
+        linear_ramp(0.5 * (max_ac_l1 + max_ac_l2), 0.18, 0.38)
+        if (max_ac_l1 >= 0.18 and max_ac_l2 >= 0.18)
+        else 0.0
+    )
     diag_excess_l1 = linear_ramp(rho_diag_level1, 1.25, 1.95) if e_hh1 > 0.80 else 0.0
     diag_excess_l2 = linear_ramp(rho_diag_level2, 1.20, 1.90) if e_hh2 > 0.80 else 0.0
     diag_excess_score = max(diag_excess_l1, diag_excess_l2)
 
-    if e_hh2 > 1.50 and mid_band_ratio > 0.58 and rho_diag_level2 > 0.78:
-        ratio_s = linear_ramp(mid_band_ratio, 0.58, 0.76)
-        diag_s = linear_ramp(rho_diag_level2, 0.78, 1.15)
+    if e_hh2 > 1.00 and mid_band_ratio > 0.57 and rho_diag_level2 > 0.74 and hh2_active >= 0.35:
+        ratio_s = linear_ramp(mid_band_ratio, 0.57, 0.75)
+        diag_s = linear_ramp(rho_diag_level2, 0.74, 1.12)
         kurt_s = linear_ramp(1.4 - hh2_excess_kurtosis, 0.0, 1.6)
         midband_wm_score = clamp(0.40 * ratio_s + 0.35 * diag_s + 0.25 * kurt_s, 0.0, 1.0)
     else:
         midband_wm_score = 0.0
 
-    score = clamp(max(periodic_score, diag_excess_score, midband_wm_score), 0.0, 1.0)
+    score = clamp(
+        max(periodic_score, multiscale_periodic_score, diag_excess_score, midband_wm_score),
+        0.0,
+        1.0,
+    )
     detail = (
         f"rho_diag1={rho_diag_level1:.3f}, rho_diag2={rho_diag_level2:.3f}, "
         f"mid_ratio={mid_band_ratio:.3f}, kurt_hh2={hh2_excess_kurtosis:.2f}, "
@@ -556,15 +567,17 @@ def _analyze_dct_8x8(
     # 1. Coherent block-mean bias across interior mid-band AC bins (5 <= u+v <= 8, u>=1, v>=1).
     max_bias = 0.0
     interior_mid_energies: list[tuple[int, int, float]] = []
+    mid_biases: list[float] = []
     for u in range(1, 8):
         for v in range(1, 8):
             k = u + v
             if 5 <= k <= 8:
                 e = energy[u][v]
                 interior_mid_energies.append((u, v, e))
-                if e > 6.0:
+                if e > 4.0:
                     b = abs(mean[u][v]) / math.sqrt(e + 1.0)
-                    if b > max_bias:
+                    mid_biases.append(b)
+                    if e > 6.0 and b > max_bias:
                         max_bias = b
 
     # 2. Isolated mid-band frequency spike relative to same-diagonal interior neighbors.
@@ -584,12 +597,20 @@ def _analyze_dct_8x8(
             if ratio > max_spike:
                 max_spike = ratio
 
+    # 3. Multi-bin subtle mid-band coherent bias (top-4 mean across interior mid-band AC bins).
+    if n_blocks >= 64 and len(mid_biases) >= 4:
+        mid_biases.sort(reverse=True)
+        top4_mean = (mid_biases[0] + mid_biases[1] + mid_biases[2] + mid_biases[3]) * 0.25
+        multibin_bias_score = linear_ramp(top4_mean, 0.26, 0.44)
+    else:
+        multibin_bias_score = 0.0
+
     bias_thresh_lo = 0.36 if n_blocks >= 64 else 0.50
     bias_thresh_hi = 0.62 if n_blocks >= 64 else 0.78
     bias_score = linear_ramp(max_bias, bias_thresh_lo, bias_thresh_hi)
     spike_score = linear_ramp(max_spike, 6.0, 12.5)
 
-    dct_score = clamp(max(bias_score, spike_score), 0.0, 1.0)
+    dct_score = clamp(max(bias_score, spike_score, multibin_bias_score), 0.0, 1.0)
     return (gamma_hm, gamma_ml, max_bias, max_spike, dct_score)
 
 

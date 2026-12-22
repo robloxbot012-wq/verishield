@@ -32,7 +32,13 @@
     "settings_partner_code",
     "settings_device_tier",
     "settings_telemetry",
-    "settings_impact"
+    "settings_impact",
+    "modal_phishing_warning_title",
+    "modal_phishing_warning_body",
+    "tab_statistics",
+    "stats_phishing_blocked",
+    "engine_mode_auto",
+    "engine_tier2_manual_warning"
   ],
   "languages": [
     {
@@ -70,7 +76,13 @@
         "settings_partner_code": "Partner Protection Code",
         "settings_device_tier": "AI Protection Engine",
         "settings_telemetry": "Anonymous Scam Protection Sharing",
-        "settings_impact": "Protection Impact Summary"
+        "settings_impact": "Protection Impact Summary",
+        "modal_phishing_warning_title": "Scam Website Warning",
+        "modal_phishing_warning_body": "This is a scam website. It might steal your personal information or money.",
+        "tab_statistics": "Statistics",
+        "stats_phishing_blocked": "Phishing Sites Blocked",
+        "engine_mode_auto": "Auto Mode (Recommended)",
+        "engine_tier2_manual_warning": "Tier 2 runs a local AI model and uses more memory. If you have a powerful phone (6 GB+ RAM), you should use it for maximum accuracy."
       }
     },
     {
@@ -108,7 +120,13 @@
         "settings_partner_code": "合作夥伴保護碼",
         "settings_device_tier": "AI 防護引擎",
         "settings_telemetry": "匿名防詐騙數據分享",
-        "settings_impact": "防護成效摘要"
+        "settings_impact": "防護成效摘要",
+        "modal_phishing_warning_title": "詐騙網站警告",
+        "modal_phishing_warning_body": "這是詐騙網站。它可能會盜取您的個人資料或金錢。",
+        "tab_statistics": "統計數據",
+        "stats_phishing_blocked": "已攔截詐騙網站",
+        "engine_mode_auto": "自動模式（建議）",
+        "engine_tier2_manual_warning": "第二層引擎會在裝置運行本地 AI 模型並使用較多記憶體。如您使用高效能手機（6 GB 以上記憶體），建議開啟以獲得最高準確度。"
       }
     },
     {
@@ -146,7 +164,13 @@
         "settings_partner_code": "合作夥伴保護碼",
         "settings_device_tier": "AI 防護引擎",
         "settings_telemetry": "匿名防詐騙保護分享",
-        "settings_impact": "防護成效摘要"
+        "settings_impact": "防護成效摘要",
+        "modal_phishing_warning_title": "詐騙網站警告",
+        "modal_phishing_warning_body": "這是詐騙網站。它可能會竊取您的個人資料或金錢。",
+        "tab_statistics": "統計資料",
+        "stats_phishing_blocked": "已封鎖釣魚網站",
+        "engine_mode_auto": "自動模式（建議）",
+        "engine_tier2_manual_warning": "第二層引擎會在裝置上執行本地 AI 模型並使用較多記憶體。若您使用高效能手機（6 GB 以上記憶體），建議使用以獲得最高準確度。"
       }
     },
     {
@@ -184,7 +208,13 @@
         "settings_partner_code": "合作伙伴保护码",
         "settings_device_tier": "AI 防护引擎",
         "settings_telemetry": "匿名反诈保护共享",
-        "settings_impact": "防护成效摘要"
+        "settings_impact": "防护成效摘要",
+        "modal_phishing_warning_title": "诈骗网站警告",
+        "modal_phishing_warning_body": "这是诈骗网站。它可能会盗取您的个人信息或钱财。",
+        "tab_statistics": "统计数据",
+        "stats_phishing_blocked": "已拦截诈骗网站",
+        "engine_mode_auto": "自动模式（推荐）",
+        "engine_tier2_manual_warning": "第二层引擎会在设备运行本地 AI 模型并占用较多内存。如果您使用高性能手机（6 GB 及以上内存），建议开启以获得最高准确度。"
       }
     },
     {
@@ -222,7 +252,13 @@
         "settings_partner_code": "合作夥伴保護碼",
         "settings_device_tier": "AI 防護引擎",
         "settings_telemetry": "匿名防騙資料分享",
-        "settings_impact": "保護成效總結"
+        "settings_impact": "保護成效總結",
+        "modal_phishing_warning_title": "騙案網站警告",
+        "modal_phishing_warning_body": "呢個係詐騙網站。佢可能會偷走你嘅個人資料或者錢財。",
+        "tab_statistics": "統計數據",
+        "stats_phishing_blocked": "已攔截詐騙網站",
+        "engine_mode_auto": "自動模式（建議）",
+        "engine_tier2_manual_warning": "第二層引擎會喺手機行本地 AI 模型，會用多啲記憶體。如果你部手機效能強（6 GB 以上 RAM），建議用佢嚟達到最高準確度。"
       }
     },
     {
@@ -260,7 +296,13 @@
         "settings_partner_code": "パートナー保護コード",
         "settings_device_tier": "AI保護エンジン",
         "settings_telemetry": "匿名の詐欺対策データ共有",
-        "settings_impact": "保護効果のまとめ"
+        "settings_impact": "保護効果のまとめ",
+        "modal_phishing_warning_title": "詐欺サイトの警告",
+        "modal_phishing_warning_body": "これは詐欺サイトです。個人情報や金銭を盗まれる恐れがあります。",
+        "tab_statistics": "統計",
+        "stats_phishing_blocked": "ブロックしたフィッシングサイト",
+        "engine_mode_auto": "自動モード（推奨）",
+        "engine_tier2_manual_warning": "ティア2は端末上でローカルAIモデルを実行するため、より多くのメモリを使用します。高性能なスマートフォン（6 GB以上のRAM）をお使いの場合は、最高の精度を得るために使用することをおすすめします。"
       }
     },
     {
@@ -298,7 +340,13 @@
         "settings_partner_code": "파트너 보호 코드",
         "settings_device_tier": "AI 보호 엔진",
         "settings_telemetry": "익명 사기 방지 정보 공유",
-        "settings_impact": "보호 효과 요약"
+        "settings_impact": "보호 효과 요약",
+        "modal_phishing_warning_title": "사기 웹사이트 경고",
+        "modal_phishing_warning_body": "이 사이트는 사기 웹사이트입니다. 개인정보나 금전을 탈취할 수 있습니다.",
+        "tab_statistics": "통계",
+        "stats_phishing_blocked": "차단된 피싱 사이트",
+        "engine_mode_auto": "자동 모드(권장)",
+        "engine_tier2_manual_warning": "2단계 엔진은 기기에서 로컬 AI 모델을 실행하므로 메모리를 더 많이 사용합니다. 고성능 스마트폰(6 GB 이상 RAM)을 사용 중이라면 최고의 정확도를 위해 사용하는 것이 좋습니다."
       }
     },
     {
@@ -336,7 +384,13 @@
         "settings_partner_code": "Mã Bảo Vệ Đối Tác",
         "settings_device_tier": "Công Cụ Bảo Vệ AI",
         "settings_telemetry": "Chia Sẻ Dữ Liệu Chống Lừa Đảo Ẩn Danh",
-        "settings_impact": "Tóm Tắt Hiệu Quả Bảo Vệ"
+        "settings_impact": "Tóm Tắt Hiệu Quả Bảo Vệ",
+        "modal_phishing_warning_title": "Cảnh báo trang web lừa đảo",
+        "modal_phishing_warning_body": "Đây là một trang web lừa đảo. Trang này có thể đánh cắp thông tin cá nhân hoặc tiền của bạn.",
+        "tab_statistics": "Thống kê",
+        "stats_phishing_blocked": "Trang web lừa đảo đã chặn",
+        "engine_mode_auto": "Chế độ tự động (Khuyên dùng)",
+        "engine_tier2_manual_warning": "Cấp 2 chạy mô hình AI cục bộ và sử dụng nhiều bộ nhớ hơn. Nếu bạn có điện thoại cấu hình mạnh (RAM 6 GB trở lên), hãy sử dụng để đạt độ chính xác tối đa."
       }
     },
     {
@@ -374,7 +428,13 @@
         "settings_partner_code": "รหัสการป้องกันจากพันธมิตร",
         "settings_device_tier": "กลไกป้องกันด้วย AI",
         "settings_telemetry": "การแบ่งปันข้อมูลป้องกันกลโกงแบบไม่ระบุตัวตน",
-        "settings_impact": "สรุปผลการป้องกัน"
+        "settings_impact": "สรุปผลการป้องกัน",
+        "modal_phishing_warning_title": "คำเตือนเว็บไซต์หลอกลวง",
+        "modal_phishing_warning_body": "นี่คือเว็บไซต์หลอกลวง อาจขโมยข้อมูลส่วนตัวหรือเงินของคุณได้",
+        "tab_statistics": "สถิติ",
+        "stats_phishing_blocked": "เว็บไซต์ฟิชชิงที่บล็อกแล้ว",
+        "engine_mode_auto": "โหมดอัตโนมัติ (แนะนำ)",
+        "engine_tier2_manual_warning": "ระดับ 2 รันโมเดล AI บนเครื่องและใช้หน่วยความจำมากขึ้น หากคุณใช้โทรศัพท์ประสิทธิภาพสูง (RAM 6 GB ขึ้นไป) ควรเปิดใช้งานเพื่อความแม่นยำสูงสุด"
       }
     },
     {
@@ -412,7 +472,13 @@
         "settings_partner_code": "Kode Perlindungan Mitra",
         "settings_device_tier": "Mesin Perlindungan AI",
         "settings_telemetry": "Berbagi Perlindungan Penipuan Anonim",
-        "settings_impact": "Ringkasan Dampak Perlindungan"
+        "settings_impact": "Ringkasan Dampak Perlindungan",
+        "modal_phishing_warning_title": "Peringatan Situs Penipuan",
+        "modal_phishing_warning_body": "Ini adalah situs penipuan. Situs ini dapat mencuri informasi pribadi atau uang Anda.",
+        "tab_statistics": "Statistik",
+        "stats_phishing_blocked": "Situs Phishing Diblokir",
+        "engine_mode_auto": "Mode Otomatis (Disarankan)",
+        "engine_tier2_manual_warning": "Tingkat 2 menjalankan model AI lokal dan menggunakan lebih banyak memori. Jika Anda memiliki ponsel bertenaga (RAM 6 GB+), sebaiknya gunakan untuk akurasi maksimal."
       }
     },
     {
@@ -450,7 +516,13 @@
         "settings_partner_code": "Kod Perlindungan Rakan Kongsi",
         "settings_device_tier": "Enjin Perlindungan AI",
         "settings_telemetry": "Perkongsian Perlindungan Penipuan Tanpa Nama",
-        "settings_impact": "Ringkasan Kesan Perlindungan"
+        "settings_impact": "Ringkasan Kesan Perlindungan",
+        "modal_phishing_warning_title": "Amaran Laman Web Penipuan",
+        "modal_phishing_warning_body": "Ini ialah laman web penipuan. Ia mungkin mencuri maklumat peribadi atau wang anda.",
+        "tab_statistics": "Statistik",
+        "stats_phishing_blocked": "Laman Pancingan Data Disekat",
+        "engine_mode_auto": "Mod Auto (Disyorkan)",
+        "engine_tier2_manual_warning": "Tahap 2 menjalankan model AI tempatan dan menggunakan lebih banyak memori. Jika anda mempunyai telefon berkuasa tinggi (RAM 6 GB+), anda harus menggunakannya untuk ketepatan maksimum."
       }
     },
     {
@@ -488,7 +560,13 @@
         "settings_partner_code": "Code ng Proteksyon ng Partner",
         "settings_device_tier": "Makina ng Proteksyong AI",
         "settings_telemetry": "Hindi Kilalang Pagbabahagi Laban sa Scam",
-        "settings_impact": "Buod ng Epekto ng Proteksyon"
+        "settings_impact": "Buod ng Epekto ng Proteksyon",
+        "modal_phishing_warning_title": "Babala sa Scam na Website",
+        "modal_phishing_warning_body": "Isa itong scam na website. Maaari nitong nakawin ang iyong personal na impormasyon o pera.",
+        "tab_statistics": "Mga Estadistika",
+        "stats_phishing_blocked": "Mga Na-block na Phishing Site",
+        "engine_mode_auto": "Auto Mode (Inirerekomenda)",
+        "engine_tier2_manual_warning": "Nagpapatakbo ang Tier 2 ng lokal na AI model at gumagamit ng mas maraming memory. Kung malakas ang iyong telepono (6 GB+ RAM), gamitin ito para sa pinakamataas na katumpakan."
       }
     },
     {
@@ -526,7 +604,13 @@
         "settings_partner_code": "မိတ်ဖက်ကာကွယ်ရေးကုဒ်",
         "settings_device_tier": "AI ကာကွယ်ရေးအင်ဂျင်",
         "settings_telemetry": "အမည်မဖော်ဘဲ လိမ်လည်မှုကာကွယ်ရေးမျှဝေမှု",
-        "settings_impact": "ကာကွယ်မှုအကျိုးသက်ရောက်မှုအကျဉ်းချုပ်"
+        "settings_impact": "ကာကွယ်မှုအကျိုးသက်ရောက်မှုအကျဉ်းချုပ်",
+        "modal_phishing_warning_title": "လိမ်လည်ဝဘ်ဆိုက် သတိပေးချက်",
+        "modal_phishing_warning_body": "ဤဝဘ်ဆိုက်သည် လိမ်လည်ဝဘ်ဆိုက်ဖြစ်သည်။ သင့်ကိုယ်ရေးကိုယ်တာအချက်အလက် သို့မဟုတ် ငွေကြေးကို ခိုးယူနိုင်သည်။",
+        "tab_statistics": "စာရင်းအင်းများ",
+        "stats_phishing_blocked": "ပိတ်ဆို့ထားသော ဖစ်ရှင်းဆိုက်များ",
+        "engine_mode_auto": "အလိုအလျောက်မုဒ် (အကြံပြုထားသည်)",
+        "engine_tier2_manual_warning": "အဆင့် ၂ သည် စက်တွင်း AI မော်ဒယ်ကို အသုံးပြုပြီး မှတ်ဉာဏ်ပိုမိုသုံးစွဲသည်။ စွမ်းဆောင်ရည်မြင့်ဖုန်း (6 GB+ RAM) ရှိပါက အမြင့်ဆုံးတိကျမှုအတွက် အသုံးပြုသင့်သည်။"
       }
     },
     {
@@ -564,7 +648,13 @@
         "settings_partner_code": "កូដការពារដៃគូ",
         "settings_device_tier": "ម៉ាស៊ីនការពារ AI",
         "settings_telemetry": "ការចែករំលែកការពារការបោកប្រាស់អនាមិក",
-        "settings_impact": "សង្ខេបប្រសិទ្ធភាពការការពារ"
+        "settings_impact": "សង្ខេបប្រសិទ្ធភាពការការពារ",
+        "modal_phishing_warning_title": "ការព្រមានគេហទំព័របោកប្រាស់",
+        "modal_phishing_warning_body": "នេះជាគេហទំព័របោកប្រាស់។ វាអាចលួចព័ត៌មានផ្ទាល់ខ្លួន ឬប្រាក់របស់អ្នក។",
+        "tab_statistics": "ស្ថិតិ",
+        "stats_phishing_blocked": "គេហទំព័របន្លំដែលបានទប់ស្កាត់",
+        "engine_mode_auto": "មុខងារស្វ័យប្រវត្តិ (ណែនាំ)",
+        "engine_tier2_manual_warning": "កម្រិត ២ ដំណើរការម៉ូដែល AI ក្នុងឧបករណ៍ និងប្រើប្រាស់អង្គចងចាំច្រើនជាងមុន។ ប្រសិនបើអ្នកមានទូរសព្ទខ្លាំង (RAM 6 GB+) អ្នកគួរប្រើវាដើម្បីទទួលបានភាពត្រឹមត្រូវខ្ពស់បំផុត។"
       }
     },
     {
@@ -602,7 +692,13 @@
         "settings_partner_code": "ລະຫັດປົກປ້ອງຄູ່ຮ່ວມງານ",
         "settings_device_tier": "ເຄື່ອງຈັກປົກປ້ອງ AI",
         "settings_telemetry": "ການແບ່ງປັນຂໍ້ມູນປ້ອງກັນການຫຼອກລວງແບບບໍ່ລະບຸຊື່",
-        "settings_impact": "ສະຫຼຸບຜົນການປົກປ້ອງ"
+        "settings_impact": "ສະຫຼຸບຜົນການປົກປ້ອງ",
+        "modal_phishing_warning_title": "ຄຳເຕືອນເວັບໄຊຫຼອກລວງ",
+        "modal_phishing_warning_body": "ນີ້ແມ່ນເວັບໄຊຫຼອກລວງ. ມັນອາດລັກຂໍ້ມູນສ່ວນຕົວ ຫຼື ເງິນຂອງທ່ານ.",
+        "tab_statistics": "ສະຖິຕິ",
+        "stats_phishing_blocked": "ເວັບໄຊຫຼອກລວງທີ່ບລັອກແລ້ວ",
+        "engine_mode_auto": "ໂໝດອັດຕະໂນມັດ (ແນະນຳ)",
+        "engine_tier2_manual_warning": "ລະດັບ 2 ໃຊ້ໂມເດວ AI ໃນເຄື່ອງ ແລະ ໃຊ້ໜ່ວຍຄວາມຈຳຫຼາຍຂຶ້ນ. ຖ້າທ່ານມີໂທລະສັບປະສິດທິພາບສູງ (RAM 6 GB ຂຶ້ນໄປ), ຄວນໃຊ້ເພື່ອຄວາມແມ່ນຍຳສູງສຸດ."
       }
     },
     {
@@ -640,7 +736,13 @@
         "settings_partner_code": "Kode Pangreksa Mitra",
         "settings_device_tier": "Mesin Pangreksa AI",
         "settings_telemetry": "Enggal-enggalan Data Anti-Penipuan Anonim",
-        "settings_impact": "Ringkesan Dampak Pangreksa"
+        "settings_impact": "Ringkesan Dampak Pangreksa",
+        "modal_phishing_warning_title": "Pèngetan Situs Web Penipuan",
+        "modal_phishing_warning_body": "Iki situs web penipuan. Bisa uga nyolong informasi pribadhi utawa dhuwit sampeyan.",
+        "tab_statistics": "Statistik",
+        "stats_phishing_blocked": "Situs Phishing Diblokir",
+        "engine_mode_auto": "Mode Otomatis (Disaranaké)",
+        "engine_tier2_manual_warning": "Tingkat 2 nglakokaké modhèl AI lokal lan nggunakaké mémori luwih akèh. Yèn sampeyan duwé ponsel kuwat (RAM 6 GB+), beciké gunakaké kanggo akurasi maksimal."
       }
     },
     {
@@ -678,7 +780,13 @@
         "settings_partner_code": "Kode Panyalindungan Mitra",
         "settings_device_tier": "Mesin Panyalindungan AI",
         "settings_telemetry": "Bagikeun Data Anti-Panipuan Anonim",
-        "settings_impact": "Ringkesan Dampak Panyalindungan"
+        "settings_impact": "Ringkesan Dampak Panyalindungan",
+        "modal_phishing_warning_title": "Peringatan Situs Wéb Panipuan",
+        "modal_phishing_warning_body": "Ieu mangrupikeun situs wéb panipuan. Bisa waé maling inpormasi pribadi atanapi artos anjeun.",
+        "tab_statistics": "Statistik",
+        "stats_phishing_blocked": "Situs Phishing Diblokir",
+        "engine_mode_auto": "Mode Otomatis (Disarankeun)",
+        "engine_tier2_manual_warning": "Tingkat 2 ngajalankeun modél AI lokal sareng nganggo mémori langkung seueur. Upami anjeun gaduh telepon anu kuat (RAM 6 GB+), saéna dianggo pikeun katepatan maksimal."
       }
     },
     {
@@ -716,7 +824,13 @@
         "settings_partner_code": "Kodigo sa Proteksyon sa Partner",
         "settings_device_tier": "Makina sa Proteksyon sa AI",
         "settings_telemetry": "Dili Mailhang Pagpaambit Batok sa Pangilad",
-        "settings_impact": "Sumada sa Epekto sa Proteksyon"
+        "settings_impact": "Sumada sa Epekto sa Proteksyon",
+        "modal_phishing_warning_title": "Pasidaan sa Scam nga Website",
+        "modal_phishing_warning_body": "Kini usa ka scam nga website. Mahimo niining kawaton ang imong personal nga impormasyon o kwarta.",
+        "tab_statistics": "Mga Estadistika",
+        "stats_phishing_blocked": "Mga Na-block nga Phishing Site",
+        "engine_mode_auto": "Auto Mode (Girekomenda)",
+        "engine_tier2_manual_warning": "Ang Tier 2 nagpadagan og lokal nga AI model ug naggamit og mas daghang memorya. Kung kusog ang imong telepono (6 GB+ RAM), gamita kini alang sa kinatas-ang katukma."
       }
     },
     {
@@ -754,7 +868,13 @@
         "settings_partner_code": "Kodigo ti Salaknib ti Partner",
         "settings_device_tier": "Makina ti Salaknib ti AI",
         "settings_telemetry": "Di Am-ammo a Panangibingay Laban iti Scam",
-        "settings_impact": "Pakabuklan ti Epekto ti Salaknib"
+        "settings_impact": "Pakabuklan ti Epekto ti Salaknib",
+        "modal_phishing_warning_title": "Ballaag iti Scam a Website",
+        "modal_phishing_warning_body": "Daytoy ket scam a website. Mabalinna a takawen ti personal nga impormasionmo wenno kuartam.",
+        "tab_statistics": "Estadistika",
+        "stats_phishing_blocked": "Dagiti Na-block a Phishing Site",
+        "engine_mode_auto": "Auto Mode (Mairekomenda)",
+        "engine_tier2_manual_warning": "Ti Tier 2 ket agpataray iti lokal nga AI model ken agusar iti ad-adu a memoria. No napigsa ti teleponom (6 GB+ RAM), rumbeng nga usarem daytoy para iti kangatuan a kinaumno."
       }
     },
     {
@@ -792,7 +912,13 @@
         "settings_partner_code": "Tus Lej Tiv Thaiv Ntawm Tus Koom Tes",
         "settings_device_tier": "Lub Cav Tiv Thaiv AI",
         "settings_telemetry": "Kev Sib Koom Tiv Thaiv Kev Dag Tsis Qhia Npe",
-        "settings_impact": "Cov Ntsiab Lus Qhia Txog Kev Tiv Thaiv"
+        "settings_impact": "Cov Ntsiab Lus Qhia Txog Kev Tiv Thaiv",
+        "modal_phishing_warning_title": "Ceeb Toom Txog Lub Vev Xaib Dag",
+        "modal_phishing_warning_body": "Qhov no yog lub vev xaib dag. Nws tej zaum yuav nyiag koj cov ntaub ntawv ntiag tug lossis nyiaj txiag.",
+        "tab_statistics": "Cov Ntaub Ntawv Suav",
+        "stats_phishing_blocked": "Cov Vev Xaib Dag Uas Raug Thaiv",
+        "engine_mode_auto": "Hom Tsis Siv Neeg (Pom Zoo)",
+        "engine_tier2_manual_warning": "Theem 2 khiav tus qauv AI hauv xov tooj thiab siv nco ntau dua. Yog koj muaj lub xov tooj muaj zog (6 GB+ RAM), koj yuav tsum siv nws kom raug siab tshaj plaws."
       }
     },
     {
@@ -830,7 +956,13 @@
         "settings_partner_code": "Түншийн хамгаалалтын код",
         "settings_device_tier": "AI хамгаалалтын хөдөлгүүр",
         "settings_telemetry": "Залилангаас хамгаалах нэрээ нууцалсан хуваалцалт",
-        "settings_impact": "Хамгаалалтын үр дүнгийн хураангуй"
+        "settings_impact": "Хамгаалалтын үр дүнгийн хураангуй",
+        "modal_phishing_warning_title": "Залилангийн вэбсайтын анхааруулга",
+        "modal_phishing_warning_body": "Энэ бол залилангийн вэбсайт юм. Энэ нь таны хувийн мэдээлэл эсвэл мөнгийг хулгайлж болзошгүй.",
+        "tab_statistics": "Статистик",
+        "stats_phishing_blocked": "Хаасан фишинг сайтууд",
+        "engine_mode_auto": "Автомат горим (Санал болгох)",
+        "engine_tier2_manual_warning": "2-р түвшин нь төхөөрөмж дээрх локал AI загварыг ажиллуулж илүү их санах ой ашигладаг. Хэрэв та хүчирхэг утастай (6 GB+ RAM) бол хамгийн өндөр нарийвчлалын тулд ашиглаарай."
       }
     },
     {
@@ -868,7 +1000,13 @@
         "settings_partner_code": "མཉམ་ལས་སྲུང་སྐྱོབ་ཨང་རྟགས།",
         "settings_device_tier": "AI སྲུང་སྐྱོབ་འཕྲུལ་ཆས།",
         "settings_telemetry": "མིང་མེད་མགོ་སྐོར་སྲུང་སྐྱོབ་མཉམ་སྤྱོད།",
-        "settings_impact": "སྲུང་སྐྱོབ་ཕན་འབྲས་སྙིང་བསྡུས།"
+        "settings_impact": "སྲུང་སྐྱོབ་ཕན་འབྲས་སྙིང་བསྡུས།",
+        "modal_phishing_warning_title": "མགོ་སྐོར་དྲ་ཚིགས་ཉེན་བརྡ།",
+        "modal_phishing_warning_body": "འདི་ནི་མགོ་སྐོར་དྲ་ཚིགས་ཤིག་རེད། དེས་ཁྱེད་ཀྱི་སྒེར་གྱི་གནས་ཚུལ་དང་དངུལ་བརྐུ་སྲིད།",
+        "tab_statistics": "སྡོམ་རྩིས།",
+        "stats_phishing_blocked": "བཀག་པའི་གཡོ་བསླུའི་དྲ་ཚིགས།",
+        "engine_mode_auto": "རང་འགུལ་རྣམ་པ། (འོས་སྦྱོར།)",
+        "engine_tier2_manual_warning": "རིམ་པ་ ༢ ཀྱིས་ས་གནས་ AI དཔེ་དབྱིབས་སྤྱོད་ཅིང་དྲན་ཚད་མང་བ་བེད་སྤྱོད་གཏོང་གི་ཡོད། གལ་ཏེ་ཁྱེད་ལ་ནུས་ཤུགས་ཆེ་བའི་ཁ་པར་ (6 GB+ RAM) ཡོད་ན་ཡང་དག་ཚད་མཐོ་ཤོས་ཆེད་སྤྱོད་དགོས།"
       }
     },
     {
@@ -906,7 +1044,13 @@
         "settings_partner_code": "Kuhi Pale Hoa Hana",
         "settings_device_tier": "ʻEnekini Pale AI",
         "settings_telemetry": "Kaʻana Pale Hoʻopunipuni Inoa ʻOle",
-        "settings_impact": "Hōʻuluʻulu Hopena Pale"
+        "settings_impact": "Hōʻuluʻulu Hopena Pale",
+        "modal_phishing_warning_title": "Aʻo Paʻa Pūnaewele Hoʻopunipuni",
+        "modal_phishing_warning_body": "He pūnaewele hoʻopunipuni kēia. Hiki ke ʻaihue i kāu ʻike pilikino a i ʻole kālā.",
+        "tab_statistics": "Heluhelu ʻIkepili",
+        "stats_phishing_blocked": "Nā Pūnaewele Hoʻopunipuni i Kāpae ʻia",
+        "engine_mode_auto": "ʻAno Aunoa (Manaʻo Paipai)",
+        "engine_tier2_manual_warning": "Hoʻohana ka Papa 2 i kahi kumu AI kūloko a hoʻohana i ka waihona nui aʻe. Inā he kelepona ikaika kāu (6 GB+ RAM), e hoʻohana no ka pololei loa."
       }
     },
     {
@@ -944,7 +1088,13 @@
         "settings_partner_code": "Waehere Ārai Hoa Mahi",
         "settings_device_tier": "Pūkaha Ārai AI",
         "settings_telemetry": "Tiritiri Ārai Tinihanga Ingoa Kore",
-        "settings_impact": "Whakarāpopototanga Pānga Ārai"
+        "settings_impact": "Whakarāpopototanga Pānga Ārai",
+        "modal_phishing_warning_title": "Whakatūpato Paetukutuku Tinihanga",
+        "modal_phishing_warning_body": "He paetukutuku tinihanga tēnei. Tērā pea ka tāhae i ō mōhiohio whaiaro, i tō moni rānei.",
+        "tab_statistics": "Tatauranga",
+        "stats_phishing_blocked": "Ngā Pae Tinihanga Kua Āraia",
+        "engine_mode_auto": "Aratau Aunoa (E Tūtohutia Ana)",
+        "engine_tier2_manual_warning": "Ka whakahaere te Taumata 2 i tētahi tauira AI ā-rohe ā, ka nui ake te pūmahara e whakamahia ana. Mēnā he waea kaha tōu (6 GB+ RAM), me whakamahi mō te tino tika."
       }
     },
     {
@@ -982,7 +1132,13 @@
         "settings_partner_code": "Numera Puipuiga a le Paʻaga",
         "settings_device_tier": "Afī Puipuiga AI",
         "settings_telemetry": "Faʻasoaina o Puipuiga Faʻavalea e Lē Taʻua Igoa",
-        "settings_impact": "Aotelega o Aʻafiaga o Puipuiga"
+        "settings_impact": "Aotelega o Aʻafiaga o Puipuiga",
+        "modal_phishing_warning_title": "Lapata'iga o Upega Tafa'ilagi Fa'a'ole'ole",
+        "modal_phishing_warning_body": "O se upega tafa'ilagi fa'a'ole'ole lenei. E ono gaoia au fa'amatalaga patino po'o tupe.",
+        "tab_statistics": "Fa'amaumauga",
+        "stats_phishing_blocked": "Upega Fa'a'ole'ole ua Poloka",
+        "engine_mode_auto": "Faiga Otometi (Fautuaina)",
+        "engine_tier2_manual_warning": "O le Vaega 2 e fa'agaoioi ai se fa'ata'ita'iga AI i luga o le telefoni ma fa'aaoga ai le tele o le manatua. Afai e malosi lau telefoni (6 GB+ RAM), e tatau ona e fa'aaogaina mo le sa'o atoatoa."
       }
     },
     {
@@ -1020,7 +1176,13 @@
         "settings_partner_code": "पार्टनर सुरक्षा कोड",
         "settings_device_tier": "AI सुरक्षा इंजन",
         "settings_telemetry": "अनाम धोखाधड़ी सुरक्षा साझाकरण",
-        "settings_impact": "सुरक्षा प्रभाव सारांश"
+        "settings_impact": "सुरक्षा प्रभाव सारांश",
+        "modal_phishing_warning_title": "धोखाधड़ी वेबसाइट चेतावनी",
+        "modal_phishing_warning_body": "यह एक धोखाधड़ी वाली वेबसाइट है। यह आपकी व्यक्तिगत जानकारी या पैसे चुरा सकती है।",
+        "tab_statistics": "आँकड़े",
+        "stats_phishing_blocked": "फ़िशिंग साइटें ब्लॉक की गईं",
+        "engine_mode_auto": "ऑटो मोड (अनुशंसित)",
+        "engine_tier2_manual_warning": "टियर 2 स्थानीय AI मॉडल चलाता है और अधिक मेमोरी का उपयोग करता है। यदि आपके पास शक्तिशाली फ़ोन (6 GB+ RAM) है, तो अधिकतम सटीकता के लिए इसका उपयोग करें।"
       }
     },
     {
@@ -1058,7 +1220,13 @@
         "settings_partner_code": "পার্টনার সুরক্ষা কোড",
         "settings_device_tier": "AI সুরক্ষা ইঞ্জিন",
         "settings_telemetry": "বেনামী প্রতারণা সুরক্ষা ভাগাভাগি",
-        "settings_impact": "সুরক্ষা প্রভাবের সারসংক্ষেপ"
+        "settings_impact": "সুরক্ষা প্রভাবের সারসংক্ষেপ",
+        "modal_phishing_warning_title": "প্রতারণামূলক ওয়েবসাইট সতর্কতা",
+        "modal_phishing_warning_body": "এটি একটি প্রতারণামূলক ওয়েবসাইট। এটি আপনার ব্যক্তিগত তথ্য বা অর্থ চুরি করতে পারে।",
+        "tab_statistics": "পরিসংখ্যান",
+        "stats_phishing_blocked": "ব্লক করা ফিশিং সাইট",
+        "engine_mode_auto": "অটো মোড (প্রস্তাবিত)",
+        "engine_tier2_manual_warning": "টিয়ার ২ একটি স্থানীয় AI মডেল চালায় এবং বেশি মেমরি ব্যবহার করে। আপনার শক্তিশালী ফোন (6 GB+ RAM) থাকলে সর্বোচ্চ নির্ভুলতার জন্য এটি ব্যবহার করুন।"
       }
     },
     {
@@ -1096,7 +1264,13 @@
         "settings_partner_code": "ਪਾਰਟਨਰ ਸੁਰੱਖਿਆ ਕੋਡ",
         "settings_device_tier": "AI ਸੁਰੱਖਿਆ ਇੰਜਣ",
         "settings_telemetry": "ਗੁਮਨਾਮ ਧੋਖਾਧੜੀ ਸੁਰੱਖਿਆ ਸਾਂਝਾਕਰਨ",
-        "settings_impact": "ਸੁਰੱਖਿਆ ਪ੍ਰਭਾਵ ਸਾਰਾਂਸ਼"
+        "settings_impact": "ਸੁਰੱਖਿਆ ਪ੍ਰਭਾਵ ਸਾਰਾਂਸ਼",
+        "modal_phishing_warning_title": "ਧੋਖਾਧੜੀ ਵੈੱਬਸਾਈਟ ਚੇਤਾਵਨੀ",
+        "modal_phishing_warning_body": "ਇਹ ਇੱਕ ਧੋਖਾਧੜੀ ਵਾਲੀ ਵੈੱਬਸਾਈਟ ਹੈ। ਇਹ ਤੁਹਾਡੀ ਨਿੱਜੀ ਜਾਣਕਾਰੀ ਜਾਂ ਪੈਸੇ ਚੋਰੀ ਕਰ ਸਕਦੀ ਹੈ।",
+        "tab_statistics": "ਅੰਕੜੇ",
+        "stats_phishing_blocked": "ਬਲੌਕ ਕੀਤੀਆਂ ਫਿਸ਼ਿੰਗ ਸਾਈਟਾਂ",
+        "engine_mode_auto": "ਆਟੋ ਮੋਡ (ਸਿਫ਼ਾਰਸ਼ ਕੀਤੀ)",
+        "engine_tier2_manual_warning": "ਟੀਅਰ 2 ਸਥਾਨਕ AI ਮਾਡਲ ਚਲਾਉਂਦਾ ਹੈ ਅਤੇ ਵੱਧ ਮੈਮੋਰੀ ਵਰਤਦਾ ਹੈ। ਜੇ ਤੁਹਾਡੇ ਕੋਲ ਸ਼ਕਤੀਸ਼ਾਲੀ ਫ਼ੋਨ (6 GB+ RAM) ਹੈ, ਤਾਂ ਵੱਧ ਤੋਂ ਵੱਧ ਸਟੀਕਤਾ ਲਈ ਇਸਨੂੰ ਵਰਤੋ।"
       }
     },
     {
@@ -1134,7 +1308,13 @@
         "settings_partner_code": "ساتھی تحفظ کوڈ",
         "settings_device_tier": "AI تحفظ انجن",
         "settings_telemetry": "گمنام دھوکا بچاؤ سانجھ",
-        "settings_impact": "تحفظ اثر دا خلاصہ"
+        "settings_impact": "تحفظ اثر دا خلاصہ",
+        "modal_phishing_warning_title": "دھوکہ دہی ویب سائٹ دی وارننگ",
+        "modal_phishing_warning_body": "ایہہ اک دھوکہ دہی والی ویب سائٹ اے۔ ایہہ تہاڈی ذاتی معلومات یا پیسے چوری کر سکدی اے۔",
+        "tab_statistics": "اعداد و شمار",
+        "stats_phishing_blocked": "بلاک کیتیاں فشنگ سائٹاں",
+        "engine_mode_auto": "آٹو موڈ (تجویز کردہ)",
+        "engine_tier2_manual_warning": "ٹیئر 2 مقامی AI ماڈل چلاندا اے تے ودھ میموری ورتدا اے۔ جے تہاڈے کول طاقتور فون (6 GB+ RAM) اے، تاں ودھ توں ودھ درستگی لئی ایہنوں ورتو۔"
       }
     },
     {
@@ -1172,7 +1352,13 @@
         "settings_partner_code": "भागीदार संरक्षण कोड",
         "settings_device_tier": "AI संरक्षण इंजिन",
         "settings_telemetry": "अनामिक फसवणूक संरक्षण सामायिकरण",
-        "settings_impact": "संरक्षण प्रभाव सारांश"
+        "settings_impact": "संरक्षण प्रभाव सारांश",
+        "modal_phishing_warning_title": "फसवणूक वेबसाइट चेतावणी",
+        "modal_phishing_warning_body": "ही एक फसवणूक करणारी वेबसाइट आहे. ती तुमची वैयक्तिक माहिती किंवा पैसे चोरू शकते.",
+        "tab_statistics": "आकडेवारी",
+        "stats_phishing_blocked": "ब्लॉक केलेल्या फिशिंग साइट्स",
+        "engine_mode_auto": "ऑटो मोड (शिफारस केलेले)",
+        "engine_tier2_manual_warning": "टियर 2 स्थानिक AI मॉडेल चालवते आणि अधिक मेमरी वापरते. तुमच्याकडे शक्तिशाली फोन (6 GB+ RAM) असल्यास, कमाल अचूकतेसाठी हे वापरा."
       }
     },
     {
@@ -1210,7 +1396,13 @@
         "settings_partner_code": "భాగస్వామి రక్షణ కోడ్",
         "settings_device_tier": "AI రక్షణ ఇంజిన్",
         "settings_telemetry": "అనామక మోసాల రక్షణ భాగస్వామ్యం",
-        "settings_impact": "రక్షణ ప్రభావ సారాంశం"
+        "settings_impact": "రక్షణ ప్రభావ సారాంశం",
+        "modal_phishing_warning_title": "మోసపూరిత వెబ్‌సైట్ హెచ్చరిక",
+        "modal_phishing_warning_body": "ఇది మోసపూరిత వెబ్‌సైట్. ఇది మీ వ్యక్తిగత సమాచారాన్ని లేదా డబ్బును దొంగిలించవచ్చు.",
+        "tab_statistics": "గణాంకాలు",
+        "stats_phishing_blocked": "నిరోధించబడిన ఫిషింగ్ సైట్లు",
+        "engine_mode_auto": "ఆటో మోడ్ (సిఫార్సు చేయబడింది)",
+        "engine_tier2_manual_warning": "టియర్ 2 స్థానిక AI మోడల్‌ను నడుపుతుంది మరియు ఎక్కువ మెమరీని ఉపయోగిస్తుంది. మీ వద్ద శక్తివంతమైన ఫోన్ (6 GB+ RAM) ఉంటే, గరిష్ట ఖచ్చితత్వం కోసం దీనిని ఉపయోగించండి."
       }
     },
     {
@@ -1248,7 +1440,13 @@
         "settings_partner_code": "கூட்டாளர் பாதுகாப்பு குறியீடு",
         "settings_device_tier": "AI பாதுகாப்பு இயந்திரம்",
         "settings_telemetry": "அநாமதேய மோசடி பாதுகாப்பு பகிர்வு",
-        "settings_impact": "பாதுகாப்பு தாக்க சுருக்கம்"
+        "settings_impact": "பாதுகாப்பு தாக்க சுருக்கம்",
+        "modal_phishing_warning_title": "மோசடி இணையதள எச்சரிக்கை",
+        "modal_phishing_warning_body": "இது ஒரு மோசடி இணையதளம். இது உங்கள் தனிப்பட்ட தகவல் அல்லது பணத்தைத் திருடக்கூடும்.",
+        "tab_statistics": "புள்ளிவிவரங்கள்",
+        "stats_phishing_blocked": "தடுக்கப்பட்ட பிஷிங் தளங்கள்",
+        "engine_mode_auto": "தானியங்கி பயன்முறை (பரிந்துரைக்கப்பட்டது)",
+        "engine_tier2_manual_warning": "நிலை 2 உள்ளூர் AI மாதிரியை இயக்குகிறது மற்றும் அதிக நினைவகத்தைப் பயன்படுத்துகிறது. உங்களிடம் சக்திவாய்ந்த தொலைபேசி (6 GB+ RAM) இருந்தால், அதிகபட்ச துல்லியத்திற்கு இதைப் பயன்படுத்தவும்."
       }
     },
     {
@@ -1286,7 +1484,13 @@
         "settings_partner_code": "ભાગીદાર સુરક્ષા કોડ",
         "settings_device_tier": "AI સુરક્ષા એન્જિન",
         "settings_telemetry": "અનામી છેતરપિંડી સુરક્ષા શેરિંગ",
-        "settings_impact": "સુરક્ષા પ્રભાવ સારાંશ"
+        "settings_impact": "સુરક્ષા પ્રભાવ સારાંશ",
+        "modal_phishing_warning_title": "છેતરપિંડી વેબસાઇટ ચેતવણી",
+        "modal_phishing_warning_body": "આ એક છેતરપિંડી કરતી વેબસાઇટ છે. તે તમારી અંગત માહિતી અથવા પૈસા ચોરી શકે છે.",
+        "tab_statistics": "આંકડા",
+        "stats_phishing_blocked": "બ્લોક કરેલી ફિશિંગ સાઇટ્સ",
+        "engine_mode_auto": "ઓટો મોડ (ભલામણ કરેલ)",
+        "engine_tier2_manual_warning": "ટિયર 2 સ્થાનિક AI મોડેલ ચલાવે છે અને વધુ મેમરી વાપરે છે. જો તમારી પાસે શક્તિશાળી ફોન (6 GB+ RAM) હોય, તો મહત્તમ ચોકસાઈ માટે તેનો ઉપયોગ કરો."
       }
     },
     {
@@ -1324,7 +1528,13 @@
         "settings_partner_code": "ಪಾಲುದಾರ ರಕ್ಷಣಾ ಕೋಡ್",
         "settings_device_tier": "AI ರಕ್ಷಣಾ ಎಂಜಿನ್",
         "settings_telemetry": "ಅನಾಮಧೇಯ ವಂಚನೆ ರಕ್ಷಣೆ ಹಂಚಿಕೆ",
-        "settings_impact": "ರಕ್ಷಣಾ ಪರಿಣಾಮದ ಸಾರಾಂಶ"
+        "settings_impact": "ರಕ್ಷಣಾ ಪರಿಣಾಮದ ಸಾರಾಂಶ",
+        "modal_phishing_warning_title": "ವಂಚನೆ ವೆಬ್‌ಸೈಟ್ ಎಚ್ಚರಿಕೆ",
+        "modal_phishing_warning_body": "ಇದು ವಂಚನೆಯ ವೆಬ್‌ಸೈಟ್ ಆಗಿದೆ. ಇದು ನಿಮ್ಮ ವೈಯಕ್ತಿಕ ಮಾಹಿತಿ ಅಥವಾ ಹಣವನ್ನು ಕದಿಯಬಹುದು.",
+        "tab_statistics": "ಅಂಕಿಅಂಶಗಳು",
+        "stats_phishing_blocked": "ನಿರ್ಬಂಧಿಸಿದ ಫಿಶಿಂಗ್ ಸೈಟ್‌ಗಳು",
+        "engine_mode_auto": "ಸ್ವಯಂ ಮೋಡ್ (ಶಿಫಾರಸು ಮಾಡಲಾಗಿದೆ)",
+        "engine_tier2_manual_warning": "ಟಿಯರ್ 2 ಸ್ಥಳೀಯ AI ಮಾದರಿಯನ್ನು ಚಲಾಯಿಸುತ್ತದೆ ಮತ್ತು ಹೆಚ್ಚು ಮೆಮೊರಿಯನ್ನು ಬಳಸುತ್ತದೆ. ನಿಮ್ಮ ಬಳಿ ಶಕ್ತಿಶಾಲಿ ಫೋನ್ (6 GB+ RAM) ಇದ್ದರೆ, ಗರಿಷ್ಠ ನಿಖರತೆಗಾಗಿ ಇದನ್ನು ಬಳಸಿ."
       }
     },
     {
@@ -1362,7 +1572,13 @@
         "settings_partner_code": "പങ്കാളി സുരക്ഷാ കോഡ്",
         "settings_device_tier": "AI സുരക്ഷാ എഞ്ചിൻ",
         "settings_telemetry": "അജ്ഞാത തട്ടിപ്പ് സുരക്ഷാ പങ്കിടൽ",
-        "settings_impact": "സുരക്ഷാ ഫല സംഗ്രഹം"
+        "settings_impact": "സുരക്ഷാ ഫല സംഗ്രഹം",
+        "modal_phishing_warning_title": "വഞ്ചനാപരമായ വെബ്സൈറ്റ് മുന്നറിയിപ്പ്",
+        "modal_phishing_warning_body": "ഇതൊരു തട്ടിപ്പ് വെബ്സൈറ്റാണ്. ഇത് നിങ്ങളുടെ സ്വകാര്യ വിവരങ്ങളോ പണമോ മോഷ്ടിച്ചേക്കാം.",
+        "tab_statistics": "സ്ഥിതിവിവരക്കണക്കുകൾ",
+        "stats_phishing_blocked": "തടഞ്ഞ ഫിഷിംഗ് സൈറ്റുകൾ",
+        "engine_mode_auto": "ഓട്ടോ മോഡ് (ശുപാർശ ചെയ്യുന്നത്)",
+        "engine_tier2_manual_warning": "ടയർ 2 ലോക്കൽ AI മോഡൽ പ്രവർത്തിപ്പിക്കുകയും കൂടുതൽ മെമ്മറി ഉപയോഗിക്കുകയും ചെയ്യുന്നു. നിങ്ങൾക്ക് ശക്തമായ ഫോൺ (6 GB+ RAM) ഉണ്ടെങ്കിൽ, പരമാവധി കൃത്യതയ്ക്കായി ഇത് ഉപയോഗിക്കുക."
       }
     },
     {
@@ -1400,7 +1616,13 @@
         "settings_partner_code": "ସହଭାଗୀ ସୁରକ୍ଷା କୋଡ୍",
         "settings_device_tier": "AI ସୁରକ୍ଷା ଇଞ୍ଜିନ୍",
         "settings_telemetry": "ଅଜ୍ଞାତ ଠକାମି ସୁରକ୍ଷା ଅଂଶୀଦାର",
-        "settings_impact": "ସୁରକ୍ଷା ପ୍ରଭାବ ସାରାଂଶ"
+        "settings_impact": "ସୁରକ୍ଷା ପ୍ରଭାବ ସାରାଂଶ",
+        "modal_phishing_warning_title": "ଠକେଇ ୱେବସାଇଟ୍ ଚେତାବନୀ",
+        "modal_phishing_warning_body": "ଏହା ଏକ ଠକେଇ ୱେବସାଇଟ୍ ଅଟେ। ଏହା ଆପଣଙ୍କର ବ୍ୟକ୍ତିଗତ ତଥ୍ୟ କିମ୍ବା ଟଙ୍କା ଚୋରି କରିପାରେ।",
+        "tab_statistics": "ପରିସଂଖ୍ୟାନ",
+        "stats_phishing_blocked": "ବ୍ଲକ୍ ହୋଇଥିବା ଫିଶିଂ ସାଇଟ୍",
+        "engine_mode_auto": "ଅଟୋ ମୋଡ୍ (ସୁପାରିଶ)",
+        "engine_tier2_manual_warning": "ଟିଅର୍ 2 ସ୍ଥାନୀୟ AI ମଡେଲ୍ ଚଲାଏ ଏବଂ ଅଧିକ ମେମୋରୀ ବ୍ୟବହାର କରେ। ଯଦି ଆପଣଙ୍କ ପାଖରେ ଶକ୍ତିଶାଳୀ ଫୋନ୍ (6 GB+ RAM) ଅଛି, ସର୍ବାଧିକ ସଠିକତା ପାଇଁ ଏହାକୁ ବ୍ୟବହାର କରନ୍ତୁ।"
       }
     },
     {
@@ -1438,7 +1660,13 @@
         "settings_partner_code": "অংশীদাৰ সুৰক্ষা ক'ড",
         "settings_device_tier": "AI সুৰক্ষা ইঞ্জিন",
         "settings_telemetry": "বেনামী প্ৰৱঞ্চনা সুৰক্ষা ভাগ-বতৰা",
-        "settings_impact": "সুৰক্ষা প্ৰভাৱৰ সাৰাংশ"
+        "settings_impact": "সুৰক্ষা প্ৰভাৱৰ সাৰাংশ",
+        "modal_phishing_warning_title": "প্ৰতাৰণা ৱেবছাইট সতৰ্কবাণী",
+        "modal_phishing_warning_body": "এইটো এটা প্ৰতাৰণামূলক ৱেবছাইট। ই আপোনাৰ ব্যক্তিগত তথ্য বা ধন চুৰি কৰিব পাৰে।",
+        "tab_statistics": "পৰিসংখ্যা",
+        "stats_phishing_blocked": "ব্লক কৰা ফিশ্বিং ছাইট",
+        "engine_mode_auto": "অটো ম'ড (পৰামৰ্শিত)",
+        "engine_tier2_manual_warning": "টিয়েৰ ২-এ স্থানীয় AI মডেল চলায় আৰু অধিক মেমৰি ব্যৱহাৰ কৰে। আপোনাৰ শক্তিশালী ফোন (6 GB+ RAM) থাকিলে সৰ্বাধিক সঠিকতাৰ বাবে ইয়াক ব্যৱহাৰ কৰক।"
       }
     },
     {
@@ -1476,7 +1704,13 @@
         "settings_partner_code": "साझेदार सुरक्षा कोड",
         "settings_device_tier": "AI सुरक्षा इन्जिन",
         "settings_telemetry": "अनाम ठगी सुरक्षा साझेदारी",
-        "settings_impact": "सुरक्षा प्रभाव सारांश"
+        "settings_impact": "सुरक्षा प्रभाव सारांश",
+        "modal_phishing_warning_title": "ठगी वेबसाइट चेतावनी",
+        "modal_phishing_warning_body": "यो एउटा ठगी वेबसाइट हो। यसले तपाईंको व्यक्तिगत जानकारी वा पैसा चोर्न सक्छ।",
+        "tab_statistics": "तथ्याङ्क",
+        "stats_phishing_blocked": "रोकिएका फिसिङ साइटहरू",
+        "engine_mode_auto": "अटो मोड (सिफारिस गरिएको)",
+        "engine_tier2_manual_warning": "टियर २ ले स्थानीय AI मोडेल चलाउँछ र बढी मेमोरी प्रयोग गर्छ। यदि तपाईंसँग शक्तिशाली फोन (6 GB+ RAM) छ भने, अधिकतम शुद्धताका लागि यो प्रयोग गर्नुहोस्।"
       }
     },
     {
@@ -1514,7 +1748,13 @@
         "settings_partner_code": "හවුල්කරු ආරක්ෂක කේතය",
         "settings_device_tier": "AI ආරක්ෂණ එන්ජිම",
         "settings_telemetry": "නිර්නාමික වංචා ආරක්ෂණ බෙදාගැනීම",
-        "settings_impact": "ආරක්ෂණ බලපෑම් සාරාංශය"
+        "settings_impact": "ආරක්ෂණ බලපෑම් සාරාංශය",
+        "modal_phishing_warning_title": "වංචනික වෙබ් අඩවි අනතුරු ඇඟවීම",
+        "modal_phishing_warning_body": "මෙය වංචනික වෙබ් අඩවියකි. එය ඔබගේ පුද්ගලික තොරතුරු හෝ මුදල් සොරකම් කළ හැකිය.",
+        "tab_statistics": "සංඛ්‍යාලේඛන",
+        "stats_phishing_blocked": "අවහිර කළ තතුබෑම් අඩවි",
+        "engine_mode_auto": "ස්වයංක්‍රීය ප්‍රකාරය (නිර්දේශිත)",
+        "engine_tier2_manual_warning": "2 වන මට්ටම දේශීය AI මාදිලියක් ක්‍රියාත්මක කරන අතර වැඩි මතකයක් භාවිතා කරයි. ඔබ සතුව ප්‍රබල දුරකථනයක් (6 GB+ RAM) තිබේ නම්, උපරිම නිරවද්‍යතාව සඳහා එය භාවිතා කරන්න."
       }
     },
     {
@@ -1552,7 +1792,13 @@
         "settings_partner_code": "साझीदार सुरक्षा कोड",
         "settings_device_tier": "AI सुरक्षा इंजन",
         "settings_telemetry": "बेनाम धोखाधड़ी सुरक्षा साझाकरण",
-        "settings_impact": "सुरक्षा असर के सारांश"
+        "settings_impact": "सुरक्षा असर के सारांश",
+        "modal_phishing_warning_title": "धोखाधड़ी वेबसाइट चेतावनी",
+        "modal_phishing_warning_body": "ई एगो धोखाधड़ी वाला वेबसाइट ह। ई राउर निजी जानकारी भा पईसा चोरा सकेला।",
+        "tab_statistics": "आँकड़ा",
+        "stats_phishing_blocked": "ब्लॉक कइल फिशिंग साइट",
+        "engine_mode_auto": "ऑटो मोड (सुझावल)",
+        "engine_tier2_manual_warning": "टियर 2 लोकल AI मॉडल चलावेला आ बेसी मेमोरी लेला। अगर रउआ लगे बढ़िया फोन (6 GB+ RAM) बा, त सबसे सटीक नतीजा खातिर एकर इस्तेमाल करीं।"
       }
     },
     {
@@ -1590,7 +1836,13 @@
         "settings_partner_code": "सहयोगी सुरक्षा कोड",
         "settings_device_tier": "AI सुरक्षा इंजन",
         "settings_telemetry": "अनाम ठगी सुरक्षा साझाकरण",
-        "settings_impact": "सुरक्षा प्रभाव सारांश"
+        "settings_impact": "सुरक्षा प्रभाव सारांश",
+        "modal_phishing_warning_title": "ठगी वेबसाइट चेतावनी",
+        "modal_phishing_warning_body": "ई एकटा ठगी वेबसाइट अछि। ई अहाँक व्यक्तिगत जानकारी वा पैसा चोरा सकैत अछि।",
+        "tab_statistics": "आँकड़ा",
+        "stats_phishing_blocked": "रोकल गेल फिशिंग साइट",
+        "engine_mode_auto": "ऑटो मोड (अनुशंसित)",
+        "engine_tier2_manual_warning": "टियर 2 स्थानीय AI मॉडल चलबैत अछि आ बेसी मेमोरी उपयोग करैत अछि। जँ अहाँ लग शक्तिशाली फोन (6 GB+ RAM) अछि, तँ अधिकतम सटीकता लेल एकर उपयोग करू।"
       }
     },
     {
@@ -1628,7 +1880,13 @@
         "settings_partner_code": "भागीदार सुरक्षा कोड",
         "settings_device_tier": "AI सुरक्षा इंजिन",
         "settings_telemetry": "अनामिक फटवणूक सुरक्षा वांटप",
-        "settings_impact": "सुरक्षा परिणाम सारांश"
+        "settings_impact": "सुरक्षा परिणाम सारांश",
+        "modal_phishing_warning_title": "फसवणूक वॅबसायट शिटकावणी",
+        "modal_phishing_warning_body": "ही एक फसवणूक करपी वॅबसायट आसा. ती तुमची वैयक्तिक म्हायती वा पयशे चोरूं शकता.",
+        "tab_statistics": "आकडेवारी",
+        "stats_phishing_blocked": "अडायिल्ल्यो फिशिंग सायटी",
+        "engine_mode_auto": "ऑटो मोड (शिफारस केल्लो)",
+        "engine_tier2_manual_warning": "टियर 2 थळावें AI मॉडेल चलयता आनी चड मेमरी वापरता. तुमच्याकडेन बळिश्ट फोन (6 GB+ RAM) आसल्यार, चडांत चड अचूकतायेखातीर ताचो वापर करात."
       }
     },
     {
@@ -1666,7 +1924,13 @@
         "settings_partner_code": "साझीदार सुरक्षा कोड",
         "settings_device_tier": "AI सुरक्षा इंजन",
         "settings_telemetry": "गुमनाम ठगी सुरक्षा सांझाकरण",
-        "settings_impact": "सुरक्षा असर दा सार"
+        "settings_impact": "सुरक्षा असर दा सार",
+        "modal_phishing_warning_title": "धोखाधड़ी वेबसाइट चेतावनी",
+        "modal_phishing_warning_body": "एह् इक धोखाधड़ी आह्ली वेबसाइट ऐ। एह् तुंदी निजी जानकारी जां पैसे चोरी करी सकदी ऐ।",
+        "tab_statistics": "आंकड़े",
+        "stats_phishing_blocked": "ब्लॉक कीतियां फिशिंग साइटां",
+        "engine_mode_auto": "ऑटो मोड (सिफारश)",
+        "engine_tier2_manual_warning": "टियर 2 स्थानीय AI मॉडल चलांदा ऐ ते मती मेमोरी इस्तेमाल करदा ऐ। जे तुंदे कोल ताकतवर फोन (6 GB+ RAM) ऐ, तां सबतूं मती सटीकता लेई इसदा इस्तेमाल करो।"
       }
     },
     {
@@ -1704,7 +1968,13 @@
         "settings_partner_code": "सहभागि-सुरक्षा-कूटः",
         "settings_device_tier": "AI-सुरक्षा-यन्त्रम्",
         "settings_telemetry": "अनाम-वञ्चनसुरक्षा-सहभाजनम्",
-        "settings_impact": "सुरक्षाप्रभाव-सारांशः"
+        "settings_impact": "सुरक्षाप्रभाव-सारांशः",
+        "modal_phishing_warning_title": "कपटजालस्थलसचेतना",
+        "modal_phishing_warning_body": "एतत् कपटजालस्थलम् अस्ति। एतत् भवतः वैयक्तिकसूचनां धनं वा चोरयितुं शक्नोति।",
+        "tab_statistics": "सांख्यिकी",
+        "stats_phishing_blocked": "अवरुद्धानि कपटजालस्थलानि",
+        "engine_mode_auto": "स्वचालितप्रकारः (अनुशंसितः)",
+        "engine_tier2_manual_warning": "द्वितीयस्तरः स्थानीयम् AI प्रतिरूपं चालयति अधिकां स्मृतिं च उपयुङ्क्ते। यदि भवतः समीपे शक्तिशाली दूरवाणी (6 GB+ RAM) अस्ति, तर्हि परमायै सटीकतायै एतत् उपयुज्यताम्।"
       }
     },
     {
@@ -1742,7 +2012,13 @@
         "settings_partner_code": "ꯃꯔꯨꯞ ꯉꯥꯛ-ꯁꯦꯟꯕꯥ ꯀꯣꯗ",
         "settings_device_tier": "AI ꯉꯥꯛ-ꯁꯦꯟꯕꯥ ꯏꯟꯖꯤꯟ",
         "settings_telemetry": "ꯃꯃꯤꯡ ꯈꯪꯗꯕꯥ ꯅꯝꯊꯥꯛ ꯉꯥꯛ-ꯁꯦꯟꯕꯥ ꯁꯦꯌꯔ",
-        "settings_impact": "ꯉꯥꯛ-ꯁꯦꯟꯕꯒꯤ ꯃꯍꯩ ꯁꯝꯂꯞꯄꯥ"
+        "settings_impact": "ꯉꯥꯛ-ꯁꯦꯟꯕꯒꯤ ꯃꯍꯩ ꯁꯝꯂꯞꯄꯥ",
+        "modal_phishing_warning_title": "ꯅꯝꯊꯥꯛ ꯋꯦꯕꯁꯥꯏꯠ ꯆꯦꯛꯁꯤꯟꯋꯥ",
+        "modal_phishing_warning_body": "ꯃꯁꯤ ꯅꯝꯊꯥꯛ ꯋꯦꯕꯁꯥꯏꯠ ꯑꯃꯅꯤ꯫ ꯃꯁꯤꯅꯥ ꯅꯍꯥꯛꯀꯤ ꯂꯅꯥꯏꯒꯤ ꯏ-ꯄꯥꯎ ꯅꯠꯇ꯭ꯔꯒꯥ ꯁꯦꯜ ꯍꯨꯔꯥꯟꯕꯥ ꯌꯥꯏ꯫",
+        "tab_statistics": "ꯆꯥꯡꯗꯝꯅꯕꯥ ꯃꯁꯤꯡ",
+        "stats_phishing_blocked": "ꯊꯤꯡꯖꯤꯟꯈ꯭ꯔꯕꯥ ꯐꯤꯁꯤꯡ ꯁꯥꯏꯠꯁꯤꯡ",
+        "engine_mode_auto": "ꯑꯣꯇꯣ ꯃꯣꯗ (ꯔꯤꯀꯃꯦꯟꯗ ꯇꯧꯔꯕꯥ)",
+        "engine_tier2_manual_warning": "ꯇꯤꯌꯔ ꯲ ꯅꯥ ꯂꯣꯀꯦꯜ AI ꯃꯣꯗꯦꯜ ꯆꯂꯥꯏ ꯑꯃꯁꯨꯡ ꯃꯦꯃꯣꯔꯤ ꯍꯦꯟꯅꯥ ꯁꯤꯖꯤꯟꯅꯩ꯫ ꯅꯍꯥꯛꯀꯤ ꯃꯄꯥꯡꯒꯜ ꯀꯟꯕꯥ ꯐꯣꯟ (6 GB+ RAM) ꯂꯩꯔꯕꯗꯤ ꯈ꯭ꯋꯥꯏꯗꯒꯤ ꯆꯨꯝꯕꯒꯤꯗꯃꯛ ꯃꯁꯤ ꯁꯤꯖꯤꯟꯅꯧ꯫"
       }
     },
     {
@@ -1780,7 +2056,13 @@
         "settings_partner_code": "Ṭanrualpui Vênhimna Code",
         "settings_device_tier": "AI Vênhimna Khawl",
         "settings_telemetry": "Hming Tarlang Loa Inbumna Vênhim Inṭawmna",
-        "settings_impact": "Vênhimna Rahchhuah Khaikhawmna"
+        "settings_impact": "Vênhimna Rahchhuah Khaikhawmna",
+        "modal_phishing_warning_title": "Website Bumhmang Vaukhanna",
+        "modal_phishing_warning_body": "Hei hi website bumhmang a ni. I mimal chanchin emaw i pawisa emaw a ru thei.",
+        "tab_statistics": "Chhinchhiahna",
+        "stats_phishing_blocked": "Phishing Site Dan Tatte",
+        "engine_mode_auto": "Auto Mode (Rawtpui)",
+        "engine_tier2_manual_warning": "Tier 2 chuan tualchhung AI model a hmang a, memory a heh zawk. Phone chak (6 GB+ RAM) i neih chuan, a dik ber nan hmang ang che."
       }
     },
     {
@@ -1818,7 +2100,13 @@
         "settings_partner_code": "ᱜᱟᱛᱮ ᱨᱩᱠᱷᱤᱭᱟᱹ ᱠᱚᱰ",
         "settings_device_tier": "AI ᱨᱩᱠᱷᱤᱭᱟᱹ ᱤᱧᱡᱤᱱ",
         "settings_telemetry": "ᱧᱩᱛᱩᱢ ᱵᱟᱝ ᱩᱫᱩᱜ ᱮᱲᱮ ᱨᱩᱠᱷᱤᱭᱟᱹ ᱦᱟᱹᱴᱤᱧ",
-        "settings_impact": "ᱨᱩᱠᱷᱤᱭᱟᱹ ᱚᱨᱡᱚ ᱥᱟᱨᱟᱝᱥᱚ"
+        "settings_impact": "ᱨᱩᱠᱷᱤᱭᱟᱹ ᱚᱨᱡᱚ ᱥᱟᱨᱟᱝᱥᱚ",
+        "modal_phishing_warning_title": "ᱮᱲᱮ ᱣᱮᱵᱽᱥᱟᱭᱤᱴ ᱪᱮᱛᱟᱣᱱᱤ",
+        "modal_phishing_warning_body": "ᱱᱚᱣᱟ ᱫᱚ ᱢᱤᱫ ᱮᱲᱮ ᱣᱮᱵᱽᱥᱟᱭᱤᱴ ᱠᱟᱱᱟ ᱾ ᱱᱚᱣᱟ ᱫᱚ ᱟᱢᱟᱜ ᱱᱤᱡᱮᱨᱟᱜ ᱠᱷᱚᱵᱚᱨ ᱥᱮ ᱴᱟᱠᱟ ᱠᱚ ᱠᱩᱢᱵᱽᱲᱩ ᱫᱟᱲᱮᱭᱟᱜᱼᱟ ᱾",
+        "tab_statistics": "ᱞᱮᱠᱷᱟᱡᱚᱠᱷᱟ",
+        "stats_phishing_blocked": "ᱟᱴᱠᱟᱣ ᱟᱠᱟᱱ ᱯᱷᱤᱥᱤᱝ ᱥᱟᱭᱤᱴ ᱠᱚ",
+        "engine_mode_auto": "ᱚᱴᱚ ᱢᱚᱰ (ᱥᱩᱯᱟᱨᱤᱥ)",
+        "engine_tier2_manual_warning": "ᱴᱤᱭᱟᱨ 2 ᱫᱚ ᱞᱚᱠᱟᱞ AI ᱢᱚᱰᱮᱞ ᱮ ᱪᱟᱞᱟᱣᱟ ᱟᱨ ᱰᱷᱮᱨ ᱢᱮᱢᱚᱨᱤ ᱵᱮᱵᱷᱟᱨᱟ ᱾ ᱡᱩᱫᱤ ᱟᱢ ᱴᱷᱮᱱ ᱫᱟᱲᱮᱭᱟᱱ ᱯᱷᱚᱱ (6 GB+ RAM) ᱢᱮᱱᱟᱜᱼᱟ, ᱡᱚᱛᱚ ᱠᱷᱚᱱ ᱴᱷᱤᱠ ᱞᱟᱹᱜᱤᱫ ᱱᱚᱣᱟ ᱵᱮᱵᱷᱟᱨ ᱢᱮ ᱾"
       }
     },
     {
@@ -1856,7 +2144,13 @@
         "settings_partner_code": "رمز حماية الشريك",
         "settings_device_tier": "محرك الحماية بالذكاء الاصطناعي",
         "settings_telemetry": "مشاركة بيانات الحماية من الاحتيال بشكل مجهول",
-        "settings_impact": "ملخص أثر الحماية"
+        "settings_impact": "ملخص أثر الحماية",
+        "modal_phishing_warning_title": "تحذير من موقع احتيالي",
+        "modal_phishing_warning_body": "هذا موقع احتيالي. قد يسرق معلوماتك الشخصية أو أموالك.",
+        "tab_statistics": "الإحصاءات",
+        "stats_phishing_blocked": "مواقع التصيّد المحظورة",
+        "engine_mode_auto": "الوضع التلقائي (مُوصى به)",
+        "engine_tier2_manual_warning": "يعمل المستوى 2 بنموذج ذكاء اصطناعي محلي ويستخدم ذاكرة أكبر. إذا كان لديك هاتف قوي (ذاكرة 6 غيغابايت فأكثر)، يُنصح باستخدامه للحصول على أعلى دقة."
       }
     },
     {
@@ -1894,7 +2188,13 @@
         "settings_partner_code": "קוד הגנה של שותף",
         "settings_device_tier": "מנוע הגנת AI",
         "settings_telemetry": "שיתוף אנונימי להגנה מפני הונאות",
-        "settings_impact": "סיכום השפעת ההגנה"
+        "settings_impact": "סיכום השפעת ההגנה",
+        "modal_phishing_warning_title": "אזהרת אתר הונאה",
+        "modal_phishing_warning_body": "זהו אתר הונאה. הוא עלול לגנוב את המידע האישי או הכסף שלך.",
+        "tab_statistics": "סטטיסטיקה",
+        "stats_phishing_blocked": "אתרי דיוג שנחסמו",
+        "engine_mode_auto": "מצב אוטומטי (מומלץ)",
+        "engine_tier2_manual_warning": "רמה 2 מריצה מודל AI מקומי וצורכת יותר זיכרון. אם יש לך טלפון חזק (6 GB RAM ומעלה), מומלץ להשתמש בה לדיוק מרבי."
       }
     },
     {
@@ -1932,7 +2232,13 @@
         "settings_partner_code": "شراکت دار تحفظ کوڈ",
         "settings_device_tier": "AI تحفظ انجن",
         "settings_telemetry": "گمنام دھوکہ دہی سے بچاؤ کی شراکت",
-        "settings_impact": "تحفظ کے اثرات کا خلاصہ"
+        "settings_impact": "تحفظ کے اثرات کا خلاصہ",
+        "modal_phishing_warning_title": "دھوکہ دہی ویب سائٹ کی وارننگ",
+        "modal_phishing_warning_body": "یہ ایک دھوکہ دہی والی ویب سائٹ ہے۔ یہ آپ کی ذاتی معلومات یا رقم چرا سکتی ہے۔",
+        "tab_statistics": "اعداد و شمار",
+        "stats_phishing_blocked": "بلاک کردہ فشنگ سائٹس",
+        "engine_mode_auto": "آٹو موڈ (تجویز کردہ)",
+        "engine_tier2_manual_warning": "ٹیئر 2 مقامی AI ماڈل چلاتا ہے اور زیادہ میموری استعمال کرتا ہے۔ اگر آپ کے پاس طاقتور فون (6 GB+ RAM) ہے تو زیادہ سے زیادہ درستگی کے لیے اسے استعمال کریں۔"
       }
     },
     {
@@ -1970,7 +2276,13 @@
         "settings_partner_code": "کد محافظت شریک",
         "settings_device_tier": "موتور محافظت هوش مصنوعی",
         "settings_telemetry": "اشتراک‌گذاری ناشناس داده‌های ضدکلاهبرداری",
-        "settings_impact": "خلاصه اثر محافظت"
+        "settings_impact": "خلاصه اثر محافظت",
+        "modal_phishing_warning_title": "هشدار وب‌سایت کلاهبرداری",
+        "modal_phishing_warning_body": "این یک وب‌سایت کلاهبرداری است. ممکن است اطلاعات شخصی یا پول شما را سرقت کند.",
+        "tab_statistics": "آمار",
+        "stats_phishing_blocked": "سایت‌های فیشینگ مسدودشده",
+        "engine_mode_auto": "حالت خودکار (توصیه‌شده)",
+        "engine_tier2_manual_warning": "سطح ۲ یک مدل هوش مصنوعی محلی اجرا می‌کند و حافظه بیشتری مصرف می‌کند. اگر گوشی قدرتمندی دارید (۶ گیگابایت رم یا بیشتر)، برای بیشترین دقت از آن استفاده کنید."
       }
     },
     {
@@ -2008,7 +2320,13 @@
         "settings_partner_code": "د ملګري د ساتنې کوډ",
         "settings_device_tier": "د AI ساتنې انجن",
         "settings_telemetry": "د درغلۍ مخنیوي بې‌نومه شریکول",
-        "settings_impact": "د ساتنې اغېزې لنډیز"
+        "settings_impact": "د ساتنې اغېزې لنډیز",
+        "modal_phishing_warning_title": "د درغلۍ وېبپاڼې خبرداری",
+        "modal_phishing_warning_body": "دا یوه درغلۍ وېبپاڼه ده. دا ستاسو شخصي معلومات یا پیسې غلا کولی شي.",
+        "tab_statistics": "احصایې",
+        "stats_phishing_blocked": "بندې شوې فشنگ پاڼې",
+        "engine_mode_auto": "اتومات حالت (وړاندیز شوی)",
+        "engine_tier2_manual_warning": "دویمه کچه سیمه‌ییز AI ماډل چلوي او ډېره حافظه کاروي. که تاسو پیاوړی موبایل (6 GB+ RAM) لرئ، د اعظمي دقت لپاره یې وکاروئ."
       }
     },
     {
@@ -2046,7 +2364,13 @@
         "settings_partner_code": "ڀائيوار تحفظ ڪوڊ",
         "settings_device_tier": "AI تحفظ انجن",
         "settings_telemetry": "گمنام دوکي کان بچاءُ جي شيئرنگ",
-        "settings_impact": "تحفظ اثر جو خلاصو"
+        "settings_impact": "تحفظ اثر جو خلاصو",
+        "modal_phishing_warning_title": "فريب ويب سائيٽ خبرداري",
+        "modal_phishing_warning_body": "هي هڪ فريب ويب سائيٽ آهي. اها توهان جي ذاتي معلومات يا پئسا چوري ڪري سگهي ٿي.",
+        "tab_statistics": "انگ اکر",
+        "stats_phishing_blocked": "بلاڪ ڪيل فشنگ سائيٽون",
+        "engine_mode_auto": "آٽو موڊ (تجويز ڪيل)",
+        "engine_tier2_manual_warning": "ٽيئر 2 مقامي AI ماڊل هلائي ٿو ۽ وڌيڪ ميموري استعمال ڪري ٿو. جيڪڏهن توهان وٽ طاقتور فون (6 GB+ RAM) آهي، ته وڌ ۾ وڌ درستگي لاءِ اهو استعمال ڪريو."
       }
     },
     {
@@ -2084,7 +2408,13 @@
         "settings_partner_code": "ھەمكارلاشقۇچى قوغداش كودى",
         "settings_device_tier": "AI قوغداش ماتورى",
         "settings_telemetry": "نامسىز ئالدامچىلىق قوغداش ھەمبەھىرلەش",
-        "settings_impact": "قوغداش ئۈنۈمى خۇلاسىسى"
+        "settings_impact": "قوغداش ئۈنۈمى خۇلاسىسى",
+        "modal_phishing_warning_title": "ئالدامچىلىق تور بېتى ئاگاھلاندۇرۇشى",
+        "modal_phishing_warning_body": "بۇ بىر ئالدامچىلىق تور بېتى. ئۇ شەخسىي ئۇچۇرىڭىزنى ياكى پۇلىڭىزنى ئوغرىلىشى مۇمكىن.",
+        "tab_statistics": "ئىستاتىستىكا",
+        "stats_phishing_blocked": "توسۇلغان بېلىقچىلىق تور بېكەتلىرى",
+        "engine_mode_auto": "ئاپتوماتىك ھالەت (تەۋسىيە قىلىنىدۇ)",
+        "engine_tier2_manual_warning": "2-دەرىجە يەرلىك AI مودېلىنى ئىجرا قىلىدۇ ۋە كۆپرەك ئىچكى ساقلىغۇچ ئىشلىتىدۇ. ئەگەر كۈچلۈك تېلېفونىڭىز (6 GB+ RAM) بولسا، ئەڭ يۇقىرى توغرىلىق ئۈچۈن ئىشلىتىڭ."
       }
     },
     {
@@ -2122,7 +2452,13 @@
         "settings_partner_code": "کۆدی پاراستنی هاوبەش",
         "settings_device_tier": "ماتۆڕی پاراستنی AI",
         "settings_telemetry": "هاوبەشکردنی نەناسراوی پاراستن لە فێڵبازی",
-        "settings_impact": "کورتەی کاریگەری پاراستن"
+        "settings_impact": "کورتەی کاریگەری پاراستن",
+        "modal_phishing_warning_title": "ئاگادارکردنەوەی ماڵپەڕی ساختەکاری",
+        "modal_phishing_warning_body": "ئەمە ماڵپەڕێکی ساختەکارییە. لەوانەیە زانیاری کەسی یان پارەکانت بدزێت.",
+        "tab_statistics": "ئامارەکان",
+        "stats_phishing_blocked": "ماڵپەڕە فیشینگە بلۆککراوەکان",
+        "engine_mode_auto": "دۆخی خۆکار (پێشنیارکراو)",
+        "engine_tier2_manual_warning": "ئاستی ٢ مۆدێلێکی AI ناوخۆیی کارپێدەکات و بیرگەی زیاتر بەکاردەهێنێت. ئەگەر مۆبایلێکی بەهێزت هەیە (6 GB+ RAM)، بۆ بەرزترین وردی بەکاریبهێنە."
       }
     },
     {
@@ -2160,7 +2496,13 @@
         "settings_partner_code": "פּאַרטנער שוץ-קאָד",
         "settings_device_tier": "AI שוץ-מאָטאָר",
         "settings_telemetry": "אַנאָנימע שווינדל-שוץ טיילונג",
-        "settings_impact": "שוץ-ווירקונג קיצור"
+        "settings_impact": "שוץ-ווירקונג קיצור",
+        "modal_phishing_warning_title": "שווינדל־וועבזײַט ווארענונג",
+        "modal_phishing_warning_body": "דאָס איז אַ שווינדל־וועבזײַט. עס קען גנבענען אײַערע פּערזענלעכע אינפֿאָרמאַציע אָדער געלט.",
+        "tab_statistics": "סטאַטיסטיק",
+        "stats_phishing_blocked": "בלאָקירטע פֿישינג־זײַטן",
+        "engine_mode_auto": "אויטאָ־מאָדע (רעקאָמענדירט)",
+        "engine_tier2_manual_warning": "מדרגה 2 פֿירט אויס אַ לאָקאַלן AI מאָדעל און ניצט מער זכּרון. אויב איר האָט אַ שטאַרקן טעלעפֿאָן (6 GB+ RAM), ניצט עס פֿאַר מאַקסימאַלער גענויקייט."
       }
     },
     {
@@ -2198,7 +2540,13 @@
         "settings_partner_code": "ބައިވެރިޔާގެ ރައްކާތެރިކަމުގެ ކޯޑު",
         "settings_device_tier": "AI ރައްކާތެރިކަމުގެ އިންޖީނު",
         "settings_telemetry": "ނަން ނޭނގޭގޮތަށް މަކަރު ހުއްޓުވުމުގެ މައުލޫމާތު ހިއްސާކުރުން",
-        "settings_impact": "ރައްކާތެރިކަމުގެ ނަތީޖާ ޚުލާސާ"
+        "settings_impact": "ރައްކާތެރިކަމުގެ ނަތީޖާ ޚުލާސާ",
+        "modal_phishing_warning_title": "މަކަރުވެރި ވެބްސައިޓްގެ އިންޒާރު",
+        "modal_phishing_warning_body": "މިއީ މަކަރުވެރި ވެބްސައިޓެކެވެ. މީގެ ސަބަބުން ތިބާގެ ޒާތީ މައުލޫމާތު ނުވަތަ ފައިސާ ވަގަށް ނެގިދާނެއެވެ.",
+        "tab_statistics": "ތަފާސްހިސާބު",
+        "stats_phishing_blocked": "ބްލޮކްކުރެވުނު ފިޝިންގ ސައިޓްތައް",
+        "engine_mode_auto": "އޮޓޯ މޯޑް (ލަފާދެވޭ)",
+        "engine_tier2_manual_warning": "ޓިއަރ 2 ގައި ލޯކަލް AI މޮޑެލްއެއް ހިންގާތީ އިތުރު މެމޮރީ ބޭނުންވާނެއެވެ. ބާރުގަދަ ފޯނެއް (6 GB+ RAM) ވާނަމަ، އެންމެ މަތީ ސައްޙަކަމަށްޓަކައި މިއީ ބޭނުންކުރުން ރަނގަޅު ގޮތެކެވެ."
       }
     },
     {
@@ -2236,7 +2584,13 @@
         "settings_partner_code": "شریک حفاظت کوڈ",
         "settings_device_tier": "AI حفاظت انجن",
         "settings_telemetry": "گمنام دھوکہ بچاوُک اشتراک",
-        "settings_impact": "حفاظت اثرُک خلاصہ"
+        "settings_impact": "حفاظت اثرُک خلاصہ",
+        "modal_phishing_warning_title": "دھوکہ دہی ویب سایٹٕچ خبردٲری",
+        "modal_phishing_warning_body": "یہِ چھِ اَکھ دھوکہ دہی ویب سایٹ۔ یہِ ہیکہِ تُہٕنز ذٲتی مولوٗمات یا پونسہٕ ژوٗرِ نِتھ۔",
+        "tab_statistics": "شمارِیات",
+        "stats_phishing_blocked": "بند کرنہٕ آمژٕ فشنگ سایٹہٕ",
+        "engine_mode_auto": "آٹو موڈ (تجویز شُدٕ)",
+        "engine_tier2_manual_warning": "ٹیئر 2 چھُ مقٲمی AI ماڈل چلاوان تہٕ زیٛادٕ میموری اِستعمال کران۔ اگر تُہِس نِش طاقتور فون (6 GB+ RAM) چھُ، تیلہِ کٔرِو یہِ زیٛادٕ درستگی خٲطرٕ اِستعمال۔"
       }
     },
     {
@@ -2274,7 +2628,13 @@
         "settings_partner_code": "کود محافظت همکار",
         "settings_device_tier": "ماشین محافظت AI",
         "settings_telemetry": "اشتراک‌گذاری بی‌نام محافظت ضد فریبکاری",
-        "settings_impact": "خلاصه نتیجه محافظت"
+        "settings_impact": "خلاصه نتیجه محافظت",
+        "modal_phishing_warning_title": "هشدار وب‌سایت فریبکاری",
+        "modal_phishing_warning_body": "این یک وب‌سایت فریبکاری است. ممکن است معلومات شخصی یا پول شما را بدزدد.",
+        "tab_statistics": "احصائیه",
+        "stats_phishing_blocked": "سایت‌های فیشینگ مسدودشده",
+        "engine_mode_auto": "حالت خودکار (توصیه‌شده)",
+        "engine_tier2_manual_warning": "سطح ۲ یک مدل هوش مصنوعی محلی را اجرا می‌کند و حافظه بیشتری مصرف می‌کند. اگر تیلفون قدرتمندی دارید (6 GB+ RAM)، برای بالاترین دقت از آن استفاده کنید."
       }
     },
     {
@@ -2312,7 +2672,13 @@
         "settings_partner_code": "Koda Parastinê ya Hevkar",
         "settings_device_tier": "Motora Parastina AI",
         "settings_telemetry": "Parvekirina Bênav a Parastina Xapandinê",
-        "settings_impact": "Kurteya Bandora Parastinê"
+        "settings_impact": "Kurteya Bandora Parastinê",
+        "modal_phishing_warning_title": "Hişyariya Malpera Xapandinê",
+        "modal_phishing_warning_body": "Ev malpereke xapandinê ye. Dibe ku agahiyên te yên kesane an pereyên te bidize.",
+        "tab_statistics": "Amar",
+        "stats_phishing_blocked": "Malperên Phishingê yên Astengkirî",
+        "engine_mode_auto": "Moda Xweser (Pêşniyarkirî)",
+        "engine_tier2_manual_warning": "Asta 2 modelek AI ya herêmî dixebitîne û bîra zêdetir bi kar tîne. Heke telefona te bihêz be (6 GB+ RAM), ji bo rastbûna herî bilind wê bi kar bîne."
       }
     },
     {
@@ -2350,7 +2716,13 @@
         "settings_partner_code": "İş Ortağı Koruma Kodu",
         "settings_device_tier": "Yapay Zeka Koruma Motoru",
         "settings_telemetry": "Anonim Dolandırıcılık Koruması Paylaşımı",
-        "settings_impact": "Koruma Etkisi Özeti"
+        "settings_impact": "Koruma Etkisi Özeti",
+        "modal_phishing_warning_title": "Dolandırıcılık Sitesi Uyarısı",
+        "modal_phishing_warning_body": "Bu bir dolandırıcılık sitesidir. Kişisel bilgilerinizi veya paranızı çalabilir.",
+        "tab_statistics": "İstatistikler",
+        "stats_phishing_blocked": "Engellenen Oltalama Siteleri",
+        "engine_mode_auto": "Otomatik Mod (Önerilen)",
+        "engine_tier2_manual_warning": "Katman 2, yerel bir yapay zeka modeli çalıştırır ve daha fazla bellek kullanır. Güçlü bir telefonunuz varsa (6 GB+ RAM), maksimum doğruluk için bunu kullanmalısınız."
       }
     },
     {
@@ -2388,7 +2760,13 @@
         "settings_partner_code": "Tərəfdaş Qoruma Kodu",
         "settings_device_tier": "Süni İntellekt Qoruma Mühərriki",
         "settings_telemetry": "Anonim Dələduzluqdan Qoruma Paylaşımı",
-        "settings_impact": "Qoruma Təsiri Xülasəsi"
+        "settings_impact": "Qoruma Təsiri Xülasəsi",
+        "modal_phishing_warning_title": "Dələduzluq Saytı Xəbərdarlığı",
+        "modal_phishing_warning_body": "Bu, dələduzluq saytıdır. Şəxsi məlumatlarınızı və ya pulunuzu oğurlaya bilər.",
+        "tab_statistics": "Statistika",
+        "stats_phishing_blocked": "Bloklanmış Fişinq Saytları",
+        "engine_mode_auto": "Avtomatik Rejim (Tövsiyə olunur)",
+        "engine_tier2_manual_warning": "Səviyyə 2 yerli AI modelini işlədir və daha çox yaddaş istifadə edir. Güclü telefonunuz varsa (6 GB+ RAM), maksimum dəqiqlik üçün ondan istifadə edin."
       }
     },
     {
@@ -2426,7 +2804,13 @@
         "settings_partner_code": "Серіктес қорғаныс коды",
         "settings_device_tier": "AI қорғаныс қозғалтқышы",
         "settings_telemetry": "Алаяқтықтан қорғау деректерін анонимді бөлісу",
-        "settings_impact": "Қорғаныс нәтижесінің қысқаша шолуы"
+        "settings_impact": "Қорғаныс нәтижесінің қысқаша шолуы",
+        "modal_phishing_warning_title": "Алаяқтық веб-сайт туралы ескерту",
+        "modal_phishing_warning_body": "Бұл алаяқтық веб-сайт. Ол сіздің жеке ақпаратыңызды немесе ақшаңызды ұрлауы мүмкін.",
+        "tab_statistics": "Статистика",
+        "stats_phishing_blocked": "Бұғатталған фишинг сайттары",
+        "engine_mode_auto": "Автоматты режим (Ұсынылады)",
+        "engine_tier2_manual_warning": "2-деңгей жергілікті AI моделін іске қосады және көбірек жад пайдаланады. Егер телефоныңыз қуатты болса (6 GB+ RAM), ең жоғары дәлдік үшін осыны пайдаланыңыз."
       }
     },
     {
@@ -2464,7 +2848,13 @@
         "settings_partner_code": "Hamkor himoya kodi",
         "settings_device_tier": "AI himoya dvigateli",
         "settings_telemetry": "Anonim firibgarlikdan himoya almashish",
-        "settings_impact": "Himoya samarasi xulosasi"
+        "settings_impact": "Himoya samarasi xulosasi",
+        "modal_phishing_warning_title": "Firibgarlik sayti haqida ogohlantirish",
+        "modal_phishing_warning_body": "Bu firibgarlik sayti. U shaxsiy maʼlumotlaringizni yoki pulingizni oʻgʻirlashi mumkin.",
+        "tab_statistics": "Statistika",
+        "stats_phishing_blocked": "Bloklangan fishing saytlari",
+        "engine_mode_auto": "Avtomatik rejim (Tavsiya etiladi)",
+        "engine_tier2_manual_warning": "2-daraja mahalliy AI modelini ishga tushiradi va koʻproq xotira ishlatadi. Agar telefoningiz kuchli boʻlsa (6 GB+ RAM), eng yuqori aniqlik uchun undan foydalaning."
       }
     },
     {
@@ -2502,7 +2892,13 @@
         "settings_partner_code": "Өнөктөш коргоо коду",
         "settings_device_tier": "AI коргоо кыймылдаткычы",
         "settings_telemetry": "Алдамчылыктан коргоо боюнча жашыруун бөлүшүү",
-        "settings_impact": "Коргоо натыйжасынын кыскача баяны"
+        "settings_impact": "Коргоо натыйжасынын кыскача баяны",
+        "modal_phishing_warning_title": "Алдамчы веб-сайт жөнүндө эскертүү",
+        "modal_phishing_warning_body": "Бул алдамчы веб-сайт. Ал сиздин жеке маалыматыңызды же акчаңызды уурдап кетиши мүмкүн.",
+        "tab_statistics": "Статистика",
+        "stats_phishing_blocked": "Бөгөттөлгөн фишинг сайттары",
+        "engine_mode_auto": "Автоматтык режим (Сунушталат)",
+        "engine_tier2_manual_warning": "2-деңгээл жергиликтүү AI моделин иштетет жана көбүрөөк эс тутум колдонот. Эгер телефонуңуз кубаттуу болсо (6 GB+ RAM), эң жогорку тактык үчүн аны колдонуңуз."
       }
     },
     {
@@ -2540,7 +2936,13 @@
         "settings_partner_code": "Рамзи ҳифзи шарик",
         "settings_device_tier": "Муҳаррики ҳифзи AI",
         "settings_telemetry": "Мубодилаи беноми ҳифз аз қаллобӣ",
-        "settings_impact": "Хулосаи таъсири ҳифз"
+        "settings_impact": "Хулосаи таъсири ҳифз",
+        "modal_phishing_warning_title": "Огоҳии вебсайти қаллобӣ",
+        "modal_phishing_warning_body": "Ин вебсайти қаллобӣ аст. Он метавонад маълумоти шахсӣ ё пули шуморо дуздад.",
+        "tab_statistics": "Омор",
+        "stats_phishing_blocked": "Сомонаҳои фишингии басташуда",
+        "engine_mode_auto": "Ҳолати худкор (Тавсияшаванда)",
+        "engine_tier2_manual_warning": "Сатҳи 2 модели маҳаллии AI-ро иҷро мекунад ва хотираи бештар истифода мебарад. Агар телефони пуриқтидор (6 GB+ RAM) дошта бошед, барои дақиқии баландтарин онро истифода баред."
       }
     },
     {
@@ -2578,7 +2980,13 @@
         "settings_partner_code": "Hyzmatdaş gorag kody",
         "settings_device_tier": "AI gorag hereketlendirijisi",
         "settings_telemetry": "Anonim aldawçylykdan gorag paýlaşygy",
-        "settings_impact": "Gorag täsiriniň gysgaça mazmuny"
+        "settings_impact": "Gorag täsiriniň gysgaça mazmuny",
+        "modal_phishing_warning_title": "Kezzap web sahypasy duýduryşy",
+        "modal_phishing_warning_body": "Bu kezzap web sahypasydyr. Ol şahsy maglumatlaryňyzy ýa-da puluňyzy ogurlap biler.",
+        "tab_statistics": "Statistika",
+        "stats_phishing_blocked": "Petiklenen fişing sahypalary",
+        "engine_mode_auto": "Awtomatiki tertip (Maslahat berilýär)",
+        "engine_tier2_manual_warning": "2-nji dereje ýerli AI modelini işledýär we has köp ýat ulanýar. Güýçli telefonyňyz bar bolsa (6 GB+ RAM), iň ýokary takyklyk üçin ony ulanyň."
       }
     },
     {
@@ -2616,7 +3024,13 @@
         "settings_partner_code": "Código de protección de socio",
         "settings_device_tier": "Motor de protección IA",
         "settings_telemetry": "Compartición anónima contra estafas",
-        "settings_impact": "Resumen de impacto de protección"
+        "settings_impact": "Resumen de impacto de protección",
+        "modal_phishing_warning_title": "Advertencia de sitio web fraudulento",
+        "modal_phishing_warning_body": "Este es un sitio web fraudulento. Podría robar tu información personal o tu dinero.",
+        "tab_statistics": "Estadísticas",
+        "stats_phishing_blocked": "Sitios de phishing bloqueados",
+        "engine_mode_auto": "Modo automático (Recomendado)",
+        "engine_tier2_manual_warning": "El nivel 2 ejecuta un modelo de IA local y usa más memoria. Si tienes un teléfono potente (6 GB+ de RAM), deberías usarlo para obtener la máxima precisión."
       }
     },
     {
@@ -2654,7 +3068,13 @@
         "settings_partner_code": "Código de protección de aliado",
         "settings_device_tier": "Motor de protección IA",
         "settings_telemetry": "Compartir protección antifraude anónima",
-        "settings_impact": "Resumen de impacto de protección"
+        "settings_impact": "Resumen de impacto de protección",
+        "modal_phishing_warning_title": "Advertencia de sitio web de estafa",
+        "modal_phishing_warning_body": "Este es un sitio web de estafa. Podría robar tu información personal o tu dinero.",
+        "tab_statistics": "Estadísticas",
+        "stats_phishing_blocked": "Sitios de phishing bloqueados",
+        "engine_mode_auto": "Modo automático (Recomendado)",
+        "engine_tier2_manual_warning": "El nivel 2 ejecuta un modelo de IA local y usa más memoria. Si tienes un celular potente (6 GB+ de RAM), te conviene usarlo para máxima precisión."
       }
     },
     {
@@ -2692,7 +3112,13 @@
         "settings_partner_code": "Code de protection partenaire",
         "settings_device_tier": "Moteur de protection IA",
         "settings_telemetry": "Partage anonyme anti-arnaque",
-        "settings_impact": "Résumé de l'impact de la protection"
+        "settings_impact": "Résumé de l'impact de la protection",
+        "modal_phishing_warning_title": "Avertissement de site frauduleux",
+        "modal_phishing_warning_body": "Ce site est une arnaque. Il pourrait voler vos informations personnelles ou votre argent.",
+        "tab_statistics": "Statistiques",
+        "stats_phishing_blocked": "Sites d'hameçonnage bloqués",
+        "engine_mode_auto": "Mode automatique (Recommandé)",
+        "engine_tier2_manual_warning": "Le niveau 2 exécute un modèle d'IA local et utilise plus de mémoire. Si vous avez un téléphone puissant (6 Go+ de RAM), utilisez-le pour une précision maximale."
       }
     },
     {
@@ -2730,7 +3156,13 @@
         "settings_partner_code": "Code de protection partenaire",
         "settings_device_tier": "Moteur de protection IA",
         "settings_telemetry": "Partage anonyme de protection antifraude",
-        "settings_impact": "Sommaire de l'impact de la protection"
+        "settings_impact": "Sommaire de l'impact de la protection",
+        "modal_phishing_warning_title": "Avertissement de site frauduleux",
+        "modal_phishing_warning_body": "Ceci est un site frauduleux. Il pourrait voler vos renseignements personnels ou votre argent.",
+        "tab_statistics": "Statistiques",
+        "stats_phishing_blocked": "Sites d'hameçonnage bloqués",
+        "engine_mode_auto": "Mode automatique (Recommandé)",
+        "engine_tier2_manual_warning": "Le niveau 2 exécute un modèle d'IA local et utilise plus de mémoire. Si vous avez un téléphone performant (6 Go+ de RAM), utilisez-le pour une précision maximale."
       }
     },
     {
@@ -2768,7 +3200,13 @@
         "settings_partner_code": "Partner-Schutzcode",
         "settings_device_tier": "KI-Schutz-Engine",
         "settings_telemetry": "Anonyme Betrugsschutz-Freigabe",
-        "settings_impact": "Schutzwirkungs-Übersicht"
+        "settings_impact": "Schutzwirkungs-Übersicht",
+        "modal_phishing_warning_title": "Warnung vor Betrugswebsite",
+        "modal_phishing_warning_body": "Dies ist eine Betrugswebsite. Sie könnte Ihre persönlichen Daten oder Ihr Geld stehlen.",
+        "tab_statistics": "Statistiken",
+        "stats_phishing_blocked": "Blockierte Phishing-Seiten",
+        "engine_mode_auto": "Automatikmodus (Empfohlen)",
+        "engine_tier2_manual_warning": "Stufe 2 führt ein lokales KI-Modell aus und benötigt mehr Speicher. Wenn Sie ein leistungsstarkes Smartphone (6 GB+ RAM) haben, sollten Sie sie für maximale Genauigkeit nutzen."
       }
     },
     {
@@ -2806,7 +3244,13 @@
         "settings_partner_code": "Código de proteção do parceiro",
         "settings_device_tier": "Motor de proteção IA",
         "settings_telemetry": "Partilha anónima contra burlas",
-        "settings_impact": "Resumo do impacto da proteção"
+        "settings_impact": "Resumo do impacto da proteção",
+        "modal_phishing_warning_title": "Aviso de site fraudulento",
+        "modal_phishing_warning_body": "Este é um site fraudulento. Pode roubar as suas informações pessoais ou o seu dinheiro.",
+        "tab_statistics": "Estatísticas",
+        "stats_phishing_blocked": "Sites de phishing bloqueados",
+        "engine_mode_auto": "Modo automático (Recomendado)",
+        "engine_tier2_manual_warning": "O nível 2 executa um modelo de IA local e utiliza mais memória. Se tiver um telemóvel potente (6 GB+ RAM), deve utilizá-lo para máxima precisão."
       }
     },
     {
@@ -2844,7 +3288,13 @@
         "settings_partner_code": "Código de proteção do parceiro",
         "settings_device_tier": "Motor de proteção IA",
         "settings_telemetry": "Compartilhamento anônimo antigolpe",
-        "settings_impact": "Resumo de impacto da proteção"
+        "settings_impact": "Resumo de impacto da proteção",
+        "modal_phishing_warning_title": "Aviso de site fraudulento",
+        "modal_phishing_warning_body": "Este é um site de golpe. Ele pode roubar suas informações pessoais ou seu dinheiro.",
+        "tab_statistics": "Estatísticas",
+        "stats_phishing_blocked": "Sites de phishing bloqueados",
+        "engine_mode_auto": "Modo automático (Recomendado)",
+        "engine_tier2_manual_warning": "O nível 2 executa um modelo de IA local e usa mais memória. Se você tiver um celular potente (6 GB+ de RAM), use-o para máxima precisão."
       }
     },
     {
@@ -2882,7 +3332,13 @@
         "settings_partner_code": "Codice protezione partner",
         "settings_device_tier": "Motore di protezione IA",
         "settings_telemetry": "Condivisione anonima antitruffa",
-        "settings_impact": "Riepilogo impatto protezione"
+        "settings_impact": "Riepilogo impatto protezione",
+        "modal_phishing_warning_title": "Avviso di sito truffa",
+        "modal_phishing_warning_body": "Questo è un sito truffa. Potrebbe rubare le tue informazioni personali o il tuo denaro.",
+        "tab_statistics": "Statistiche",
+        "stats_phishing_blocked": "Siti di phishing bloccati",
+        "engine_mode_auto": "Modalità automatica (Consigliata)",
+        "engine_tier2_manual_warning": "Il livello 2 esegue un modello IA locale e utilizza più memoria. Se hai uno smartphone potente (6 GB+ RAM), usalo per la massima precisione."
       }
     },
     {
@@ -2920,7 +3376,13 @@
         "settings_partner_code": "Код защиты партнёра",
         "settings_device_tier": "Движок ИИ-защиты",
         "settings_telemetry": "Анонимный обмен данными о мошенничестве",
-        "settings_impact": "Итоги работы защиты"
+        "settings_impact": "Итоги работы защиты",
+        "modal_phishing_warning_title": "Предупреждение о мошенническом сайте",
+        "modal_phishing_warning_body": "Это мошеннический сайт. Он может украсть ваши личные данные или деньги.",
+        "tab_statistics": "Статистика",
+        "stats_phishing_blocked": "Заблокировано фишинговых сайтов",
+        "engine_mode_auto": "Авторежим (Рекомендуется)",
+        "engine_tier2_manual_warning": "Уровень 2 запускает локальную ИИ-модель и использует больше памяти. Если у вас мощный телефон (от 6 ГБ ОЗУ), используйте его для максимальной точности."
       }
     },
     {
@@ -2958,7 +3420,13 @@
         "settings_partner_code": "Код захисту партнера",
         "settings_device_tier": "Рушій ШІ-захисту",
         "settings_telemetry": "Анонімний обмін даними проти шахрайства",
-        "settings_impact": "Підсумок ефективності захисту"
+        "settings_impact": "Підсумок ефективності захисту",
+        "modal_phishing_warning_title": "Попередження про шахрайський сайт",
+        "modal_phishing_warning_body": "Це шахрайський сайт. Він може викрасти вашу особисту інформацію або гроші.",
+        "tab_statistics": "Статистика",
+        "stats_phishing_blocked": "Заблоковано фішингових сайтів",
+        "engine_mode_auto": "Авторежим (Рекомендовано)",
+        "engine_tier2_manual_warning": "Рівень 2 запускає локальну модель ШІ та використовує більше пам'яті. Якщо у вас потужний телефон (6 ГБ+ ОЗП), використовуйте його для максимальної точності."
       }
     },
     {
@@ -2996,7 +3464,13 @@
         "settings_partner_code": "Kod ochrony partnera",
         "settings_device_tier": "Silnik ochrony AI",
         "settings_telemetry": "Anonimowe udostępnianie danych antyoszustwowych",
-        "settings_impact": "Podsumowanie skuteczności ochrony"
+        "settings_impact": "Podsumowanie skuteczności ochrony",
+        "modal_phishing_warning_title": "Ostrzeżenie o fałszywej stronie",
+        "modal_phishing_warning_body": "To jest strona wyłudzająca. Może ukraść Twoje dane osobowe lub pieniądze.",
+        "tab_statistics": "Statystyki",
+        "stats_phishing_blocked": "Zablokowane strony phishingowe",
+        "engine_mode_auto": "Tryb automatyczny (Zalecany)",
+        "engine_tier2_manual_warning": "Poziom 2 uruchamia lokalny model AI i zużywa więcej pamięci. Jeśli masz wydajny telefon (6 GB+ RAM), użyj go, aby uzyskać maksymalną dokładność."
       }
     },
     {
@@ -3034,7 +3508,13 @@
         "settings_partner_code": "Partnerbeschermingscode",
         "settings_device_tier": "AI-beschermingsengine",
         "settings_telemetry": "Anoniem delen van anti-oplichtingsgegevens",
-        "settings_impact": "Overzicht beschermingsimpact"
+        "settings_impact": "Overzicht beschermingsimpact",
+        "modal_phishing_warning_title": "Waarschuwing voor oplichtingswebsite",
+        "modal_phishing_warning_body": "Dit is een oplichtingswebsite. Deze kan uw persoonlijke gegevens of geld stelen.",
+        "tab_statistics": "Statistieken",
+        "stats_phishing_blocked": "Geblokkeerde phishingsites",
+        "engine_mode_auto": "Automatische modus (Aanbevolen)",
+        "engine_tier2_manual_warning": "Niveau 2 draait een lokaal AI-model en gebruikt meer geheugen. Als u een krachtige telefoon heeft (6 GB+ RAM), gebruik dit dan voor maximale nauwkeurigheid."
       }
     },
     {
@@ -3072,7 +3552,13 @@
         "settings_partner_code": "Cod de protecție partener",
         "settings_device_tier": "Motor de protecție AI",
         "settings_telemetry": "Partajare anonimă anti-înșelătorii",
-        "settings_impact": "Rezumatul impactului protecției"
+        "settings_impact": "Rezumatul impactului protecției",
+        "modal_phishing_warning_title": "Avertisment site fraudulos",
+        "modal_phishing_warning_body": "Acesta este un site de înșelătorie. Vă poate fura informațiile personale sau banii.",
+        "tab_statistics": "Statistici",
+        "stats_phishing_blocked": "Site-uri de phishing blocate",
+        "engine_mode_auto": "Mod automat (Recomandat)",
+        "engine_tier2_manual_warning": "Nivelul 2 rulează un model AI local și folosește mai multă memorie. Dacă aveți un telefon performant (6 GB+ RAM), folosiți-l pentru acuratețe maximă."
       }
     },
     {
@@ -3110,7 +3596,13 @@
         "settings_partner_code": "Κωδικός προστασίας συνεργάτη",
         "settings_device_tier": "Μηχανή προστασίας AI",
         "settings_telemetry": "Ανώνυμη κοινοποίηση προστασίας από απάτες",
-        "settings_impact": "Σύνοψη αποτελεσμάτων προστασίας"
+        "settings_impact": "Σύνοψη αποτελεσμάτων προστασίας",
+        "modal_phishing_warning_title": "Προειδοποίηση απατηλού ιστότοπου",
+        "modal_phishing_warning_body": "Αυτός είναι ένας απατηλός ιστότοπος. Μπορεί να κλέψει τα προσωπικά σας στοιχεία ή χρήματα.",
+        "tab_statistics": "Στατιστικά",
+        "stats_phishing_blocked": "Αποκλεισμένοι ιστότοποι phishing",
+        "engine_mode_auto": "Αυτόματη λειτουργία (Συνιστάται)",
+        "engine_tier2_manual_warning": "Το Επίπεδο 2 εκτελεί ένα τοπικό μοντέλο ΤΝ και χρησιμοποιεί περισσότερη μνήμη. Αν έχετε ισχυρό τηλέφωνο (6 GB+ RAM), χρησιμοποιήστε το για μέγιστη ακρίβεια."
       }
     },
     {
@@ -3148,7 +3640,13 @@
         "settings_partner_code": "Ochranný kód partnera",
         "settings_device_tier": "AI ochranný engine",
         "settings_telemetry": "Anonymní sdílení ochrany proti podvodům",
-        "settings_impact": "Přehled dopadu ochrany"
+        "settings_impact": "Přehled dopadu ochrany",
+        "modal_phishing_warning_title": "Varování před podvodným webem",
+        "modal_phishing_warning_body": "Toto je podvodný web. Může ukrást vaše osobní údaje nebo peníze.",
+        "tab_statistics": "Statistiky",
+        "stats_phishing_blocked": "Zablokované phishingové weby",
+        "engine_mode_auto": "Automatický režim (Doporučeno)",
+        "engine_tier2_manual_warning": "Úroveň 2 spouští lokální model AI a využívá více paměti. Pokud máte výkonný telefon (6 GB+ RAM), použijte ji pro maximální přesnost."
       }
     },
     {
@@ -3186,7 +3684,13 @@
         "settings_partner_code": "Partner védelmi kód",
         "settings_device_tier": "AI védelmi motor",
         "settings_telemetry": "Névtelen csalásvédelmi megosztás",
-        "settings_impact": "Védelmi hatás összefoglaló"
+        "settings_impact": "Védelmi hatás összefoglaló",
+        "modal_phishing_warning_title": "Adathalász webhely figyelmeztetés",
+        "modal_phishing_warning_body": "Ez egy csaló weboldal. Ellophatja a személyes adataidat vagy a pénzedet.",
+        "tab_statistics": "Statisztikák",
+        "stats_phishing_blocked": "Blokkolt adathalász oldalak",
+        "engine_mode_auto": "Automatikus mód (Ajánlott)",
+        "engine_tier2_manual_warning": "A 2. szint helyi MI-modellt futtat és több memóriát használ. Ha erős telefonod van (6 GB+ RAM), használd a maximális pontosság érdekében."
       }
     },
     {
@@ -3224,7 +3728,13 @@
         "settings_partner_code": "Partnerskyddskod",
         "settings_device_tier": "AI-skyddsmotor",
         "settings_telemetry": "Anonym delning av bedrägeriskydd",
-        "settings_impact": "Sammanfattning av skyddseffekt"
+        "settings_impact": "Sammanfattning av skyddseffekt",
+        "modal_phishing_warning_title": "Varning för bluffwebbplats",
+        "modal_phishing_warning_body": "Det här är en bluffwebbplats. Den kan stjäla din personliga information eller dina pengar.",
+        "tab_statistics": "Statistik",
+        "stats_phishing_blocked": "Blockerade nätfiskesidor",
+        "engine_mode_auto": "Autoläge (Rekommenderas)",
+        "engine_tier2_manual_warning": "Nivå 2 kör en lokal AI-modell och använder mer minne. Om du har en kraftfull telefon (6 GB+ RAM) bör du använda den för maximal noggrannhet."
       }
     },
     {
@@ -3262,7 +3772,13 @@
         "settings_partner_code": "Partnerbeskyttelseskode",
         "settings_device_tier": "AI-beskyttelsesmotor",
         "settings_telemetry": "Anonym deling af svindelbeskyttelse",
-        "settings_impact": "Oversigt over beskyttelseseffekt"
+        "settings_impact": "Oversigt over beskyttelseseffekt",
+        "modal_phishing_warning_title": "Advarsel om svindelwebsted",
+        "modal_phishing_warning_body": "Dette er et svindelwebsted. Det kan stjæle dine personlige oplysninger eller penge.",
+        "tab_statistics": "Statistik",
+        "stats_phishing_blocked": "Blokerede phishing-sider",
+        "engine_mode_auto": "Autotilstand (Anbefales)",
+        "engine_tier2_manual_warning": "Niveau 2 kører en lokal AI-model og bruger mere hukommelse. Hvis du har en kraftfuld telefon (6 GB+ RAM), bør du bruge den for maksimal nøjagtighed."
       }
     },
     {
@@ -3300,7 +3816,13 @@
         "settings_partner_code": "Kumppanin suojauskoodi",
         "settings_device_tier": "Tekoälysuojausmoottori",
         "settings_telemetry": "Nimetön huijaussuojan jakaminen",
-        "settings_impact": "Suojauksen vaikutusyhteenveto"
+        "settings_impact": "Suojauksen vaikutusyhteenveto",
+        "modal_phishing_warning_title": "Huijaussivuston varoitus",
+        "modal_phishing_warning_body": "Tämä on huijaussivusto. Se voi varastaa henkilötietosi tai rahasi.",
+        "tab_statistics": "Tilastot",
+        "stats_phishing_blocked": "Estetyt tietojenkalastelusivustot",
+        "engine_mode_auto": "Automaattitila (Suositeltu)",
+        "engine_tier2_manual_warning": "Taso 2 käyttää paikallista tekoälymallia ja kuluttaa enemmän muistia. Jos sinulla on tehokas puhelin (6 Gt+ RAM), käytä sitä parhaan tarkkuuden saavuttamiseksi."
       }
     },
     {
@@ -3338,7 +3860,13 @@
         "settings_partner_code": "Partnerbeskyttelseskode",
         "settings_device_tier": "KI-beskyttelsesmotor",
         "settings_telemetry": "Anonym deling av svindelbeskyttelse",
-        "settings_impact": "Sammendrag av beskyttelseseffekt"
+        "settings_impact": "Sammendrag av beskyttelseseffekt",
+        "modal_phishing_warning_title": "Advarsel om svindelnettsted",
+        "modal_phishing_warning_body": "Dette er et svindelnettsted. Det kan stjele personopplysningene eller pengene dine.",
+        "tab_statistics": "Statistikk",
+        "stats_phishing_blocked": "Blokkerte phishing-nettsteder",
+        "engine_mode_auto": "Automodus (Anbefalt)",
+        "engine_tier2_manual_warning": "Nivå 2 kjører en lokal AI-modell og bruker mer minne. Hvis du har en kraftig telefon (6 GB+ RAM), bør du bruke den for maksimal nøyaktighet."
       }
     },
     {
@@ -3376,7 +3904,13 @@
         "settings_partner_code": "Partnarvernkode",
         "settings_device_tier": "KI-vernmotor",
         "settings_telemetry": "Anonym deling av svindelvern",
-        "settings_impact": "Samandrag av vernverknad"
+        "settings_impact": "Samandrag av vernverknad",
+        "modal_phishing_warning_title": "Åtvaring om svindelnettstad",
+        "modal_phishing_warning_body": "Dette er ein svindelnettstad. Han kan stele personopplysningane eller pengane dine.",
+        "tab_statistics": "Statistikk",
+        "stats_phishing_blocked": "Blokkerte phishing-nettstader",
+        "engine_mode_auto": "Automodus (Tilrådd)",
+        "engine_tier2_manual_warning": "Nivå 2 køyrer ein lokal AI-modell og brukar meir minne. Om du har ein kraftig telefon (6 GB+ RAM), bør du bruke han for høgaste nøyaktigheit."
       }
     },
     {
@@ -3414,7 +3948,13 @@
         "settings_partner_code": "Ochranný kód partnera",
         "settings_device_tier": "AI ochranný engine",
         "settings_telemetry": "Anonymné zdieľanie ochrany proti podvodom",
-        "settings_impact": "Súhrn dopadu ochrany"
+        "settings_impact": "Súhrn dopadu ochrany",
+        "modal_phishing_warning_title": "Upozornenie na podvodnú stránku",
+        "modal_phishing_warning_body": "Toto je podvodná webová stránka. Môže ukradnúť vaše osobné údaje alebo peniaze.",
+        "tab_statistics": "Štatistiky",
+        "stats_phishing_blocked": "Zablokované phishingové stránky",
+        "engine_mode_auto": "Automatický režim (Odporúčané)",
+        "engine_tier2_manual_warning": "Úroveň 2 spúšťa lokálny model AI a využíva viac pamäte. Ak máte výkonný telefón (6 GB+ RAM), použite ju pre maximálnu presnosť."
       }
     },
     {
@@ -3452,7 +3992,13 @@
         "settings_partner_code": "Код за защита на партньор",
         "settings_device_tier": "ИИ защитен двигател",
         "settings_telemetry": "Анонимно споделяне за защита от измами",
-        "settings_impact": "Обобщение на ефекта от защитата"
+        "settings_impact": "Обобщение на ефекта от защитата",
+        "modal_phishing_warning_title": "Предупреждение за измамен уебсайт",
+        "modal_phishing_warning_body": "Това е измамен уебсайт. Може да открадне личната ви информация или пари.",
+        "tab_statistics": "Статистика",
+        "stats_phishing_blocked": "Блокирани фишинг сайтове",
+        "engine_mode_auto": "Автоматичен режим (Препоръчително)",
+        "engine_tier2_manual_warning": "Ниво 2 изпълнява локален AI модел и използва повече памет. Ако имате мощен телефон (6 GB+ RAM), използвайте го за максимална точност."
       }
     },
     {
@@ -3490,7 +4036,13 @@
         "settings_partner_code": "Partnerski kod zaštite",
         "settings_device_tier": "AI zaštitni mehanizam",
         "settings_telemetry": "Anonimno dijeljenje zaštite od prijevara",
-        "settings_impact": "Sažetak učinka zaštite"
+        "settings_impact": "Sažetak učinka zaštite",
+        "modal_phishing_warning_title": "Upozorenje o lažnoj web stranici",
+        "modal_phishing_warning_body": "Ovo je lažna web stranica. Mogla bi ukrasti vaše osobne podatke ili novac.",
+        "tab_statistics": "Statistika",
+        "stats_phishing_blocked": "Blokirane phishing stranice",
+        "engine_mode_auto": "Automatski način (Preporučeno)",
+        "engine_tier2_manual_warning": "Razina 2 pokreće lokalni AI model i troši više memorije. Ako imate snažan telefon (6 GB+ RAM), koristite je za maksimalnu točnost."
       }
     },
     {
@@ -3528,7 +4080,13 @@
         "settings_partner_code": "Партнерски код заштите",
         "settings_device_tier": "АИ мотор заштите",
         "settings_telemetry": "Анонимно дељење заштите од превара",
-        "settings_impact": "Резиме учинка заштите"
+        "settings_impact": "Резиме учинка заштите",
+        "modal_phishing_warning_title": "Упозорење о преварантском сајту",
+        "modal_phishing_warning_body": "Ово је преварантски веб-сајт. Могао би да украде ваше личне податке или новац.",
+        "tab_statistics": "Статистика",
+        "stats_phishing_blocked": "Блокирани фишинг сајтови",
+        "engine_mode_auto": "Аутоматски режим (Препоручено)",
+        "engine_tier2_manual_warning": "Ниво 2 покреће локални AI модел и користи више меморије. Ако имате снажан телефон (6 GB+ RAM), користите га за максималну тачност."
       }
     },
     {
@@ -3566,7 +4124,13 @@
         "settings_partner_code": "Partnerski kod zaštite",
         "settings_device_tier": "AI motor zaštite",
         "settings_telemetry": "Anonimno deljenje zaštite od prevara",
-        "settings_impact": "Rezime učinka zaštite"
+        "settings_impact": "Rezime učinka zaštite",
+        "modal_phishing_warning_title": "Upozorenje o prevarantskom sajtu",
+        "modal_phishing_warning_body": "Ovo je prevarantski veb-sajt. Mogao bi da ukrade vaše lične podatke ili novac.",
+        "tab_statistics": "Statistika",
+        "stats_phishing_blocked": "Blokirani fišing sajtovi",
+        "engine_mode_auto": "Automatski režim (Preporučeno)",
+        "engine_tier2_manual_warning": "Nivo 2 pokreće lokalni AI model i koristi više memorije. Ako imate snažan telefon (6 GB+ RAM), koristite ga za maksimalnu tačnost."
       }
     },
     {
@@ -3604,7 +4168,13 @@
         "settings_partner_code": "Partnerski kod zaštite",
         "settings_device_tier": "AI zaštitni motor",
         "settings_telemetry": "Anonimno dijeljenje zaštite od prevara",
-        "settings_impact": "Sažetak učinka zaštite"
+        "settings_impact": "Sažetak učinka zaštite",
+        "modal_phishing_warning_title": "Upozorenje o prevarantskoj web stranici",
+        "modal_phishing_warning_body": "Ovo je prevarantska web stranica. Mogla bi ukrasti vaše lične podatke ili novac.",
+        "tab_statistics": "Statistika",
+        "stats_phishing_blocked": "Blokirane phishing stranice",
+        "engine_mode_auto": "Automatski režim (Preporučeno)",
+        "engine_tier2_manual_warning": "Nivo 2 pokreće lokalni AI model i koristi više memorije. Ako imate snažan telefon (6 GB+ RAM), koristite ga za maksimalnu tačnost."
       }
     },
     {
@@ -3642,7 +4212,13 @@
         "settings_partner_code": "Partnerska zaščitna koda",
         "settings_device_tier": "UI zaščitni pogon",
         "settings_telemetry": "Anonimno deljenje zaščite pred prevarami",
-        "settings_impact": "Povzetek učinka zaščite"
+        "settings_impact": "Povzetek učinka zaščite",
+        "modal_phishing_warning_title": "Opozorilo o goljufivem spletnem mestu",
+        "modal_phishing_warning_body": "To je goljufivo spletno mesto. Lahko vam ukrade osebne podatke ali denar.",
+        "tab_statistics": "Statistika",
+        "stats_phishing_blocked": "Blokirana lažna spletna mesta",
+        "engine_mode_auto": "Samodejni način (Priporočeno)",
+        "engine_tier2_manual_warning": "Raven 2 izvaja lokalni model UI in porabi več pomnilnika. Če imate zmogljiv telefon (6 GB+ RAM), jo uporabite za največjo natančnost."
       }
     },
     {
@@ -3680,7 +4256,13 @@
         "settings_partner_code": "Partnerio apsaugos kodas",
         "settings_device_tier": "DI apsaugos variklis",
         "settings_telemetry": "Anoniminis dalijimasis apsauga nuo sukčių",
-        "settings_impact": "Apsaugos poveikio suvestinė"
+        "settings_impact": "Apsaugos poveikio suvestinė",
+        "modal_phishing_warning_title": "Įspėjimas apie apgaulingą svetainę",
+        "modal_phishing_warning_body": "Tai apgaulinga svetainė. Ji gali pavogti jūsų asmeninę informaciją arba pinigus.",
+        "tab_statistics": "Statistika",
+        "stats_phishing_blocked": "Užblokuotos sukčiavimo svetainės",
+        "engine_mode_auto": "Automatinis režimas (Rekomenduojama)",
+        "engine_tier2_manual_warning": "2 lygis naudoja vietinį DI modelį ir daugiau atminties. Jei turite galingą telefoną (6 GB+ RAM), naudokite jį didžiausiam tikslumui."
       }
     },
     {
@@ -3718,7 +4300,13 @@
         "settings_partner_code": "Partnera aizsardzības kods",
         "settings_device_tier": "MI aizsardzības dzinējs",
         "settings_telemetry": "Anonīma krāpšanas aizsardzības koplietošana",
-        "settings_impact": "Aizsardzības ietekmes kopsavilkums"
+        "settings_impact": "Aizsardzības ietekmes kopsavilkums",
+        "modal_phishing_warning_title": "Brīdinājums par krāpniecisku vietni",
+        "modal_phishing_warning_body": "Šī ir krāpnieciska vietne. Tā var nozagt jūsu personas datus vai naudu.",
+        "tab_statistics": "Statistika",
+        "stats_phishing_blocked": "Bloķētās pikšķerēšanas vietnes",
+        "engine_mode_auto": "Automātiskais režīms (Ieteicams)",
+        "engine_tier2_manual_warning": "2. līmenis darbina lokālu MI modeli un patērē vairāk atmiņas. Ja jums ir jaudīgs tālrunis (6 GB+ RAM), izmantojiet to maksimālai precizitātei."
       }
     },
     {
@@ -3756,7 +4344,13 @@
         "settings_partner_code": "Partneri kaitsekood",
         "settings_device_tier": "AI kaitsemootor",
         "settings_telemetry": "Anonüümne pettusekaitse jagamine",
-        "settings_impact": "Kaitse mõju kokkuvõte"
+        "settings_impact": "Kaitse mõju kokkuvõte",
+        "modal_phishing_warning_title": "Pettuse veebisaidi hoiatus",
+        "modal_phishing_warning_body": "See on pettuse veebisait. See võib varastada teie isikuandmeid või raha.",
+        "tab_statistics": "Statistika",
+        "stats_phishing_blocked": "Blokeeritud andmepüügisaidid",
+        "engine_mode_auto": "Automaatrežiim (Soovitatav)",
+        "engine_tier2_manual_warning": "2. tase käitab kohalikku tehisintellekti mudelit ja kasutab rohkem mälu. Kui teil on võimas telefon (6 GB+ RAM), kasutage seda maksimaalse täpsuse saavutamiseks."
       }
     },
     {
@@ -3794,7 +4388,13 @@
         "settings_partner_code": "Код абароны партнёра",
         "settings_device_tier": "Рухавік ШІ-абароны",
         "settings_telemetry": "Ананімны абмен данымі супраць махлярства",
-        "settings_impact": "Вынікі эфектыўнасці абароны"
+        "settings_impact": "Вынікі эфектыўнасці абароны",
+        "modal_phishing_warning_title": "Папярэджанне аб махлярскім сайце",
+        "modal_phishing_warning_body": "Гэта махлярскі сайт. Ён можа скрасці вашы асабістыя даныя або грошы.",
+        "tab_statistics": "Статыстыка",
+        "stats_phishing_blocked": "Заблакіраваныя фішынгавыя сайты",
+        "engine_mode_auto": "Аўтарэжым (Рэкамендуецца)",
+        "engine_tier2_manual_warning": "Узровень 2 запускае лакальную мадэль ШІ і выкарыстоўвае больш памяці. Калі ў вас магутны тэлефон (6 ГБ+ АЗП), выкарыстоўвайце яго для максімальнай дакладнасці."
       }
     },
     {
@@ -3832,7 +4432,13 @@
         "settings_partner_code": "Kodi i mbrojtjes së partnerit",
         "settings_device_tier": "Motori i mbrojtjes AI",
         "settings_telemetry": "Ndarje anonime e mbrojtjes nga mashtrimet",
-        "settings_impact": "Përmbledhje e ndikimit të mbrojtjes"
+        "settings_impact": "Përmbledhje e ndikimit të mbrojtjes",
+        "modal_phishing_warning_title": "Paralajmërim për faqe mashtruese",
+        "modal_phishing_warning_body": "Kjo është një faqe mashtruese. Mund t'ju vjedhë informacionin personal ose paratë.",
+        "tab_statistics": "Statistika",
+        "stats_phishing_blocked": "Faqe phishing të bllokuara",
+        "engine_mode_auto": "Modaliteti automatik (Rekomandohet)",
+        "engine_tier2_manual_warning": "Niveli 2 përdor një model lokal të AI dhe konsumon më shumë memorie. Nëse keni një telefon të fuqishëm (6 GB+ RAM), përdoreni për saktësi maksimale."
       }
     },
     {
@@ -3870,7 +4476,13 @@
         "settings_partner_code": "Партнерски код за заштита",
         "settings_device_tier": "ВИ мотор за заштита",
         "settings_telemetry": "Анонимно споделување за заштита од измами",
-        "settings_impact": "Преглед на ефектот од заштитата"
+        "settings_impact": "Преглед на ефектот од заштитата",
+        "modal_phishing_warning_title": "Предупредување за измамничка веб-страница",
+        "modal_phishing_warning_body": "Ова е измамничка веб-страница. Може да ги украде вашите лични податоци или пари.",
+        "tab_statistics": "Статистика",
+        "stats_phishing_blocked": "Блокирани фишинг страници",
+        "engine_mode_auto": "Автоматски режим (Препорачано)",
+        "engine_tier2_manual_warning": "Ниво 2 извршува локален AI модел и користи повеќе меморија. Ако имате моќен телефон (6 GB+ RAM), користете го за максимална точност."
       }
     },
     {
@@ -3908,7 +4520,13 @@
         "settings_partner_code": "პარტნიორის დაცვის კოდი",
         "settings_device_tier": "AI დაცვის ძრავა",
         "settings_telemetry": "თაღლითობისგან დაცვის ანონიმური გაზიარება",
-        "settings_impact": "დაცვის შედეგების შეჯამება"
+        "settings_impact": "დაცვის შედეგების შეჯამება",
+        "modal_phishing_warning_title": "თაღლითური ვებსაიტის გაფრთხილება",
+        "modal_phishing_warning_body": "ეს თაღლითური ვებსაიტია. მას შეუძლია მოიპაროს თქვენი პირადი ინფორმაცია ან ფული.",
+        "tab_statistics": "სტატისტიკა",
+        "stats_phishing_blocked": "დაბლოკილი ფიშინგ საიტები",
+        "engine_mode_auto": "ავტომატური რეჟიმი (რეკომენდებული)",
+        "engine_tier2_manual_warning": "მე-2 დონე იყენებს ლოკალურ AI მოდელს და მეტ მეხსიერებას. თუ გაქვთ ძლიერი ტელეფონი (6 GB+ RAM), გამოიყენეთ ის მაქსიმალური სიზუსტისთვის."
       }
     },
     {
@@ -3946,7 +4564,13 @@
         "settings_partner_code": "Գործընկերոջ պաշտպանության կոդ",
         "settings_device_tier": "ԱԲ պաշտպանության շարժիչ",
         "settings_telemetry": "Խարդախությունից պաշտպանության անանուն փոխանակում",
-        "settings_impact": "Պաշտպանության արդյունքի ամփոփում"
+        "settings_impact": "Պաշտպանության արդյունքի ամփոփում",
+        "modal_phishing_warning_title": "Խարդախ կայքի նախազգուշացում",
+        "modal_phishing_warning_body": "Սա խարդախ կայք է։ Այն կարող է գողանալ ձեր անձնական տվյալները կամ գումարը։",
+        "tab_statistics": "Վիճակագրություն",
+        "stats_phishing_blocked": "Արգելափակված ֆիշինգ կայքեր",
+        "engine_mode_auto": "Ավտոմատ ռեժիմ (Խորհուրդ է տրվում)",
+        "engine_tier2_manual_warning": "2-րդ մակարդակն աշխատեցնում է տեղական ԱԲ մոդել և օգտագործում է ավելի շատ հիշողություն։ Եթե ունեք հզոր հեռախոս (6 ԳԲ+ RAM), օգտագործեք այն առավելագույն ճշգրտության համար։"
       }
     },
     {
@@ -3984,7 +4608,13 @@
         "settings_partner_code": "Codi de protecció del soci",
         "settings_device_tier": "Motor de protecció IA",
         "settings_telemetry": "Compartició anònima contra estafes",
-        "settings_impact": "Resum d'impacte de la protecció"
+        "settings_impact": "Resum d'impacte de la protecció",
+        "modal_phishing_warning_title": "Avís de lloc web fraudulent",
+        "modal_phishing_warning_body": "Aquest és un lloc web fraudulent. Podria robar la teva informació personal o diners.",
+        "tab_statistics": "Estadístiques",
+        "stats_phishing_blocked": "Llocs de pesca bloquejats",
+        "engine_mode_auto": "Mode automàtic (Recomanat)",
+        "engine_tier2_manual_warning": "El nivell 2 executa un model d'IA local i utilitza més memòria. Si tens un telèfon potent (6 GB+ RAM), fes-lo servir per a la màxima precisió."
       }
     },
     {
@@ -4022,7 +4652,13 @@
         "settings_partner_code": "Bazkidearen babes-kodea",
         "settings_device_tier": "AA babes-motorra",
         "settings_telemetry": "Iruzurraren aurkako babes anonimoa partekatzea",
-        "settings_impact": "Babesaren eraginaren laburpena"
+        "settings_impact": "Babesaren eraginaren laburpena",
+        "modal_phishing_warning_title": "Iruzurrezko webgunearen abisua",
+        "modal_phishing_warning_body": "Iruzurrezko webgunea da hau. Zure datu pertsonalak edo dirua lapur ditzake.",
+        "tab_statistics": "Estatistikak",
+        "stats_phishing_blocked": "Blokeatutako phishing guneak",
+        "engine_mode_auto": "Modu automatikoa (Gomendatua)",
+        "engine_tier2_manual_warning": "2. mailak AI eredu lokal bat exekutatzen du eta memoria gehiago erabiltzen du. Telefono indartsua baduzu (6 GB+ RAM), erabili zehaztasun handiena lortzeko."
       }
     },
     {
@@ -4060,7 +4696,13 @@
         "settings_partner_code": "Código de protección do socio",
         "settings_device_tier": "Motor de protección IA",
         "settings_telemetry": "Compartición anónima contra estafas",
-        "settings_impact": "Resumo de impacto da protección"
+        "settings_impact": "Resumo de impacto da protección",
+        "modal_phishing_warning_title": "Aviso de sitio web fraudulento",
+        "modal_phishing_warning_body": "Este é un sitio web fraudulento. Podería roubar a túa información persoal ou o teu diñeiro.",
+        "tab_statistics": "Estatísticas",
+        "stats_phishing_blocked": "Sitios de phishing bloqueados",
+        "engine_mode_auto": "Modo automático (Recomendado)",
+        "engine_tier2_manual_warning": "O nivel 2 executa un modelo de IA local e usa máis memoria. Se tes un teléfono potente (6 GB+ RAM), úsao para obter a máxima precisión."
       }
     },
     {
@@ -4098,7 +4740,13 @@
         "settings_partner_code": "Verndarkóði samstarfsaðila",
         "settings_device_tier": "Gervigreindarvarnarvél",
         "settings_telemetry": "Nafnlaus deiling svikavarnar",
-        "settings_impact": "Yfirlit yfir áhrif verndar"
+        "settings_impact": "Yfirlit yfir áhrif verndar",
+        "modal_phishing_warning_title": "Viðvörun um svikavefsíðu",
+        "modal_phishing_warning_body": "Þetta er svikavefsíða. Hún gæti stolið persónuupplýsingum þínum eða peningum.",
+        "tab_statistics": "Tölfræði",
+        "stats_phishing_blocked": "Lokaðar vefveiðisíður",
+        "engine_mode_auto": "Sjálfvirk stilling (Mælt með)",
+        "engine_tier2_manual_warning": "Stig 2 keyrir staðbundið gervigreindarlíkan og notar meira minni. Ef þú átt öflugan síma (6 GB+ RAM) ættirðu að nota það fyrir hámarks nákvæmni."
       }
     },
     {
@@ -4136,7 +4784,13 @@
         "settings_partner_code": "Cód Cosanta Comhpháirtí",
         "settings_device_tier": "Inneall Cosanta AI",
         "settings_telemetry": "Comhroinnt Anaithnid in aghaidh Calaoise",
-        "settings_impact": "Achoimre ar Thionchar na Cosanta"
+        "settings_impact": "Achoimre ar Thionchar na Cosanta",
+        "modal_phishing_warning_title": "Rabhadh Suíomh Gréasáin Camscéime",
+        "modal_phishing_warning_body": "Is suíomh gréasáin camscéime é seo. D'fhéadfadh sé do chuid faisnéise pearsanta nó do chuid airgid a ghoid.",
+        "tab_statistics": "Staitisticí",
+        "stats_phishing_blocked": "Suíomhanna Fioscaireachta Coiscthe",
+        "engine_mode_auto": "Mód Uathoibríoch (Molta)",
+        "engine_tier2_manual_warning": "Ritheann Leibhéal 2 múnla AI áitiúil agus úsáideann sé níos mó cuimhne. Má tá fón cumhachtach agat (6 GB+ RAM), ba chóir duit é a úsáid le haghaidh an chruinnis is airde."
       }
     },
     {
@@ -4174,7 +4828,13 @@
         "settings_partner_code": "Cod Diogelu Partner",
         "settings_device_tier": "Peiriant Diogelu AI",
         "settings_telemetry": "Rhannu Diogelwch Sgam Dienw",
-        "settings_impact": "Crynodeb Effaith Diogelwch"
+        "settings_impact": "Crynodeb Effaith Diogelwch",
+        "modal_phishing_warning_title": "Rhybudd Gwefan Sgam",
+        "modal_phishing_warning_body": "Gwefan sgam yw hon. Gallai ddwyn eich gwybodaeth bersonol neu'ch arian.",
+        "tab_statistics": "Ystadegau",
+        "stats_phishing_blocked": "Gwefannau Gwe-rwydo wedi'u Rhwystro",
+        "engine_mode_auto": "Modd Awtomatig (Argymhellir)",
+        "engine_tier2_manual_warning": "Mae Haen 2 yn rhedeg model AI lleol ac yn defnyddio mwy o gof. Os oes gennych ffôn pwerus (6 GB+ RAM), dylech ei ddefnyddio ar gyfer y cywirdeb mwyaf."
       }
     },
     {
@@ -4212,7 +4872,13 @@
         "settings_partner_code": "Kodiċi ta' Protezzjoni tas-Sieħeb",
         "settings_device_tier": "Magna tal-Protezzjoni AI",
         "settings_telemetry": "Qsim Anonimu għall-Protezzjoni mill-Frodi",
-        "settings_impact": "Sommarju tal-Impatt tal-Protezzjoni"
+        "settings_impact": "Sommarju tal-Impatt tal-Protezzjoni",
+        "modal_phishing_warning_title": "Twissija ta' Sit ta' Frodi",
+        "modal_phishing_warning_body": "Dan huwa sit elettroniku ta' frodi. Jista' jisraq l-informazzjoni personali jew il-flus tiegħek.",
+        "tab_statistics": "Statistika",
+        "stats_phishing_blocked": "Siti ta' Phishing Imblukkati",
+        "engine_mode_auto": "Modalità Awtomatika (Rakkomandata)",
+        "engine_tier2_manual_warning": "Livell 2 iħaddem mudell AI lokali u juża aktar memorja. Jekk għandek telefon b'saħħtu (6 GB+ RAM), użah għall-massimu ta' preċiżjoni."
       }
     },
     {
@@ -4250,7 +4916,13 @@
         "settings_partner_code": "Msimbo wa Ulinzi wa Mshirika",
         "settings_device_tier": "Injini ya Ulinzi ya AI",
         "settings_telemetry": "Ushiriki Bila Jina wa Ulinzi Dhidi ya Utapeli",
-        "settings_impact": "Muhtasari wa Matokeo ya Ulinzi"
+        "settings_impact": "Muhtasari wa Matokeo ya Ulinzi",
+        "modal_phishing_warning_title": "Onyo la Tovuti ya Ulaghai",
+        "modal_phishing_warning_body": "Hii ni tovuti ya ulaghai. Inaweza kuiba taarifa zako binafsi au pesa zako.",
+        "tab_statistics": "Takwimu",
+        "stats_phishing_blocked": "Tovuti za Hadaa Zilizozuiwa",
+        "engine_mode_auto": "Hali ya Kiotomatiki (Inapendekezwa)",
+        "engine_tier2_manual_warning": "Ngazi ya 2 inaendesha muundo wa AI wa ndani na inatumia kumbukumbu zaidi. Ikiwa una simu yenye nguvu (6 GB+ RAM), itumie kwa usahihi wa hali ya juu."
       }
     },
     {
@@ -4288,7 +4960,13 @@
         "settings_partner_code": "የአጋር ጥበቃ ኮድ",
         "settings_device_tier": "የAI ጥበቃ ሞተር",
         "settings_telemetry": "ማንነት ያልተገለጸ የማጭበርበር መከላከያ ማጋራት",
-        "settings_impact": "የጥበቃ ውጤት ማጠቃለያ"
+        "settings_impact": "የጥበቃ ውጤት ማጠቃለያ",
+        "modal_phishing_warning_title": "የማጭበርበሪያ ድረ-ገጽ ማስጠንቀቂያ",
+        "modal_phishing_warning_body": "ይህ የማጭበርበሪያ ድረ-ገጽ ነው። የግል መረጃዎን ወይም ገንዘብዎን ሊሰርቅ ይችላል።",
+        "tab_statistics": "ስታቲስቲክስ",
+        "stats_phishing_blocked": "የታገዱ የማጭበርበሪያ ጣቢያዎች",
+        "engine_mode_auto": "ራስ-ሰር ሁነታ (የሚመከር)",
+        "engine_tier2_manual_warning": "ደረጃ 2 የአካባቢ AI ሞዴልን ያስኬዳል እና ተጨማሪ ማህደረ ትውስታን ይጠቀማል። ኃይለኛ ስልክ (6 GB+ RAM) ካለዎት ለከፍተኛ ትክክለኛነት ይጠቀሙበት።"
       }
     },
     {
@@ -4326,7 +5004,13 @@
         "settings_partner_code": "Lambar Kariyar Abokin Hulɗa",
         "settings_device_tier": "Injin Kariyar AI",
         "settings_telemetry": "Raba Kariyar Zamba Ba Tare da Suna Ba",
-        "settings_impact": "Taƙaitaccen Tasirin Kariya"
+        "settings_impact": "Taƙaitaccen Tasirin Kariya",
+        "modal_phishing_warning_title": "Gargaɗin Shafin Zamba",
+        "modal_phishing_warning_body": "Wannan shafin zamba ne. Yana iya satar bayanan sirrinka ko kuɗinka.",
+        "tab_statistics": "Ƙididdiga",
+        "stats_phishing_blocked": "Shafukan Phishing da Aka Toshe",
+        "engine_mode_auto": "Yanayin Kai-tsaye (An Ba da Shawara)",
+        "engine_tier2_manual_warning": "Mataki na 2 yana amfani da tsarin AI na cikin na'ura kuma yana cin ƙwaƙwalwa fiye. Idan kana da waya mai ƙarfi (6 GB+ RAM), yi amfani da shi don mafi girman daidaito."
       }
     },
     {
@@ -4364,7 +5048,13 @@
         "settings_partner_code": "Kóòdù Ààbò Alábàáṣepọ̀",
         "settings_device_tier": "Ẹ̀rọ Ààbò AI",
         "settings_telemetry": "Pínpín Ààbò Jìbìtì Láìsí Orúkọ",
-        "settings_impact": "Àkópọ̀ Ipa Ààbò"
+        "settings_impact": "Àkópọ̀ Ipa Ààbò",
+        "modal_phishing_warning_title": "Ìkìlọ̀ Ojú-òpó Wẹ́ẹ̀bù Jìbìtì",
+        "modal_phishing_warning_body": "Ojú-òpó wẹ́ẹ̀bù jìbìtì ni èyí. Ó lè jí ìsọfúnni rẹ tàbí owó rẹ.",
+        "tab_statistics": "Àwọn Ìṣirò",
+        "stats_phishing_blocked": "Àwọn Ojú-òpó Phishing Tí A Dènà",
+        "engine_mode_auto": "Ìpo Àdáṣe (Tí A Ṣedúró)",
+        "engine_tier2_manual_warning": "Ìpele 2 ń lo àwòṣe AI abẹ́lé ó sì ń lo ìrántí púpọ̀ sí i. Tí o bá ní fóònù alágbára (6 GB+ RAM), lo ó fún ìpéye gíga jùlọ."
       }
     },
     {
@@ -4402,7 +5092,13 @@
         "settings_partner_code": "Koodu Nchedo Onye Mmekọ",
         "settings_device_tier": "Igwe Nchedo AI",
         "settings_telemetry": "Nkekọrịta Nchedo Wayo Na-enweghị Aha",
-        "settings_impact": "Nchịkọta Mmetụta Nchedo"
+        "settings_impact": "Nchịkọta Mmetụta Nchedo",
+        "modal_phishing_warning_title": "Ịdọ Aka ná Ntị Webụsaịtị Aghụghọ",
+        "modal_phishing_warning_body": "Nke a bụ webụsaịtị aghụghọ. Ọ nwere ike izuru ozi nkeonwe gị ma ọ bụ ego gị.",
+        "tab_statistics": "Ọnụọgụgụ",
+        "stats_phishing_blocked": "Saịtị Phishing Egbochiri",
+        "engine_mode_auto": "Ụdị Akpaaka (Akwadoro)",
+        "engine_tier2_manual_warning": "Ọkwa 2 na-agba ụdị AI mpaghara ma na-eji ebe nchekwa karịa. Ọ bụrụ na ị nwere ekwentị siri ike (6 GB+ RAM), jiri ya maka izi ezi kachasị."
       }
     },
     {
@@ -4440,7 +5136,13 @@
         "settings_partner_code": "Ikhodi Yokuvikela Yozakwethu",
         "settings_device_tier": "Injini Yokuvikela Ye-AI",
         "settings_telemetry": "Ukwabelana Okungaziwa Kokuvikela Ukukhwabanisa",
-        "settings_impact": "Isifinyezo Somthelela Wokuvikela"
+        "settings_impact": "Isifinyezo Somthelela Wokuvikela",
+        "modal_phishing_warning_title": "Isexwayiso Sewebhusayithi Yobugebengu",
+        "modal_phishing_warning_body": "Lena yiwebhusayithi yobugebengu. Ingantshontsha ulwazi lwakho lomuntu siqu noma imali yakho.",
+        "tab_statistics": "Izibalo",
+        "stats_phishing_blocked": "Amasayithi Obugebengu Avinjelwe",
+        "engine_mode_auto": "Imodi Ezenzakalelayo (Kunconywa)",
+        "engine_tier2_manual_warning": "Izinga 2 lisebenzisa imodeli ye-AI yasendaweni futhi lisebenzisa inkumbulo eyengeziwe. Uma unefoni enamandla (6 GB+ RAM), lisebenzise ukuze uthole ukunemba okuphezulu."
       }
     },
     {
@@ -4478,7 +5180,13 @@
         "settings_partner_code": "Ikhowudi Yokhuselo Yeqabane",
         "settings_device_tier": "Injini Yokhuselo Ye-AI",
         "settings_telemetry": "Ukwabelana Okungaziwayo Kokhuselo Lobuqhophololo",
-        "settings_impact": "Isishwankathelo Sefuthe Lokhuselo"
+        "settings_impact": "Isishwankathelo Sefuthe Lokhuselo",
+        "modal_phishing_warning_title": "Isilumkiso Sewebhusayithi Yobuqhophololo",
+        "modal_phishing_warning_body": "Le yiwebhusayithi yobuqhophololo. Inokuba ulwazi lwakho lobuqu okanye imali yakho.",
+        "tab_statistics": "Amanani",
+        "stats_phishing_blocked": "Iisayithi Ze-Phishing Ezivaliweyo",
+        "engine_mode_auto": "Imowudi Ezenzekelayo (Iyacetyiswa)",
+        "engine_tier2_manual_warning": "Inqanaba 2 lisebenzisa imodeli ye-AI yasekhaya kwaye lisebenzisa imemori eninzi. Ukuba unefowuni enamandla (6 GB+ RAM), yisebenzise ukufumana ukuchaneka okuphezulu."
       }
     },
     {
@@ -4516,7 +5224,13 @@
         "settings_partner_code": "Vennootbeskermingskode",
         "settings_device_tier": "KI-Beskermingsenjin",
         "settings_telemetry": "Anonieme Bedrogbeskerming-deling",
-        "settings_impact": "Opsomming van Beskermingsimpak"
+        "settings_impact": "Opsomming van Beskermingsimpak",
+        "modal_phishing_warning_title": "Waarskuwing oor Bedrogwebwerf",
+        "modal_phishing_warning_body": "Hierdie is 'n bedrogwebwerf. Dit kan jou persoonlike inligting of geld steel.",
+        "tab_statistics": "Statistieke",
+        "stats_phishing_blocked": "Uitvissingswerwe Geblokkeer",
+        "engine_mode_auto": "Outomodus (Aanbeveel)",
+        "engine_tier2_manual_warning": "Vlak 2 gebruik 'n plaaslike KI-model en verg meer geheue. As jy 'n kragtige foon (6 GB+ RAM) het, gebruik dit vir maksimum akkuraatheid."
       }
     },
     {
@@ -4554,7 +5268,13 @@
         "settings_partner_code": "Koodka Ilaalinta Shuraakada",
         "settings_device_tier": "Mishiinka Ilaalinta AI",
         "settings_telemetry": "Wadaagista Qarsoodiga ah ee Ka Hortagga Khiyaanada",
-        "settings_impact": "Soo Koobidda Saameynta Ilaalinta"
+        "settings_impact": "Soo Koobidda Saameynta Ilaalinta",
+        "modal_phishing_warning_title": "Digniin Bogga Khiyaanada",
+        "modal_phishing_warning_body": "Kani waa bog khiyaano ah. Wuxuu xadi karaa macluumaadkaaga gaarka ah ama lacagtaada.",
+        "tab_statistics": "Tirokoobka",
+        "stats_phishing_blocked": "Bogagga Phishing ee la Xannibay",
+        "engine_mode_auto": "Habka Tooska ah (La Talinayo)",
+        "engine_tier2_manual_warning": "Heerka 2 wuxuu adeegsadaa moodel AI gudaha ah wuxuuna cunaa xusuus badan. Haddii aad haysato telefoon awood leh (6 GB+ RAM), u adeegso saxnaanta ugu sarreysa."
       }
     },
     {
@@ -4592,7 +5312,13 @@
         "settings_partner_code": "Koodii Eegumsaa Michuu",
         "settings_device_tier": "Mootora Eegumsaa AI",
         "settings_telemetry": "Qoodiinsa Maqaa Malee Ittisa Gowwoomsaa",
-        "settings_impact": "Cuunfaa Bu'aa Eegumsaa"
+        "settings_impact": "Cuunfaa Bu'aa Eegumsaa",
+        "modal_phishing_warning_title": "Akeekkachiisa Marsariitii Gowwoomsaa",
+        "modal_phishing_warning_body": "Kuni marsariitii gowwoomsaa ti. Odeeffannoo dhuunfaa kee yookiin maallaqa kee hatuu danda'a.",
+        "tab_statistics": "Istaatistiksii",
+        "stats_phishing_blocked": "Marsariitota Phishing Dhorkaman",
+        "engine_mode_auto": "Haala Ofumaan (Gorfama)",
+        "engine_tier2_manual_warning": "Sadarkaan 2 moodeelii AI naannoo hojjechiisa, kuusaa yaadannoo caalaa fayyadama. Bilbila cimaa (6 GB+ RAM) yoo qabaatte, sirrummaa ol'aanaaf itti fayyadami."
       }
     },
     {
@@ -4630,7 +5356,13 @@
         "settings_partner_code": "ኮድ ምክልኻል መሻርኽቲ",
         "settings_device_tier": "ሞተር ምክልኻል AI",
         "settings_telemetry": "ስም ዘይጠቅስ ምክፋል ምክልኻል ምትላል",
-        "settings_impact": "ጽማቕ ውጽኢት ምክልኻል"
+        "settings_impact": "ጽማቕ ውጽኢት ምክልኻል",
+        "modal_phishing_warning_title": "መጠንቀቕታ መታለሊ መርበብ ሓበሬታ",
+        "modal_phishing_warning_body": "እዚ መታለሊ መርበብ ሓበሬታ እዩ። ውልቃዊ ሓበሬታኻ ወይ ገንዘብካ ክሰርቕ ይኽእል እዩ።",
+        "tab_statistics": "ስታቲስቲክስ",
+        "stats_phishing_blocked": "ዝተዓገቱ ናይ ምትላል መርበባት",
+        "engine_mode_auto": "ርእሰ-ዓይነት ኣገባብ (ዝምከር)",
+        "engine_tier2_manual_warning": "ደረጃ 2 ኣብ መሳርሒ ዝሰርሕ AI ሞዴል ይጥቀም እሞ ዝያዳ ሚሞሪ ይወስድ። ሓያል ቴሌፎን (6 GB+ RAM) እንተሃልዩካ ንዝለዓለ ትኽክለኛነት ተጠቐመሉ።"
       }
     },
     {
@@ -4668,7 +5400,13 @@
         "settings_partner_code": "Kode y'Uburinzi y'Umufatanyabikorwa",
         "settings_device_tier": "Moteri y'Uburinzi ya AI",
         "settings_telemetry": "Gusangira Ibanga ry'Uburinzi bw'Uburiganya",
-        "settings_impact": "Incamake y'Umusaruro w'Uburinzi"
+        "settings_impact": "Incamake y'Umusaruro w'Uburinzi",
+        "modal_phishing_warning_title": "Iburira ku rubuga rw'uburiganya",
+        "modal_phishing_warning_body": "Uru ni urubuga rw'uburiganya. Rushobora kwiba amakuru yawe bwite cyangwa amafaranga yawe.",
+        "tab_statistics": "Imibare",
+        "stats_phishing_blocked": "Imbuga z'uburiganya zahagaritswe",
+        "engine_mode_auto": "Uburyo bw'ikoranabuhanga (Byifuzwa)",
+        "engine_tier2_manual_warning": "Urwego rwa 2 rukoresha ubwenge buhangano bw'imbere kandi rukoresha ububiko bwinshi. Niba ufite telefoni ikomeye (6 GB+ RAM), rukoreshe kugira ngo ugere ku kuri kwisumbuye."
       }
     },
     {
@@ -4706,7 +5444,13 @@
         "settings_partner_code": "Kaody Fiarovan'ny Mpiara-miasa",
         "settings_device_tier": "Motera Fiarovana AI",
         "settings_telemetry": "Fizarana Tsy Mitonona Anarana Fiarovana Fisolokiana",
-        "settings_impact": "Famintinana ny Vokatry ny Fiarovana"
+        "settings_impact": "Famintinana ny Vokatry ny Fiarovana",
+        "modal_phishing_warning_title": "Fampitandremana Tranonkala Fisolokiana",
+        "modal_phishing_warning_body": "Tranonkala fisolokiana ity. Mety hangalatra ny mombamomba anao na ny volanao izy.",
+        "tab_statistics": "Antontan'isa",
+        "stats_phishing_blocked": "Tranonkala Phishing Voasakana",
+        "engine_mode_auto": "Fomba Mandeha Ho Azy (Aroso)",
+        "engine_tier2_manual_warning": "Ny Ambaratonga 2 dia mampiasa modely AI eto an-toerana ary mandany fitadidiana betsaka kokoa. Raha manana finday matanjaka (6 GB+ RAM) ianao, ampiasao izany mba hahazoana fahamarinan-toerana ambony indrindra."
       }
     },
     {
@@ -4744,7 +5488,13 @@
         "settings_partner_code": "Kodhi Yedziviriro Yemubatsiri",
         "settings_device_tier": "Injini Yedziviriro yeAI",
         "settings_telemetry": "Kugovana Dziviriro Yehutsotsi Pasina Zita",
-        "settings_impact": "Pfupiso Yemhedzisiro Yedziviriro"
+        "settings_impact": "Pfupiso Yemhedzisiro Yedziviriro",
+        "modal_phishing_warning_title": "Yambiro yeWebhusaiti yeHutsotsi",
+        "modal_phishing_warning_body": "Iyi iwebhusaiti yehutsotsi. Inogona kuba ruzivo rwako rwakavanzika kana mari yako.",
+        "tab_statistics": "Huwandu",
+        "stats_phishing_blocked": "MaWebhusaiti ePhishing Akavharwa",
+        "engine_mode_auto": "Modhi Yega (Inokurudzirwa)",
+        "engine_tier2_manual_warning": "Chikamu chechipiri chinoshandisa modhi yeAI yemuno uye chinoshandisa ndangariro yakawanda. Kana uine foni ine simba (6 GB+ RAM), chishandise kuti uwane chokwadi chakanyanya."
       }
     },
     {
@@ -4782,7 +5532,13 @@
         "settings_partner_code": "Kòd Pwoteksyon Patnè",
         "settings_device_tier": "Motè Pwoteksyon AI",
         "settings_telemetry": "Pataj Anonim Pwoteksyon Kont Fwod",
-        "settings_impact": "Rezime Enpak Pwoteksyon"
+        "settings_impact": "Rezime Enpak Pwoteksyon",
+        "modal_phishing_warning_title": "Avètisman Sitwèb Eswokri",
+        "modal_phishing_warning_body": "Sa a se yon sitwèb eswokri. Li ka vòlè enfòmasyon pèsonèl ou oswa lajan ou.",
+        "tab_statistics": "Estatistik",
+        "stats_phishing_blocked": "Sit Phishing ki Bloke",
+        "engine_mode_auto": "Mòd Otomatik (Rekòmande)",
+        "engine_tier2_manual_warning": "Nivo 2 itilize yon modèl IA lokal epi li pran plis memwa. Si ou gen yon telefòn ki pisan (6 GB+ RAM), itilize li pou pi gwo presizyon."
       }
     }
   ]

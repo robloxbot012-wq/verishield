@@ -5,4 +5,5 @@
     android:accessibilityFlags="flagReportViewIds|flagRetrieveInteractiveWindows|flagIncludeNotImportantViews"
     android:canRetrieveWindowContent="true"
     android:description="@string/accessibility_service_description"
-    android:notificationTimeout="150" />
+    android:notificationTimeout="150"
+    android:packageNames="com.google.android.youtube,com.instagram.android,com.google.android.apps.messaging,com.samsung.android.messaging,com.android.mms,com.google.android.gm,com.microsoft.office.outlook,com.yahoo.mobile.client.android.mail,com.samsung.android.email.provider,com.whatsapp,com.whatsapp.w4b,com.android.chrome,org.mozilla.firefox,com.microsoft.emmx,com.sec.android.app.sbrowser,com.opera.browser,com.brave.browser,com.duckduckgo.mobile.android" />

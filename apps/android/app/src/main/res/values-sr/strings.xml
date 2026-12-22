@@ -32,4 +32,10 @@
     <string name="settings_device_tier">АИ мотор заштите</string>
     <string name="settings_telemetry">Анонимно дељење заштите од превара</string>
     <string name="settings_impact">Резиме учинка заштите</string>
+    <string name="modal_phishing_warning_title">Упозорење о преварантском сајту</string>
+    <string name="modal_phishing_warning_body">Ово је преварантски веб-сајт. Могао би да украде ваше личне податке или новац.</string>
+    <string name="tab_statistics">Статистика</string>
+    <string name="stats_phishing_blocked">Блокирани фишинг сајтови</string>
+    <string name="engine_mode_auto">Аутоматски режим (Препоручено)</string>
+    <string name="engine_tier2_manual_warning">Ниво 2 покреће локални AI модел и користи више меморије. Ако имате снажан телефон (6 GB+ RAM), користите га за максималну тачност.</string>
 </resources>

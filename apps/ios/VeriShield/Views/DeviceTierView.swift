@@ -2,7 +2,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 import VeriShieldKit
 
-/// Hardware capability probe & Tier 1 Standard vs Tier 2 Enhanced offline GGUF manager.
+/// Hardware capability auto-detection & Auto Mode vs. Manual Mode (Tier 1 / Tier 2) manager.
 public struct DeviceTierView: View {
     @EnvironmentObject private var appState: AppState
     @State private var sideloadTargetModelID: String?
@@ -11,14 +11,17 @@ public struct DeviceTierView: View {
     public init() {}
 
     private var hardwareEligibleForTier2: Bool {
-        let c = appState.deviceCapabilities
-        return c.ramMB >= DeviceCapabilities.minEnhancedRAMMB && c.hasNPUOrFP16
+        OfflineProtectionCore.isHardwareRecommendedForTier2(appState.deviceCapabilities)
+    }
+
+    private var formattedRAMGB: String {
+        String(format: "%.1f GB (%u MB)", appState.detectedRAMGigabytes, appState.deviceCapabilities.ramMB)
     }
 
     public var body: some View {
         Form {
             Section("Active Offline AI Protection Engine") {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 10) {
                     HIGPillBadge(
                         text: appState.activeDeviceTier == .enhanced
                             ? "Tier 2 Enhanced (Local LLM + DSP)"
@@ -26,32 +29,52 @@ public struct DeviceTierView: View {
                         systemImage: appState.activeDeviceTier == .enhanced ? "bolt.shield.fill" : "shield.fill",
                         tint: appState.activeDeviceTier == .enhanced ? HIGPalette.safe : HIGPalette.info
                     )
-                    Text("Tier 1 runs at full speed on every iPhone with zero downloads. Flagship devices with 6+ GB RAM and Apple Neural Engine can optionally enable Tier 2 local semantic reasoning.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+
+                    Text(
+                        appState.engineSelectionMode == .auto
+                            ? "Auto Mode automatically chose \(appState.activeDeviceTier == .enhanced ? "Tier 2 Enhanced" : "Tier 1 Standard") based on your detected iPhone hardware."
+                            : "Manual Mode active. Tier 1 runs fast on all iPhones; Tier 2 runs a local AI model for deeper semantic scam detection."
+                    )
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.vertical, 4)
 
-                Toggle(isOn: $appState.tier2OptIn) {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text("Enable Tier 2 Enhanced Engine")
-                        Text(hardwareEligibleForTier2
-                             ? "Automatically falls back to Tier 1 if battery < 15% or Low Power Mode is on."
-                             : "Requires >= 6 GB RAM and Apple Silicon Neural Engine; running Tier 1 Standard.")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
+                Picker("Engine Selection Mode", selection: $appState.engineSelectionMode) {
+                    Text(appState.t(.engineModeAuto))
+                        .tag(EngineSelectionMode.auto)
+                    Text("Manual — Tier 1 Standard")
+                        .tag(EngineSelectionMode.manualTier1)
+                    Text("Manual — Tier 2 Enhanced")
+                        .tag(EngineSelectionMode.manualTier2)
                 }
-                .disabled(!hardwareEligibleForTier2)
+                .pickerStyle(.inline)
+                .accessibilityLabel("AI Protection Engine Mode")
+
+                if appState.engineSelectionMode == .manualTier2 {
+                    manualTier2WarningBanner
+                }
             }
 
-            Section("Live Hardware Probe") {
-                LabeledContent("Physical RAM", value: "\(appState.deviceCapabilities.ramMB) MB")
-                LabeledContent("CPU Cores", value: "\(appState.deviceCapabilities.cpuCores)")
-                LabeledContent("Apple Neural Engine / FP16", value: appState.deviceCapabilities.hasNPUOrFP16 ? "Available" : "Standard CPU")
+            Section {
+                LabeledContent("Physical RAM", value: formattedRAMGB)
+                LabeledContent("CPU Cores", value: "\(appState.deviceCapabilities.cpuCores) cores")
+                LabeledContent(
+                    "Apple Silicon Neural Engine",
+                    value: appState.deviceCapabilities.hasNPUOrFP16 ? "Eligible (FP16 / NPU)" : "Standard CPU"
+                )
+                LabeledContent(
+                    "Auto-Detected Recommendation",
+                    value: hardwareEligibleForTier2 ? "Tier 2 Enhanced (6 GB+ RAM)" : "Tier 1 Standard"
+                )
                 LabeledContent("Battery Level", value: "\(appState.deviceCapabilities.batteryPercent)%")
-                LabeledContent("Low Power Mode", value: appState.deviceCapabilities.lowPowerMode ? "Active (Tier 1 Forced)" : "Off")
+                LabeledContent("Low Power Mode", value: appState.deviceCapabilities.lowPowerMode ? "Active (Tier 1 Safety)" : "Off")
                 LabeledContent("Native Rust FFI Engine", value: VeriShieldBridge.isNativeRustLinked ? "Linked (XCFramework)" : "Swift Offline Core")
+            } header: {
+                Text("Detected Device Specifications")
+            } footer: {
+                Text("Detected automatically via iOS ProcessInfo hardware metrics. Automatically falls back to Tier 1 if battery drops below 15% or Low Power Mode is enabled.")
             }
 
             Section {
@@ -107,5 +130,37 @@ public struct DeviceTierView: View {
                 appState.verifySideloadedModel(id: targetID, fileURL: url)
             }
         }
+    }
+
+    private var manualTier2WarningBanner: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(HIGPalette.caution)
+                .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Manual Tier 2 Advisory")
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(.primary)
+                Text(appState.t(.engineTier2ManualWarning))
+                    .font(.footnote)
+                    .foregroundStyle(.primary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .fill(HIGPalette.caution.opacity(0.14))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(HIGPalette.caution.opacity(0.45), lineWidth: 1)
+        )
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Advisory: \(appState.t(.engineTier2ManualWarning))")
     }
 }

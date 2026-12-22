@@ -32,4 +32,10 @@
     <string name="settings_device_tier">Motera Fiarovana AI</string>
     <string name="settings_telemetry">Fizarana Tsy Mitonona Anarana Fiarovana Fisolokiana</string>
     <string name="settings_impact">Famintinana ny Vokatry ny Fiarovana</string>
+    <string name="modal_phishing_warning_title">Fampitandremana Tranonkala Fisolokiana</string>
+    <string name="modal_phishing_warning_body">Tranonkala fisolokiana ity. Mety hangalatra ny mombamomba anao na ny volanao izy.</string>
+    <string name="tab_statistics">Antontan\'isa</string>
+    <string name="stats_phishing_blocked">Tranonkala Phishing Voasakana</string>
+    <string name="engine_mode_auto">Fomba Mandeha Ho Azy (Aroso)</string>
+    <string name="engine_tier2_manual_warning">Ny Ambaratonga 2 dia mampiasa modely AI eto an-toerana ary mandany fitadidiana betsaka kokoa. Raha manana finday matanjaka (6 GB+ RAM) ianao, ampiasao izany mba hahazoana fahamarinan-toerana ambony indrindra.</string>
 </resources>

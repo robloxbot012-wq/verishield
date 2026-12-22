@@ -15,6 +15,14 @@ public struct PendingStage2Modal: Identifiable, Equatable {
 /// Primary `@MainActor` state store driving the entire VeriShield iOS experience 100% offline.
 @MainActor
 public final class AppState: ObservableObject {
+    public enum RootTab: Hashable, Sendable {
+        case shield
+        case statistics
+        case settings
+    }
+
+    @Published public var selectedTab: RootTab = .shield
+
     // MARK: - Localization (125 Offline Languages + RTL)
 
     public let languageCatalog: LanguageCatalog
@@ -42,7 +50,7 @@ public final class AppState: ObservableObject {
         languageCatalog.modalStrings(for: activeLanguageCode)
     }
 
-    /// Resolves any of the 30 canonical keys from `Localizable.xcstrings` and bundled 125-language `languages.json`.
+    /// Resolves any of the 36 canonical keys from `Localizable.xcstrings` and bundled 125-language `languages.json`.
     public func t(_ key: VeriShieldStringKey) -> String {
         let fromCatalog = languageCatalog.localizedString(for: key, languageCode: activeLanguageCode)
         if !fromCatalog.isEmpty {
@@ -63,13 +71,7 @@ public final class AppState: ObservableObject {
     @Published public var selectedActivityRecord: ActivityRecord?
     @Published public var pendingStage2Modal: PendingStage2Modal?
 
-    // MARK: - Family, Partner Pass, Threat Feed & Device Tier
-
-    @Published public var trustedFamilyContact: TrustedFamilyContact {
-        didSet {
-            sharedStore.saveTrustedFamilyContact(trustedFamilyContact)
-        }
-    }
+    // MARK: - Partner Pass, Threat Feed & Device Tier (Auto vs Manual)
 
     @Published public private(set) var partnerPass: PartnerPass?
     @Published public private(set) var threatFeedVersion: UInt64
@@ -79,6 +81,17 @@ public final class AppState: ObservableObject {
     @Published public var telemetryOptIn: Bool {
         didSet {
             sharedStore.telemetryOptIn = telemetryOptIn
+        }
+    }
+
+    @Published public var engineSelectionMode: EngineSelectionMode {
+        didSet {
+            sharedStore.engineSelectionMode = engineSelectionMode
+            let effectiveOptIn = (engineSelectionMode != .manualTier1)
+            if tier2OptIn != effectiveOptIn {
+                tier2OptIn = effectiveOptIn
+            }
+            refreshDeviceCapabilities()
         }
     }
 
@@ -93,6 +106,14 @@ public final class AppState: ObservableObject {
     @Published public private(set) var activeDeviceTier: DeviceTier = .standard
     @Published public var offlineModels: [OfflineModelDescriptor] = OfflineModelDescriptor.defaultCatalog
 
+    public var detectedRAMGigabytes: Double {
+        Double(deviceCapabilities.ramMB) / 1024.0
+    }
+
+    public var hardwareRecommendedTier: DeviceTier {
+        OfflineProtectionCore.isHardwareRecommendedForTier2(deviceCapabilities) ? .enhanced : .standard
+    }
+
     // MARK: - Sub-Services
 
     public let sharedStore: SharedProtectionStore
@@ -100,38 +121,39 @@ public final class AppState: ObservableObject {
     public let voiceGuardEngine: VoiceGuardEngine
 
     public init(
-        sharedStore: SharedProtectionStore = SharedProtectionStore(),
+        sharedStore: SharedProtectionStore? = nil,
         authManager: AuthSessionManager? = nil,
         voiceGuardEngine: VoiceGuardEngine? = nil
     ) {
-        self.sharedStore = sharedStore
+        let store = sharedStore ?? SharedProtectionStore()
+        self.sharedStore = store
         self.authManager = authManager ?? AuthSessionManager()
         self.voiceGuardEngine = voiceGuardEngine ?? VoiceGuardEngine()
 
         let loadedCatalog = LanguageCatalog.load(from: .main)
         self.languageCatalog = loadedCatalog
 
-        let initialLang = sharedStore.activeLanguageCode
+        let initialLang = store.activeLanguageCode
         self.activeLanguageCode = initialLang
-        sharedStore.saveLocalizedModalStrings(loadedCatalog.modalStrings(for: initialLang))
+        store.saveLocalizedModalStrings(loadedCatalog.modalStrings(for: initialLang))
 
-        let savedImpact = sharedStore.loadImpactSnapshot()
+        let savedImpact = store.loadImpactSnapshot()
         self.impactSnapshot = savedImpact
 
-        let savedRecords = sharedStore.loadActivityRecords()
+        let savedRecords = store.loadActivityRecords()
         if savedRecords.isEmpty {
             self.recentActivity = Self.initialReassuringTimeline()
         } else {
             self.recentActivity = savedRecords
         }
 
-        self.trustedFamilyContact = sharedStore.loadTrustedFamilyContact()
-            ?? TrustedFamilyContact(name: "Family Contact", phoneNumber: "+852 9000 0000", relationship: "Trusted Family")
-        self.partnerPass = sharedStore.loadPartnerPass()
-        self.threatFeedVersion = sharedStore.threatFeedVersion
-        self.customScamDomains = sharedStore.loadCustomScamDomains()
-        self.telemetryOptIn = sharedStore.telemetryOptIn
-        self.tier2OptIn = sharedStore.tier2OptIn
+        self.partnerPass = store.loadPartnerPass()
+        self.threatFeedVersion = store.threatFeedVersion
+        self.customScamDomains = store.loadCustomScamDomains()
+        self.telemetryOptIn = store.telemetryOptIn
+        let savedMode = store.engineSelectionMode
+        self.engineSelectionMode = savedMode
+        self.tier2OptIn = (savedMode != .manualTier1)
 
         UIDevice.current.isBatteryMonitoringEnabled = true
         refreshDeviceCapabilities()
@@ -159,10 +181,13 @@ public final class AppState: ObservableObject {
             hasNPUOrFP16: hasNeuralEngine,
             batteryPercent: batteryPercent,
             lowPowerMode: lowPower,
-            userOptedInTier2: tier2OptIn
+            userOptedInTier2: engineSelectionMode != .manualTier1
         )
         deviceCapabilities = caps
-        activeDeviceTier = OfflineProtectionCore.classifyDeviceTier(caps)
+        activeDeviceTier = OfflineProtectionCore.resolveDeviceTier(
+            capabilities: caps,
+            mode: engineSelectionMode
+        )
     }
 
     public func refreshExtensionStatuses() {
@@ -253,7 +278,11 @@ public final class AppState: ObservableObject {
         )
 
         if decision.shouldBlock {
-            impactSnapshot.recordLinkBlocked()
+            if decision.action == .blockPhishingWithModal {
+                impactSnapshot.recordPhishingBlocked()
+            } else {
+                impactSnapshot.recordLinkBlocked()
+            }
             sharedStore.saveImpactSnapshot(impactSnapshot)
             HIGHaptics.notifyError()
             pendingStage2Modal = PendingStage2Modal(url: url, decision: decision)
@@ -261,9 +290,13 @@ public final class AppState: ObservableObject {
             HIGHaptics.notifySuccess()
         }
 
+        let blockedTitle = decision.action == .blockPhishingWithModal
+            ? t(.modalPhishingWarningTitle)
+            : t(.modalAIWarningTitle)
+
         let record = ActivityRecord(
             source: source,
-            title: decision.shouldBlock ? t(.modalAIWarningTitle) : "Link Checked Offline",
+            title: decision.shouldBlock ? blockedTitle : "Link Checked Offline",
             summary: decision.plainReason,
             riskLevel: decision.riskLevel,
             action: decision.action,

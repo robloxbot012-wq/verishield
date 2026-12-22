@@ -32,4 +32,10 @@
     <string name="settings_device_tier">AI қорғаныс қозғалтқышы</string>
     <string name="settings_telemetry">Алаяқтықтан қорғау деректерін анонимді бөлісу</string>
     <string name="settings_impact">Қорғаныс нәтижесінің қысқаша шолуы</string>
+    <string name="modal_phishing_warning_title">Алаяқтық веб-сайт туралы ескерту</string>
+    <string name="modal_phishing_warning_body">Бұл алаяқтық веб-сайт. Ол сіздің жеке ақпаратыңызды немесе ақшаңызды ұрлауы мүмкін.</string>
+    <string name="tab_statistics">Статистика</string>
+    <string name="stats_phishing_blocked">Бұғатталған фишинг сайттары</string>
+    <string name="engine_mode_auto">Автоматты режим (Ұсынылады)</string>
+    <string name="engine_tier2_manual_warning">2-деңгей жергілікті AI моделін іске қосады және көбірек жад пайдаланады. Егер телефоныңыз қуатты болса (6 GB+ RAM), ең жоғары дәлдік үшін осыны пайдаланыңыз.</string>
 </resources>

@@ -1,10 +1,15 @@
 package com.verishield.app
 
 import com.verishield.app.bridge.VeriShieldNativeBridge
+import com.verishield.app.data.VeriShieldAppState
+import com.verishield.app.data.VeriShieldStateStore
 import com.verishield.app.model.DeviceCapabilities
 import com.verishield.app.model.DeviceTier
+import com.verishield.app.model.EngineSelectionMode
 import com.verishield.app.model.InterventionAction
+import com.verishield.app.model.MonitoredAppSource
 import com.verishield.app.model.RiskLevel
+import com.verishield.app.model.StatsTimeframe
 import com.verishield.app.services.CallScreeningEvaluator
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -42,7 +47,7 @@ class CallScreeningAndBridgeTest {
         assertTrue(spoofedSelf.verdict.shouldBlockOrWarn)
         assertTrue(spoofedSelf.disallowCall)
 
-        // Trusted family contact -> always allowed cleanly
+        // Trusted contact -> always allowed cleanly
         val trustedContact = evaluator.evaluateIncomingCall(
             callerNumber = "+852 9888 7766",
             userNumber = "+852 9123 4567",
@@ -66,7 +71,7 @@ class CallScreeningAndBridgeTest {
     }
 
     @Test
-    fun nativeBridgeParsesCanonicalRustContractJsonSchemas() {
+    fun nativeBridgeParsesCanonicalRustContractJsonSchemasIncludingPhishingModal() {
         val mediaJson = """
             {
               "is_ai_or_scam": true,
@@ -84,23 +89,23 @@ class CallScreeningAndBridgeTest {
         assertEquals(InterventionAction.NOTIFY_AI_DETECTED, media.action)
         assertEquals(1, media.signals.size)
 
-        val linkJson = """
+        val phishingJson = """
             {
               "should_block": true,
               "risk_level": "high_risk_scam",
-              "action": "block_link_with_modal",
+              "action": "block_phishing_with_modal",
               "confidence": 0.96,
               "signals": [],
-              "modal_title_key": "modal_ai_warning_title",
-              "modal_body_key": "modal_ai_warning_body",
               "plain_reason": "Punycode lookalike domain",
               "elapsed_ms": 1.1
             }
         """.trimIndent()
-        val link = VeriShieldNativeBridge.parseLinkInterceptDecisionJson(linkJson)
-        assertTrue(link.shouldBlock)
-        assertEquals(InterventionAction.BLOCK_LINK_WITH_MODAL, link.action)
-        assertEquals("modal_ai_warning_body", link.modalBodyKey)
+        val phishing = VeriShieldNativeBridge.parseLinkInterceptDecisionJson(phishingJson)
+        assertTrue(phishing.shouldBlock)
+        assertEquals(InterventionAction.BLOCK_PHISHING_WITH_MODAL, phishing.action)
+        assertEquals("modal_phishing_warning_title", phishing.modalTitleKey)
+        assertEquals("modal_phishing_warning_body", phishing.modalBodyKey)
+        assertTrue(phishing.isPhishingWebsite)
 
         val partnerJson = """
             {
@@ -151,27 +156,73 @@ class CallScreeningAndBridgeTest {
     }
 
     @Test
-    fun deviceTierClassificationMatchesContractThresholds() {
-        // Qualifying flagship with opt-in -> ENHANCED
-        val flagship = DeviceCapabilities(
+    fun autoVsManualEngineModeAndTier2WarningLogicMatchesDeviceSpecs() {
+        // Auto Mode (default) on flagship (>= 6 GB RAM + NPU/FP16 + healthy battery) -> ENHANCED, no manual warning
+        val flagshipAuto = DeviceCapabilities(
             ramMb = 8192,
             cpuCores = 8,
             hasNpuOrFp16 = true,
             batteryPercent = 80,
             lowPowerMode = false,
-            userOptedInTier2 = true,
+            engineMode = EngineSelectionMode.AUTO,
         )
-        assertEquals(DeviceTier.ENHANCED, flagship.classifyTier())
+        assertEquals(DeviceTier.ENHANCED, flagshipAuto.classifyTier())
+        assertFalse(flagshipAuto.shouldShowManualTier2Warning)
+        assertEquals("8.0 GB", flagshipAuto.formattedRamGb())
 
-        // Budget phone (<6144 MB) -> STANDARD
-        assertEquals(DeviceTier.STANDARD, flagship.copy(ramMb = 4096).classifyTier())
-        // Low battery (<15%) -> STANDARD
-        assertEquals(DeviceTier.STANDARD, flagship.copy(batteryPercent = 14).classifyTier())
-        // Low power mode -> STANDARD
-        assertEquals(DeviceTier.STANDARD, flagship.copy(lowPowerMode = true).classifyTier())
-        // User has not opted in -> STANDARD
-        assertEquals(DeviceTier.STANDARD, flagship.copy(userOptedInTier2 = false).classifyTier())
-        // No NPU/FP16 -> STANDARD
-        assertEquals(DeviceTier.STANDARD, flagship.copy(hasNpuOrFp16 = false).classifyTier())
+        // Auto Mode on budget phone (< 6 GB RAM) -> STANDARD
+        assertEquals(DeviceTier.STANDARD, flagshipAuto.copy(ramMb = 4096).classifyTier())
+        // Auto Mode on low battery (< 15%) -> STANDARD
+        assertEquals(DeviceTier.STANDARD, flagshipAuto.copy(batteryPercent = 14).classifyTier())
+        // Auto Mode in low power mode -> STANDARD
+        assertEquals(DeviceTier.STANDARD, flagshipAuto.copy(lowPowerMode = true).classifyTier())
+        // Auto Mode without NPU/FP16 -> STANDARD
+        assertEquals(DeviceTier.STANDARD, flagshipAuto.copy(hasNpuOrFp16 = false).classifyTier())
+
+        // Manual Mode -> Tier 1 forces STANDARD even on flagship, no warning
+        val manualTier1 = flagshipAuto.copy(engineMode = EngineSelectionMode.MANUAL_TIER_1)
+        assertEquals(DeviceTier.STANDARD, manualTier1.classifyTier())
+        assertFalse(manualTier1.shouldShowManualTier2Warning)
+
+        // Manual Mode -> Tier 2 selects ENHANCED and displays prominent memory advisory warning
+        val manualTier2 = flagshipAuto.copy(ramMb = 4096, engineMode = EngineSelectionMode.MANUAL_TIER_2)
+        assertEquals(DeviceTier.ENHANCED, manualTier2.classifyTier())
+        assertTrue(manualTier2.shouldShowManualTier2Warning)
+    }
+
+    @Test
+    fun statisticsStateComputesTimeframesPerAppBreakdownAndLivePhishingUpdates() {
+        val base = VeriShieldAppState()
+        val today = base.snapshotFor(StatsTimeframe.TODAY)
+        val week = base.snapshotFor(StatsTimeframe.THIS_WEEK)
+        val allTime = base.snapshotFor(StatsTimeframe.ALL_TIME)
+
+        assertTrue(today.totalThreatsIntercepted > 0)
+        assertTrue(week.totalThreatsIntercepted > today.totalThreatsIntercepted)
+        assertTrue(allTime.totalThreatsIntercepted > week.totalThreatsIntercepted)
+        assertTrue(allTime.estimatedHkdSaved > week.estimatedHkdSaved)
+        assertEquals(7, base.weeklyActivity.size)
+        assertEquals(MonitoredAppSource.entries.size, base.appSourceStats.size)
+
+        // Recording a live phishing block in Email increments Today, This Week, All-Time, Email source, and HK$ saved
+        val beforePhishing = VeriShieldStateStore.state.value.todayStats.phishingBlocked
+        val beforeEmailPhishing = VeriShieldStateStore.state.value.appSourceStats[MonitoredAppSource.EMAIL]!!.phishingBlocked
+        val beforeHkd = VeriShieldStateStore.state.value.todayStats.estimatedHkdSaved
+
+        VeriShieldStateStore.recordPhishingBlocked(
+            headline = "Scam banking website blocked in Email",
+            plainSummary = "Lookalike bank login blocked offline.",
+            sourceLabel = "Link Guard · Email",
+            riskLevel = RiskLevel.HIGH_RISK_SCAM,
+            confidence = 0.96,
+            signals = emptyList(),
+            sourceApp = MonitoredAppSource.EMAIL,
+        )
+
+        val after = VeriShieldStateStore.state.value
+        assertEquals(beforePhishing + 1, after.todayStats.phishingBlocked)
+        assertEquals(beforeEmailPhishing + 1, after.appSourceStats[MonitoredAppSource.EMAIL]!!.phishingBlocked)
+        assertTrue(after.todayStats.estimatedHkdSaved > beforeHkd)
+        assertEquals(after.todayStats.phishingBlocked, after.weeklyActivity.last().phishingBlocked)
     }
 }

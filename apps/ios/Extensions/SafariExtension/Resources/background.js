@@ -8,6 +8,8 @@ const FALLBACK_LOCALIZED = {
   notif_ai_detected_body: "Be careful — content on your screen appears to be AI-generated.",
   modal_ai_warning_title: "AI-Generated Content Warning",
   modal_ai_warning_body: "This is AI-generated. This might be a scam.",
+  modal_phishing_warning_title: "Scam Website Warning",
+  modal_phishing_warning_body: "This is a scam website. It might steal your personal information or money.",
   modal_take_me_back: "Take Me Back",
   modal_acknowledge_continue: "Acknowledge & Continue"
 };

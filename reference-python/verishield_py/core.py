@@ -37,6 +37,10 @@ from typing import Any, Sequence
 MODAL_AI_WARNING_TITLE_KEY: str = "modal_ai_warning_title"
 #: Canonical Stage-2 modal i18n key for the warning body.
 MODAL_AI_WARNING_BODY_KEY: str = "modal_ai_warning_body"
+#: Canonical Stage-2 modal i18n key for the phishing / scam website warning title.
+MODAL_PHISHING_WARNING_TITLE_KEY: str = "modal_phishing_warning_title"
+#: Canonical Stage-2 modal i18n key for the phishing / scam website warning body.
+MODAL_PHISHING_WARNING_BODY_KEY: str = "modal_phishing_warning_body"
 #: Canonical Stage-2 modal i18n key for the safe default action ("Take Me Back").
 MODAL_TAKE_ME_BACK_KEY: str = "modal_take_me_back"
 #: Canonical Stage-2 modal i18n key for the secondary action ("Acknowledge & Continue").
@@ -217,12 +221,14 @@ class InterventionAction(str, Enum):
 
     - `NONE`: Content/call appears safe or borderline caution; no alert fired.
     - `NOTIFY_AI_DETECTED`: Stage-1 non-intrusive visual banner + tactile haptic pulse.
-    - `BLOCK_LINK_WITH_MODAL`: Stage-2 physical tap interception with high-contrast modal.
+    - `BLOCK_LINK_WITH_MODAL`: Stage-2 physical tap interception with AI warning modal.
+    - `BLOCK_PHISHING_WITH_MODAL`: Stage-2 physical tap interception with phishing/scam warning modal.
     """
 
     NONE = "none"
     NOTIFY_AI_DETECTED = "notify_ai_detected"
     BLOCK_LINK_WITH_MODAL = "block_link_with_modal"
+    BLOCK_PHISHING_WITH_MODAL = "block_phishing_with_modal"
 
     def as_str(self) -> str:
         """Canonical lowercase snake_case wire representation."""

@@ -32,4 +32,10 @@
     <string name="settings_device_tier">Motor de protección IA</string>
     <string name="settings_telemetry">Compartir protección antifraude anónima</string>
     <string name="settings_impact">Resumen de impacto de protección</string>
+    <string name="modal_phishing_warning_title">Advertencia de sitio web de estafa</string>
+    <string name="modal_phishing_warning_body">Este es un sitio web de estafa. Podría robar tu información personal o tu dinero.</string>
+    <string name="tab_statistics">Estadísticas</string>
+    <string name="stats_phishing_blocked">Sitios de phishing bloqueados</string>
+    <string name="engine_mode_auto">Modo automático (Recomendado)</string>
+    <string name="engine_tier2_manual_warning">El nivel 2 ejecuta un modelo de IA local y usa más memoria. Si tienes un celular potente (6 GB+ de RAM), te conviene usarlo para máxima precisión.</string>
 </resources>

@@ -32,4 +32,10 @@
     <string name="settings_device_tier">AI 防護引擎</string>
     <string name="settings_telemetry">匿名防詐騙數據分享</string>
     <string name="settings_impact">防護成效摘要</string>
+    <string name="modal_phishing_warning_title">詐騙網站警告</string>
+    <string name="modal_phishing_warning_body">這是詐騙網站。它可能會盜取您的個人資料或金錢。</string>
+    <string name="tab_statistics">統計數據</string>
+    <string name="stats_phishing_blocked">已攔截詐騙網站</string>
+    <string name="engine_mode_auto">自動模式（建議）</string>
+    <string name="engine_tier2_manual_warning">第二層引擎會在裝置運行本地 AI 模型並使用較多記憶體。如您使用高效能手機（6 GB 以上記憶體），建議開啟以獲得最高準確度。</string>
 </resources>

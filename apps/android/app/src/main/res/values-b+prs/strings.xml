@@ -32,4 +32,10 @@
     <string name="settings_device_tier">ماشین محافظت AI</string>
     <string name="settings_telemetry">اشتراک‌گذاری بی‌نام محافظت ضد فریبکاری</string>
     <string name="settings_impact">خلاصه نتیجه محافظت</string>
+    <string name="modal_phishing_warning_title">هشدار وب‌سایت فریبکاری</string>
+    <string name="modal_phishing_warning_body">این یک وب‌سایت فریبکاری است. ممکن است معلومات شخصی یا پول شما را بدزدد.</string>
+    <string name="tab_statistics">احصائیه</string>
+    <string name="stats_phishing_blocked">سایت‌های فیشینگ مسدودشده</string>
+    <string name="engine_mode_auto">حالت خودکار (توصیه‌شده)</string>
+    <string name="engine_tier2_manual_warning">سطح ۲ یک مدل هوش مصنوعی محلی را اجرا می‌کند و حافظه بیشتری مصرف می‌کند. اگر تیلفون قدرتمندی دارید (6 GB+ RAM)، برای بالاترین دقت از آن استفاده کنید.</string>
 </resources>

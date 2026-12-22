@@ -32,4 +32,10 @@
     <string name="settings_device_tier">AI zaštitni mehanizam</string>
     <string name="settings_telemetry">Anonimno dijeljenje zaštite od prijevara</string>
     <string name="settings_impact">Sažetak učinka zaštite</string>
+    <string name="modal_phishing_warning_title">Upozorenje o lažnoj web stranici</string>
+    <string name="modal_phishing_warning_body">Ovo je lažna web stranica. Mogla bi ukrasti vaše osobne podatke ili novac.</string>
+    <string name="tab_statistics">Statistika</string>
+    <string name="stats_phishing_blocked">Blokirane phishing stranice</string>
+    <string name="engine_mode_auto">Automatski način (Preporučeno)</string>
+    <string name="engine_tier2_manual_warning">Razina 2 pokreće lokalni AI model i troši više memorije. Ako imate snažan telefon (6 GB+ RAM), koristite je za maksimalnu točnost.</string>
 </resources>

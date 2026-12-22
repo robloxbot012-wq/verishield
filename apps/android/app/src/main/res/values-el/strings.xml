@@ -32,4 +32,10 @@
     <string name="settings_device_tier">Μηχανή προστασίας AI</string>
     <string name="settings_telemetry">Ανώνυμη κοινοποίηση προστασίας από απάτες</string>
     <string name="settings_impact">Σύνοψη αποτελεσμάτων προστασίας</string>
+    <string name="modal_phishing_warning_title">Προειδοποίηση απατηλού ιστότοπου</string>
+    <string name="modal_phishing_warning_body">Αυτός είναι ένας απατηλός ιστότοπος. Μπορεί να κλέψει τα προσωπικά σας στοιχεία ή χρήματα.</string>
+    <string name="tab_statistics">Στατιστικά</string>
+    <string name="stats_phishing_blocked">Αποκλεισμένοι ιστότοποι phishing</string>
+    <string name="engine_mode_auto">Αυτόματη λειτουργία (Συνιστάται)</string>
+    <string name="engine_tier2_manual_warning">Το Επίπεδο 2 εκτελεί ένα τοπικό μοντέλο ΤΝ και χρησιμοποιεί περισσότερη μνήμη. Αν έχετε ισχυρό τηλέφωνο (6 GB+ RAM), χρησιμοποιήστε το για μέγιστη ακρίβεια.</string>
 </resources>

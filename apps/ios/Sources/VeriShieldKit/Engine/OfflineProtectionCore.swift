@@ -62,6 +62,39 @@ public enum OfflineProtectionCore {
         return .standard
     }
 
+    /// True when the detected hardware meets Apple Silicon flagship Tier-2 requirements (6 GB+ RAM + NPU/FP16).
+    public static func isHardwareRecommendedForTier2(_ caps: DeviceCapabilities) -> Bool {
+        caps.ramMB >= DeviceCapabilities.minEnhancedRAMMB && caps.hasNPUOrFP16
+    }
+
+    /// Resolves the active offline AI inference tier from detected hardware specs and Auto vs. Manual mode.
+    /// - `.auto` (default): automatically selects Tier 2 on eligible hardware (>= 6 GB RAM, NPU/FP16,
+    ///   battery >= 15%, not Low Power Mode), and Tier 1 on all other devices.
+    /// - `.manualTier1`: always runs Tier 1 Standard.
+    /// - `.manualTier2`: runs Tier 2 Enhanced unless thermal/battery safety (Low Power Mode or battery < 15%) forces Tier 1.
+    public static func resolveDeviceTier(
+        capabilities caps: DeviceCapabilities,
+        mode: EngineSelectionMode
+    ) -> DeviceTier {
+        switch mode {
+        case .auto:
+            if isHardwareRecommendedForTier2(caps)
+                && caps.batteryPercent >= DeviceCapabilities.minEnhancedBatteryPercent
+                && !caps.lowPowerMode {
+                return .enhanced
+            }
+            return .standard
+        case .manualTier1:
+            return .standard
+        case .manualTier2:
+            if caps.batteryPercent >= DeviceCapabilities.minEnhancedBatteryPercent
+                && !caps.lowPowerMode {
+                return .enhanced
+            }
+            return .standard
+        }
+    }
+
     /// NaN-safe and overflow-safe weighted mean of signal scores clamped to `[0.0, 1.0]`.
     public static func fuseSignals(_ signals: [DetectionSignal]) -> Double {
         var weightedSum = 0.0
@@ -280,7 +313,7 @@ public enum OfflineProtectionCore {
         )
     }
 
-    // MARK: - Stage-2 Ad & Link Tap Interception
+    // MARK: - Stage-2 Ad, Link & Phishing Website Tap Interception
 
     public static func evaluateAdLink(
         url: String,
@@ -295,6 +328,7 @@ public enum OfflineProtectionCore {
         let host = URL(string: lowerURL)?.host?.lowercased() ?? ""
 
         var signals: [DetectionSignal] = []
+        var isPhishingIndicator = false
 
         if imageFlagged {
             signals.append(DetectionSignal(
@@ -308,32 +342,84 @@ public enum OfflineProtectionCore {
 
         let allScamDomains = embeddedScamDomains.union(customScamDomains)
         if !host.isEmpty && allScamDomains.contains(where: { host == $0 || host.hasSuffix(".\($0)") }) {
+            isPhishingIndicator = true
             signals.append(DetectionSignal(
                 name: "known_scam_domain",
                 category: "threat_feed",
                 score: 0.99,
                 weight: 4.0,
-                detail: "Domain '\(host)' matches offline verified scam threat list."
+                detail: "Domain '\(host)' matches offline verified phishing/scam threat list."
             ))
         }
 
-        let suspiciousTLDs = [".xyz", ".top", ".vip", ".click", ".buzz", ".gq", ".tk"]
-        if suspiciousTLDs.contains(where: { host.hasSuffix($0) }) && (isAdContainer || lowerURL.contains("verify") || lowerURL.contains("claim") || lowerURL.contains("profit")) {
+        let suspiciousTLDs = [".xyz", ".top", ".vip", ".click", ".buzz", ".gq", ".tk", ".cc", ".shop"]
+        let phishingURLTokens = [
+            "verify", "login", "signin", "security", "suspend", "parcel", "redelivery",
+            "refund", "ebank", "wallet", "account", "password", "otp", "claim", "subsidy", "profit"
+        ]
+        if suspiciousTLDs.contains(where: { host.hasSuffix($0) }) &&
+            (isAdContainer || phishingURLTokens.contains(where: { lowerURL.contains($0) || lowerText.contains($0) })) {
+            if !imageFlagged {
+                isPhishingIndicator = true
+            }
             signals.append(DetectionSignal(
                 name: "suspicious_tld_lure",
                 category: "url",
-                score: 0.80,
-                weight: 2.0,
-                detail: "High-risk promotional domain '\(host)'."
+                score: 0.84,
+                weight: 2.5,
+                detail: "High-risk promotional or phishing domain '\(host)'."
             ))
         }
 
-        let scamLurePhrases = [
-            "guaranteed profit", "ai trading bot", "double your money", "claim urgent reward",
-            "verify bank account immediately", "withdraw fee", "celebrity giveaway",
-            "穩賺不賠", "保證回報", "限時領取", "點擊驗證帳戶", "免費領取補貼"
+        // Brand-impersonation & credential-harvesting phishing URL heuristics (Safari, SMS, Email, YouTube, Instagram).
+        let brandImpersonationTokens = [
+            "hsbc", "hangseng", "bochk", "hkma", "immd", "hkpost", "octopus", "mpf",
+            "smartone", "csl", "hkt", "paypal", "icloud", "apple-id", "whatsapp-verify"
         ]
-        let matchedLures = scamLurePhrases.filter { lowerText.contains($0) || lowerURL.contains($0) }
+        let trustedOfficialHosts: Set<String> = [
+            "www.hsbc.com.hk", "hsbc.com.hk", "www.hangseng.com", "hangseng.com",
+            "www.bochk.com", "bochk.com", "www.hkma.gov.hk", "www.immd.gov.hk",
+            "www.hongkongpost.hk", "www.octopus.com.hk", "www.apple.com", "icloud.com",
+            "www.paypal.com", "www.hko.gov.hk"
+        ]
+        let isTrustedOfficial = trustedOfficialHosts.contains(where: { host == $0 || host.hasSuffix(".\($0)") })
+        if !host.isEmpty && !isTrustedOfficial {
+            let matchesImpersonatedBrand = brandImpersonationTokens.contains(where: { host.contains($0) })
+            let isPunycodeHost = host.contains("xn--")
+            if matchesImpersonatedBrand || isPunycodeHost {
+                isPhishingIndicator = true
+                signals.append(DetectionSignal(
+                    name: "phishing_brand_impersonation",
+                    category: "phishing",
+                    score: 0.94,
+                    weight: 3.5,
+                    detail: "Domain '\(host)' impersonates a trusted institution or uses deceptive punycode."
+                ))
+            }
+        }
+
+        let phishingPhrases = [
+            "verify bank account immediately", "account suspended", "parcel redelivery fee",
+            "enter your otp", "update payment method", "confirm your password",
+            "點擊驗證帳戶", "帳戶已被凍結", "包裹派送失敗", "輸入驗證碼", "免費領取補貼"
+        ]
+        let matchedPhishingPhrases = phishingPhrases.filter { lowerText.contains($0) }
+        if !matchedPhishingPhrases.isEmpty {
+            isPhishingIndicator = true
+            signals.append(DetectionSignal(
+                name: "phishing_credential_lure",
+                category: "phishing",
+                score: 0.90,
+                weight: 3.0,
+                detail: "Detected phishing credential or payment lure: \(matchedPhishingPhrases[0])."
+            ))
+        }
+
+        let aiAdLurePhrases = [
+            "guaranteed profit", "ai trading bot", "double your money", "claim urgent reward",
+            "withdraw fee", "celebrity giveaway", "穩賺不賠", "保證回報", "限時領取"
+        ]
+        let matchedLures = aiAdLurePhrases.filter { lowerText.contains($0) || lowerURL.contains($0) }
         if !matchedLures.isEmpty {
             signals.append(DetectionSignal(
                 name: "scam_ad_copy_lure",
@@ -356,8 +442,10 @@ public enum OfflineProtectionCore {
 
         let confidence = fuseSignals(signals)
         let shouldBlock = imageFlagged || confidence >= 0.68
+        let isPhishingBlock = shouldBlock && isPhishingIndicator && !imageFlagged
+
         let risk: RiskLevel
-        if confidence >= 0.90 {
+        if isPhishingBlock || confidence >= 0.90 {
             risk = .highRiskScam
         } else if imageFlagged {
             risk = .verifiedAI
@@ -367,20 +455,105 @@ public enum OfflineProtectionCore {
             risk = .safe
         }
 
+        let action: InterventionAction
+        let modalTitleKey: String
+        let modalBodyKey: String
+        let plainReason: String
+
+        if isPhishingBlock {
+            action = .blockPhishingWithModal
+            modalTitleKey = VeriShieldStringKey.modalPhishingWarningTitle.rawValue
+            modalBodyKey = VeriShieldStringKey.modalPhishingWarningBody.rawValue
+            plainReason = "This website matches phishing or scam indicators that may steal personal information or money."
+        } else if shouldBlock {
+            action = .blockLinkWithModal
+            modalTitleKey = VeriShieldStringKey.modalAIWarningTitle.rawValue
+            modalBodyKey = VeriShieldStringKey.modalAIWarningBody.rawValue
+            plainReason = "This link is associated with AI-generated or high-risk scam patterns."
+        } else {
+            action = .none
+            modalTitleKey = VeriShieldStringKey.modalAIWarningTitle.rawValue
+            modalBodyKey = VeriShieldStringKey.modalAIWarningBody.rawValue
+            plainReason = "No AI scam or phishing indicators detected on this link."
+        }
+
         let elapsed = Date().timeIntervalSince(start) * 1000.0
         return LinkInterceptDecision(
             shouldBlock: shouldBlock,
             riskLevel: risk,
-            action: shouldBlock ? .blockLinkWithModal : .none,
+            action: action,
             confidence: confidence,
             signals: signals,
-            modalTitleKey: VeriShieldStringKey.modalAIWarningTitle.rawValue,
-            modalBodyKey: VeriShieldStringKey.modalAIWarningBody.rawValue,
-            plainReason: shouldBlock
-                ? "This link is associated with AI-generated or high-risk scam patterns."
-                : "No AI scam indicators detected on this link.",
+            modalTitleKey: modalTitleKey,
+            modalBodyKey: modalBodyKey,
+            plainReason: plainReason,
             elapsedMS: elapsed
         )
+    }
+
+    /// Extracts URLs from an SMS or email body and screens the message 100% offline for phishing sites.
+    public static func screenSMSOrEmail(
+        sender: String,
+        body: String,
+        customScamDomains: Set<String> = []
+    ) -> LinkInterceptDecision {
+        let extractedURLs = extractURLs(from: body)
+        if let firstURL = extractedURLs.first {
+            var worstDecision: LinkInterceptDecision?
+            for url in extractedURLs {
+                let decision = evaluateAdLink(
+                    url: url,
+                    text: "\(sender) \(body)",
+                    isAdContainer: false,
+                    imageFlagged: false,
+                    customScamDomains: customScamDomains
+                )
+                if decision.shouldBlock {
+                    return decision
+                }
+                if worstDecision == nil || decision.confidence > (worstDecision?.confidence ?? 0.0) {
+                    worstDecision = decision
+                }
+            }
+            if let worstDecision {
+                return worstDecision
+            }
+            return evaluateAdLink(
+                url: firstURL,
+                text: "\(sender) \(body)",
+                isAdContainer: false,
+                imageFlagged: false,
+                customScamDomains: customScamDomains
+            )
+        }
+
+        return evaluateAdLink(
+            url: "",
+            text: "\(sender) \(body)",
+            isAdContainer: false,
+            imageFlagged: false,
+            customScamDomains: customScamDomains
+        )
+    }
+
+    /// Lightweight offline URL extractor for SMS/email bodies (handles http/https and bare suspicious domains).
+    public static func extractURLs(from text: String) -> [String] {
+        var results: [String] = []
+        let tokens = text.split(whereSeparator: { $0.isWhitespace || $0 == "<" || $0 == ">" || $0 == "\"" || $0 == "'" || $0 == "(" || $0 == ")" })
+        for rawToken in tokens {
+            var token = String(rawToken).trimmingCharacters(in: CharacterSet(charactersIn: ".,;:!?[]{}"))
+            let lower = token.lowercased()
+            if lower.hasPrefix("http://") || lower.hasPrefix("https://") {
+                results.append(token)
+            } else if lower.contains(".") && !lower.contains("@") {
+                let tlds = [".xyz", ".top", ".vip", ".click", ".buzz", ".gq", ".tk", ".cc", ".shop", ".com", ".hk", ".net", ".org"]
+                if tlds.contains(where: { lower.contains($0) }) {
+                    token = "https://\(token)"
+                    results.append(token)
+                }
+            }
+        }
+        return results
     }
 
     // MARK: - Offline Pre-Ring Call Screening

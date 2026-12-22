@@ -32,4 +32,10 @@
     <string name="settings_device_tier">KI-Schutz-Engine</string>
     <string name="settings_telemetry">Anonyme Betrugsschutz-Freigabe</string>
     <string name="settings_impact">Schutzwirkungs-Übersicht</string>
+    <string name="modal_phishing_warning_title">Warnung vor Betrugswebsite</string>
+    <string name="modal_phishing_warning_body">Dies ist eine Betrugswebsite. Sie könnte Ihre persönlichen Daten oder Ihr Geld stehlen.</string>
+    <string name="tab_statistics">Statistiken</string>
+    <string name="stats_phishing_blocked">Blockierte Phishing-Seiten</string>
+    <string name="engine_mode_auto">Automatikmodus (Empfohlen)</string>
+    <string name="engine_tier2_manual_warning">Stufe 2 führt ein lokales KI-Modell aus und benötigt mehr Speicher. Wenn Sie ein leistungsstarkes Smartphone (6 GB+ RAM) haben, sollten Sie sie für maximale Genauigkeit nutzen.</string>
 </resources>

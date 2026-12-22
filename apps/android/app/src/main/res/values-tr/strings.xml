@@ -32,4 +32,10 @@
     <string name="settings_device_tier">Yapay Zeka Koruma Motoru</string>
     <string name="settings_telemetry">Anonim Dolandırıcılık Koruması Paylaşımı</string>
     <string name="settings_impact">Koruma Etkisi Özeti</string>
+    <string name="modal_phishing_warning_title">Dolandırıcılık Sitesi Uyarısı</string>
+    <string name="modal_phishing_warning_body">Bu bir dolandırıcılık sitesidir. Kişisel bilgilerinizi veya paranızı çalabilir.</string>
+    <string name="tab_statistics">İstatistikler</string>
+    <string name="stats_phishing_blocked">Engellenen Oltalama Siteleri</string>
+    <string name="engine_mode_auto">Otomatik Mod (Önerilen)</string>
+    <string name="engine_tier2_manual_warning">Katman 2, yerel bir yapay zeka modeli çalıştırır ve daha fazla bellek kullanır. Güçlü bir telefonunuz varsa (6 GB+ RAM), maksimum doğruluk için bunu kullanmalısınız.</string>
 </resources>

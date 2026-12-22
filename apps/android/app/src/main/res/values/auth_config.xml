@@ -8,5 +8,5 @@
 <resources>
     <string name="google_web_client_id" translatable="false">YOUR_WEB_CLIENT_ID.apps.googleusercontent.com</string>
     <string name="default_web_client_id" translatable="false">YOUR_WEB_CLIENT_ID.apps.googleusercontent.com</string>
-    <string name="accessibility_service_description" translatable="false">VeriShield Link Guard runs 100% offline to spot AI-generated ads and warn you before opening suspicious links.</string>
+    <string name="accessibility_service_description" translatable="false">VeriShield Link Guard runs 100% offline across YouTube, Instagram, SMS, Email, WhatsApp, and browsers to block AI-generated ad links and phishing/scam websites.</string>
 </resources>

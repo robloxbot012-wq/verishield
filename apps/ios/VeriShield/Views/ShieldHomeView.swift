@@ -7,11 +7,8 @@ public struct ShieldHomeView: View {
     @EnvironmentObject private var appState: AppState
     @EnvironmentObject private var authManager: AuthSessionManager
     @EnvironmentObject private var voiceGuard: VoiceGuardEngine
-    @Environment(\.openURL) private var openURL
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    @State private var showSettings: Bool = false
-    @State private var showQuickCheck: Bool = false
     @State private var showPartnerSheet: Bool = false
     @State private var pulseActive: Bool = false
 
@@ -26,7 +23,7 @@ public struct ShieldHomeView: View {
                         liveVoiceMonitorBanner
                     }
                     todaySummarySection
-                    quickFamilyAndPartnerSection
+                    partnerProtectionSection
                     recentActivitySection
                 }
                 .padding(.horizontal, 16)
@@ -35,35 +32,6 @@ public struct ShieldHomeView: View {
             .background(HIGPalette.groupedBackground.ignoresSafeArea())
             .navigationTitle(appState.t(.appName))
             .navigationBarTitleDisplayMode(.large)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        HIGHaptics.impactMedium()
-                        showSettings = true
-                    } label: {
-                        Label(appState.t(.settingsTitle), systemImage: "gearshape.fill")
-                            .labelStyle(.iconOnly)
-                            .font(.title3)
-                            .frame(minWidth: 44, minHeight: 44)
-                    }
-                    .accessibilityLabel(appState.t(.settingsTitle))
-                    .accessibilityHint("Opens Google account, 125 languages, partner code, and AI engine settings.")
-                }
-            }
-            .sheet(isPresented: $showSettings) {
-                NavigationStack {
-                    SettingsView()
-                }
-                .environment(\.locale, appState.selectedLocale)
-                .environment(\.layoutDirection, appState.layoutDirection)
-            }
-            .sheet(isPresented: $showQuickCheck) {
-                NavigationStack {
-                    QuickOfflineCheckSheet()
-                }
-                .environment(\.locale, appState.selectedLocale)
-                .environment(\.layoutDirection, appState.layoutDirection)
-            }
             .sheet(isPresented: $showPartnerSheet) {
                 NavigationStack {
                     PartnerActivationView()
@@ -151,7 +119,7 @@ public struct ShieldHomeView: View {
                         isActive: appState.screenBroadcastReady,
                         tint: .green
                     ) {
-                        showSettings = true
+                        appState.selectedTab = .settings
                         HIGHaptics.impactMedium()
                     }
 
@@ -183,7 +151,7 @@ public struct ShieldHomeView: View {
 
     private var accountChip: some View {
         Button {
-            showSettings = true
+            appState.selectedTab = .settings
         } label: {
             HStack(spacing: 6) {
                 if let session = authManager.currentSession {
@@ -357,74 +325,48 @@ public struct ShieldHomeView: View {
         .accessibilityLabel("\(label): \(value)")
     }
 
-    // MARK: - Quick Family & Partner Bar
+    // MARK: - Partner Protection Badge
 
-    private var quickFamilyAndPartnerSection: some View {
-        VStack(spacing: 12) {
-            HIGAdaptiveStack(horizontalSpacing: 12, verticalSpacing: 12) {
-                Button {
-                    HIGHaptics.impactMedium()
-                    if let dialURL = appState.trustedFamilyContact.dialURL {
-                        openURL(dialURL)
-                    } else {
-                        showSettings = true
-                    }
-                } label: {
-                    Label(appState.t(.actionCallFamily), systemImage: "phone.fill")
-                }
-                .buttonStyle(HIGPrimaryButtonStyle(tint: HIGPalette.safe))
-                .accessibilityHint("Calls \(appState.trustedFamilyContact.name) so you can verify any suspicious message.")
+    private var partnerProtectionSection: some View {
+        // Partner Protection Badge (Offline Ed25519 QR)
+        Button {
+            HIGHaptics.impactMedium()
+            showPartnerSheet = true
+        } label: {
+            HIGCard {
+                HStack(spacing: 12) {
+                    Image(systemName: appState.partnerPass?.verified == true ? "checkmark.seal.fill" : "qrcode.viewfinder")
+                        .font(.title2)
+                        .symbolRenderingMode(.hierarchical)
+                        .foregroundStyle(appState.partnerPass?.verified == true ? HIGPalette.safe : HIGPalette.info)
 
-                Button {
-                    HIGHaptics.impactMedium()
-                    showQuickCheck = true
-                } label: {
-                    Label(appState.t(.actionQuickCheck), systemImage: "magnifyingglass.circle.fill")
-                }
-                .buttonStyle(HIGSecondaryButtonStyle(tint: HIGPalette.info))
-                .accessibilityHint("Inspect a photo, suspicious link, or call recording 100% offline.")
-            }
-
-            // Partner Protection Badge (Offline Ed25519 QR)
-            Button {
-                HIGHaptics.impactMedium()
-                showPartnerSheet = true
-            } label: {
-                HIGCard {
-                    HStack(spacing: 12) {
-                        Image(systemName: appState.partnerPass?.verified == true ? "checkmark.seal.fill" : "qrcode.viewfinder")
-                            .font(.title2)
-                            .symbolRenderingMode(.hierarchical)
-                            .foregroundStyle(appState.partnerPass?.verified == true ? HIGPalette.safe : HIGPalette.info)
-
-                        VStack(alignment: .leading, spacing: 3) {
-                            if let pass = appState.partnerPass, pass.verified {
-                                Text("\(appState.t(.partnerBadgePrefix)): \(pass.partnerName)")
-                                    .font(.subheadline.weight(.semibold))
-                                    .foregroundStyle(.primary)
-                                Text("Offline Ed25519 Partner Pass • \(pass.feedChannel)")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            } else {
-                                Text(appState.t(.settingsPartnerCode))
-                                    .font(.subheadline.weight(.semibold))
-                                    .foregroundStyle(.primary)
-                                Text("Scan a bank, telco, or elderly center QR code — 100% free & ad-free")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
+                    VStack(alignment: .leading, spacing: 3) {
+                        if let pass = appState.partnerPass, pass.verified {
+                            Text("\(appState.t(.partnerBadgePrefix)): \(pass.partnerName)")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(.primary)
+                            Text("Offline Ed25519 Partner Pass • \(pass.feedChannel)")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        } else {
+                            Text(appState.t(.settingsPartnerCode))
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(.primary)
+                            Text("Scan a bank, telco, or elderly center QR code — 100% free & ad-free")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
                         }
-
-                        Spacer()
-                        Image(systemName: "chevron.forward")
-                            .font(.footnote.weight(.semibold))
-                            .foregroundStyle(.tertiary)
                     }
+
+                    Spacer()
+                    Image(systemName: "chevron.forward")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.tertiary)
                 }
             }
-            .buttonStyle(.plain)
-            .accessibilityHint("Opens offline Ed25519 Partner Protection Code activation.")
         }
+        .buttonStyle(.plain)
+        .accessibilityHint("Opens offline Ed25519 Partner Protection Code activation.")
     }
 
     // MARK: - Recent Activity Feed

@@ -32,4 +32,10 @@
     <string name="settings_device_tier">Afī Puipuiga AI</string>
     <string name="settings_telemetry">Faʻasoaina o Puipuiga Faʻavalea e Lē Taʻua Igoa</string>
     <string name="settings_impact">Aotelega o Aʻafiaga o Puipuiga</string>
+    <string name="modal_phishing_warning_title">Lapata\'iga o Upega Tafa\'ilagi Fa\'a\'ole\'ole</string>
+    <string name="modal_phishing_warning_body">O se upega tafa\'ilagi fa\'a\'ole\'ole lenei. E ono gaoia au fa\'amatalaga patino po\'o tupe.</string>
+    <string name="tab_statistics">Fa\'amaumauga</string>
+    <string name="stats_phishing_blocked">Upega Fa\'a\'ole\'ole ua Poloka</string>
+    <string name="engine_mode_auto">Faiga Otometi (Fautuaina)</string>
+    <string name="engine_tier2_manual_warning">O le Vaega 2 e fa\'agaoioi ai se fa\'ata\'ita\'iga AI i luga o le telefoni ma fa\'aaoga ai le tele o le manatua. Afai e malosi lau telefoni (6 GB+ RAM), e tatau ona e fa\'aaogaina mo le sa\'o atoatoa.</string>
 </resources>

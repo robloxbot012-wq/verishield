@@ -12,6 +12,8 @@
     notif_ai_detected_body: "Be careful — content on your screen appears to be AI-generated.",
     modal_ai_warning_title: "AI-Generated Content Warning",
     modal_ai_warning_body: "This is AI-generated. This might be a scam.",
+    modal_phishing_warning_title: "Scam Website Warning",
+    modal_phishing_warning_body: "This is a scam website. It might steal your personal information or money.",
     modal_take_me_back: "Take Me Back",
     modal_acknowledge_continue: "Acknowledge & Continue"
   };
@@ -19,6 +21,8 @@
   const AI_SIGNAL_REGEX = /(midjourney|dall-e|stable[\s-]?diffusion|sdxl|firefly|c2pa|ai[\s-]?generated|deepfake|sora|comfyui|flux\.1|synthetic)/i;
   const AD_SELECTOR = "[data-ad], [data-ad-slot], [aria-label*='Sponsored' i], [aria-label*='Ad' i], ins.adsbygoogle, .sponsored, .ad-banner, .promoted-post";
   const SCAM_LURE_REGEX = /(guaranteed profit|ai trading bot|double your money|celebrity giveaway|claim urgent reward|verify bank account|穩賺不賠|保證回報|限時領取|點擊驗證帳戶)/i;
+  const PHISHING_URL_REGEX = /(\.(xyz|top|vip|click|buzz|gq|tk|cc|shop)(\/|$)|xn--|hsbc-hk|hangseng-ebank|bochk-reward|hkma-anti-fraud|immd-hk|hkpost-parcel|octopus-subsidy|mpf-early-claim|verify-account|account-suspended)/i;
+  const PHISHING_TEXT_REGEX = /(verify bank account|account suspended|parcel redelivery|enter your otp|update payment method|點擊驗證帳戶|帳戶已被凍結|包裹派送失敗|輸入驗證碼|免費領取補貼)/i;
 
   const inspectedElements = new WeakSet();
   const flaggedContainers = new WeakSet();
@@ -103,8 +107,8 @@
     document.body.appendChild(banner);
   }
 
-  // Stage 2: High-contrast full-screen Apple HIG blocking modal intercepting clicks on flagged AI ads/links.
-  function showStage2Modal(targetHref, reason) {
+  // Stage 2: High-contrast full-screen Apple HIG blocking modal intercepting clicks on flagged AI ads or phishing websites.
+  function showStage2Modal(targetHref, reason, isPhishing) {
     if (stage2ModalOpen || !document.body) {
       return;
     }
@@ -127,11 +131,15 @@
 
     const heading = document.createElement("h2");
     heading.className = "vs-stage2-title";
-    heading.textContent = localized.modal_ai_warning_title;
+    heading.textContent = isPhishing
+      ? localized.modal_phishing_warning_title
+      : localized.modal_ai_warning_title;
 
     const warning = document.createElement("p");
     warning.className = "vs-stage2-body";
-    warning.textContent = localized.modal_ai_warning_body;
+    warning.textContent = isPhishing
+      ? localized.modal_phishing_warning_body
+      : localized.modal_ai_warning_body;
 
     const detail = document.createElement("p");
     detail.className = "vs-stage2-detail";
@@ -250,7 +258,8 @@
       const flaggedParent = anchor.closest("[data-verishield-ai-flagged='true']");
       const imageFlagged = Boolean(flaggedParent || flaggedContainers.has(anchor) || (adContainer && flaggedContainers.has(adContainer)));
       const anchorText = ((adContainer ? adContainer.innerText : anchor.innerText) || "").slice(0, 300);
-      const looksSuspicious = imageFlagged || SCAM_LURE_REGEX.test(anchorText) || /\.(xyz|top|vip|click|buzz)(\/|$)/i.test(href);
+      const looksPhishing = PHISHING_URL_REGEX.test(href) || PHISHING_TEXT_REGEX.test(anchorText);
+      const looksSuspicious = imageFlagged || looksPhishing || SCAM_LURE_REGEX.test(anchorText);
 
       if (!looksSuspicious) {
         return;
@@ -270,7 +279,10 @@
       }).then((decision) => {
         const shouldBlock = decision ? Boolean(decision.should_block) : looksSuspicious;
         if (shouldBlock) {
-          showStage2Modal(href, decision && decision.plain_reason ? decision.plain_reason : "");
+          const isPhishing = decision
+            ? (decision.action === "block_phishing_with_modal" || decision.modal_title_key === "modal_phishing_warning_title")
+            : (looksPhishing && !imageFlagged);
+          showStage2Modal(href, decision && decision.plain_reason ? decision.plain_reason : "", isPhishing);
         } else {
           bypassTargetHref = href;
           window.location.assign(href);

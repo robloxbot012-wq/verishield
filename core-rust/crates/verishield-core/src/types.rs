@@ -7,10 +7,14 @@ use crate::json::{
     json_bool, json_f64, json_signals_array, json_str, json_string_array, JsonObjectBuilder,
 };
 
-/// Canonical Stage-2 modal i18n key for the warning title.
+/// Canonical Stage-2 modal i18n key for the AI warning title.
 pub const MODAL_AI_WARNING_TITLE_KEY: &str = "modal_ai_warning_title";
-/// Canonical Stage-2 modal i18n key for the warning body.
+/// Canonical Stage-2 modal i18n key for the AI warning body.
 pub const MODAL_AI_WARNING_BODY_KEY: &str = "modal_ai_warning_body";
+/// Canonical Stage-2 modal i18n key for the phishing / scam website warning title.
+pub const MODAL_PHISHING_WARNING_TITLE_KEY: &str = "modal_phishing_warning_title";
+/// Canonical Stage-2 modal i18n key for the phishing / scam website warning body.
+pub const MODAL_PHISHING_WARNING_BODY_KEY: &str = "modal_phishing_warning_body";
 /// Canonical Stage-2 modal i18n key for the safe default action ("Take Me Back").
 pub const MODAL_TAKE_ME_BACK_KEY: &str = "modal_take_me_back";
 /// Canonical Stage-2 modal i18n key for the explicit secondary action ("Acknowledge & Continue").
@@ -79,6 +83,7 @@ pub enum InterventionAction {
     None,
     NotifyAiDetected,
     BlockLinkWithModal,
+    BlockPhishingWithModal,
 }
 
 impl InterventionAction {
@@ -88,6 +93,7 @@ impl InterventionAction {
             InterventionAction::None => "none",
             InterventionAction::NotifyAiDetected => "notify_ai_detected",
             InterventionAction::BlockLinkWithModal => "block_link_with_modal",
+            InterventionAction::BlockPhishingWithModal => "block_phishing_with_modal",
         }
     }
 }
@@ -106,6 +112,7 @@ impl FromStr for InterventionAction {
             "none" => Ok(InterventionAction::None),
             "notify_ai_detected" => Ok(InterventionAction::NotifyAiDetected),
             "block_link_with_modal" => Ok(InterventionAction::BlockLinkWithModal),
+            "block_phishing_with_modal" => Ok(InterventionAction::BlockPhishingWithModal),
             _ => Err(()),
         }
     }

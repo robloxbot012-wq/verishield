@@ -32,4 +32,10 @@
     <string name="settings_device_tier">የAI ጥበቃ ሞተር</string>
     <string name="settings_telemetry">ማንነት ያልተገለጸ የማጭበርበር መከላከያ ማጋራት</string>
     <string name="settings_impact">የጥበቃ ውጤት ማጠቃለያ</string>
+    <string name="modal_phishing_warning_title">የማጭበርበሪያ ድረ-ገጽ ማስጠንቀቂያ</string>
+    <string name="modal_phishing_warning_body">ይህ የማጭበርበሪያ ድረ-ገጽ ነው። የግል መረጃዎን ወይም ገንዘብዎን ሊሰርቅ ይችላል።</string>
+    <string name="tab_statistics">ስታቲስቲክስ</string>
+    <string name="stats_phishing_blocked">የታገዱ የማጭበርበሪያ ጣቢያዎች</string>
+    <string name="engine_mode_auto">ራስ-ሰር ሁነታ (የሚመከር)</string>
+    <string name="engine_tier2_manual_warning">ደረጃ 2 የአካባቢ AI ሞዴልን ያስኬዳል እና ተጨማሪ ማህደረ ትውስታን ይጠቀማል። ኃይለኛ ስልክ (6 GB+ RAM) ካለዎት ለከፍተኛ ትክክለኛነት ይጠቀሙበት።</string>
 </resources>

@@ -32,4 +32,10 @@
     <string name="settings_device_tier">Motor de protecció IA</string>
     <string name="settings_telemetry">Compartició anònima contra estafes</string>
     <string name="settings_impact">Resum d\'impacte de la protecció</string>
+    <string name="modal_phishing_warning_title">Avís de lloc web fraudulent</string>
+    <string name="modal_phishing_warning_body">Aquest és un lloc web fraudulent. Podria robar la teva informació personal o diners.</string>
+    <string name="tab_statistics">Estadístiques</string>
+    <string name="stats_phishing_blocked">Llocs de pesca bloquejats</string>
+    <string name="engine_mode_auto">Mode automàtic (Recomanat)</string>
+    <string name="engine_tier2_manual_warning">El nivell 2 executa un model d\'IA local i utilitza més memòria. Si tens un telèfon potent (6 GB+ RAM), fes-lo servir per a la màxima precisió.</string>
 </resources>

@@ -32,4 +32,10 @@
     <string name="settings_device_tier">UI zaščitni pogon</string>
     <string name="settings_telemetry">Anonimno deljenje zaščite pred prevarami</string>
     <string name="settings_impact">Povzetek učinka zaščite</string>
+    <string name="modal_phishing_warning_title">Opozorilo o goljufivem spletnem mestu</string>
+    <string name="modal_phishing_warning_body">To je goljufivo spletno mesto. Lahko vam ukrade osebne podatke ali denar.</string>
+    <string name="tab_statistics">Statistika</string>
+    <string name="stats_phishing_blocked">Blokirana lažna spletna mesta</string>
+    <string name="engine_mode_auto">Samodejni način (Priporočeno)</string>
+    <string name="engine_tier2_manual_warning">Raven 2 izvaja lokalni model UI in porabi več pomnilnika. Če imate zmogljiv telefon (6 GB+ RAM), jo uporabite za največjo natančnost.</string>
 </resources>

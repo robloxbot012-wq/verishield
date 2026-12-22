@@ -19,7 +19,7 @@ class LanguageCatalogAndInvariantsTest {
     }
 
     @Test
-    fun bundledLanguageCatalogContainsAll125LanguagesWithAccurateRtlMetadata() {
+    fun bundledLanguageCatalogContainsAll125LanguagesAnd36CanonicalKeysWithAccurateRtlMetadata() {
         val appDir = resolveAppModuleDir()
         val assetsFile = File(appDir, "src/main/assets/languages.json")
         assertTrue("languages.json must exist in assets", assetsFile.exists())
@@ -47,12 +47,27 @@ class LanguageCatalogAndInvariantsTest {
         assertTrue(repo.search("العربية").any { it.code == "ar" })
         assertTrue(repo.search("zh-HK").any { it.code == "zh-HK" })
 
-        // Verify every language bundles non-empty Stage-1 & Stage-2 modal strings
+        val requiredNewKeys = listOf(
+            "modal_phishing_warning_title",
+            "modal_phishing_warning_body",
+            "tab_statistics",
+            "stats_phishing_blocked",
+            "engine_mode_auto",
+            "engine_tier2_manual_warning",
+        )
+
+        // Verify every language bundles all 36 canonical keys + both AI & Phishing modal strings
         for (lang in repo.languages) {
             assertTrue("Missing native name for ${lang.code}", lang.nameNative.isNotBlank())
+            assertEquals("Expected 36 bundled keys for ${lang.code}", 36, lang.strings.size)
+            for (k in requiredNewKeys) {
+                assertTrue("Missing key '$k' for ${lang.code}", !lang.strings[k].isNullOrBlank())
+            }
             val alerts = lang.alerts
             assertNotNull("Missing bundled alerts for ${lang.code}", alerts)
             assertTrue(alerts!!.modalAiWarningBody.isNotBlank())
+            assertTrue(alerts.modalPhishingWarningTitle.isNotBlank())
+            assertTrue(alerts.modalPhishingWarningBody.isNotBlank())
             assertTrue(alerts.modalTakeMeBack.isNotBlank())
             assertTrue(alerts.modalAcknowledgeContinue.isNotBlank())
         }
@@ -67,7 +82,7 @@ class LanguageCatalogAndInvariantsTest {
     }
 
     @Test
-    fun enforceZeroTtsAndZeroAdSdkInvariantsAcrossAndroidProject() {
+    fun enforceZeroTtsZeroAdSdksZeroCheckTabAndZeroCallTrustedFamilyInvariants() {
         val appDir = resolveAppModuleDir()
         val forbiddenTtsTokens = listOf(
             "android.speech.tts",
@@ -81,6 +96,20 @@ class LanguageCatalogAndInvariantsTest {
             "com.ironsource",
             "com.unity3d.ads",
             "com.facebook.ads",
+        )
+        val forbiddenRemovedUiTokens = listOf(
+            "QuickCheckSheet",
+            "onOpenQuickCheck",
+            "onCallTrustedFamily",
+            "action_call_family",
+            "action_quick_check",
+            "TrustedFamilyContact",
+        )
+
+        // Verify QuickCheckSheet.kt is deleted
+        assertFalse(
+            "QuickCheckSheet.kt must be deleted",
+            File(appDir, "src/main/java/com/verishield/app/ui/home/QuickCheckSheet.kt").exists(),
         )
 
         val filesToAudit = buildList {
@@ -104,6 +133,14 @@ class LanguageCatalogAndInvariantsTest {
                     "Forbidden Ad SDK token '$token' found in ${file.path}",
                     content.contains(token, ignoreCase = true),
                 )
+            }
+            if (file.extension == "kt") {
+                for (token in forbiddenRemovedUiTokens) {
+                    assertFalse(
+                        "Removed UI token '$token' found in ${file.path}",
+                        content.contains(token),
+                    )
+                }
             }
         }
     }

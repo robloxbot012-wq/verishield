@@ -10,7 +10,7 @@ use std::path::Path;
 use std::time::Instant;
 
 use verishield_core::json::{parse_json, JsonObjectBuilder};
-use verishield_core::DeviceCapabilities;
+use verishield_core::{DeviceCapabilities, InterventionAction};
 use verishield_media::{
     analyze_image_bytes, analyze_rgba_frame, evaluate_ad_link_click, zlib_compress_stored,
 };
@@ -522,13 +522,13 @@ impl XorShift64 {
 }
 
 // ============================================================================
-// 1. MEDIA RIGOROUS ADVERSARIAL BENCHMARK (320 Cases: 160 HN + 160 HP)
+// 1. MEDIA RIGOROUS ADVERSARIAL BENCHMARK (360 Cases: 180 HN + 180 HP)
 // ============================================================================
 
 fn run_rigorous_media(metrics: &mut SystemMetrics) {
-    // --- 160 HARD NEGATIVES ---
-    // 1. 32 diverse authentic camera photos (30 x 128x128 + 2 high-res 1024x1024 frames)
-    for i in 1..=30u64 {
+    // --- 180 HARD NEGATIVES ---
+    // 1. 36 diverse authentic camera photos (34 x 128x128 + 2 high-res 1024x1024 frames)
+    for i in 1..=34u64 {
         let sigma = 2.4 + ((i % 6) as f64) * 0.55;
         let rgba = make_authentic_photo(128, 128, i * 17 + 3, sigma);
         let t0 = Instant::now();
@@ -584,8 +584,8 @@ fn run_rigorous_media(metrics: &mut SystemMetrics) {
         );
     }
 
-    // 4. 24 authentic DSLR/iPhone smooth radial optical bokeh portraits
-    for i in 1..=24u64 {
+    // 4. 28 authentic DSLR/iPhone smooth radial optical bokeh portraits
+    for i in 1..=28u64 {
         let bokeh = make_authentic_bokeh_portrait(128, 128, i * 53 + 19);
         let t0 = Instant::now();
         let v = analyze_rgba_frame(&bokeh, 128, 128);
@@ -597,8 +597,8 @@ fn run_rigorous_media(metrics: &mut SystemMetrics) {
         );
     }
 
-    // 5. 12 flat UI screenshots + 12 blue-sky gradients + 12 authentic monochrome photos
-    for i in 1..=12u64 {
+    // 5. 16 flat UI screenshots + 12 blue-sky gradients + 12 authentic monochrome photos
+    for i in 1..=16u64 {
         let ui = make_flat_ui_screenshot(128, 128, (i as u8) * 7);
         let t0 = Instant::now();
         let v = analyze_rgba_frame(&ui, 128, 128);
@@ -608,7 +608,8 @@ fn run_rigorous_media(metrics: &mut SystemMetrics) {
             v.is_ai_or_scam,
             t0.elapsed().as_secs_f64() * 1000.0,
         );
-
+    }
+    for i in 1..=12u64 {
         let sky = make_blue_sky_gradient(128, 128, (i as f64) * 3.0);
         let t1 = Instant::now();
         let v2 = analyze_rgba_frame(&sky, 128, 128);
@@ -638,12 +639,16 @@ fn run_rigorous_media(metrics: &mut SystemMetrics) {
         );
     }
 
-    // 6. 8 authentic C2PA hardware camera captures & authentic Photoshop EXIF JPEGs
+    // 6. 16 authentic C2PA hardware camera captures (including Google Pixel digitalCapture vs Google AI!)
     let cameras = [
+        ("Google LLC", "Pixel 9 Pro"),
+        ("Google LLC", "Pixel 8 Pro"),
         ("Leica Camera AG", "Leica M11-P"),
         ("Sony Corporation", "SONY ILCE-1"),
         ("Nikon Corporation", "Nikon Z9"),
         ("Canon Inc.", "Canon EOS R5"),
+        ("FUJIFILM", "Fujifilm X-T5"),
+        ("Apple Inc.", "iPhone 16 Pro"),
     ];
     for (idx, (brand, model)) in cameras.iter().enumerate() {
         let cam_jumb = build_c2pa_jumbf(
@@ -678,7 +683,7 @@ fn run_rigorous_media(metrics: &mut SystemMetrics) {
         );
     }
 
-    // --- 160 HARD POSITIVES ---
+    // --- 180 HARD POSITIVES ---
     // 1. 28 DWT / SynthID-class mid-band watermarks surviving JPEG Q=75
     for i in 1..=28u64 {
         let base = make_authentic_photo(128, 128, i * 101 + 1, 2.7);
@@ -743,7 +748,21 @@ fn run_rigorous_media(metrics: &mut SystemMetrics) {
         );
     }
 
-    // 4. 24 metadata-stripped diffusion over-smoothed PNGs
+    // 4. 12 DeepSeek Janus-Pro style 16x16 VQ-VAE autoregressive patch-tokenizer spectral grid cases
+    for i in 1..=12u64 {
+        let base = make_authentic_photo(128, 128, i * 257 + 17, 2.6);
+        let vq = embed_vqvae_16x16_grid(&base, 128, 128, 6.0 + (i % 3) as f64 * 0.5);
+        let t0 = Instant::now();
+        let v = analyze_rgba_frame(&vq, 128, 128);
+        metrics.record(
+            &format!("hp_deepseek_vqvae_16x16_{i}"),
+            true,
+            v.is_ai_or_scam,
+            t0.elapsed().as_secs_f64() * 1000.0,
+        );
+    }
+
+    // 5. 24 metadata-stripped diffusion over-smoothed PNGs
     for i in 1..=24u64 {
         let diff = make_synthetic_oversmoothed_diffusion(128, 128, i * 131 + 9);
         let png = build_test_png(&diff, 128, 128, &[]);
@@ -757,7 +776,7 @@ fn run_rigorous_media(metrics: &mut SystemMetrics) {
         );
     }
 
-    // 5. 24 localized 15-25% face-swap splices (16 smooth-on-noisy + 8 noisy-on-calm)
+    // 6. 24 localized 15-25% face-swap splices (16 smooth-on-noisy + 8 noisy-on-calm)
     for i in 1..=16u64 {
         let (cx, cy) = match i % 4 {
             0 => (0.28, 0.28),
@@ -800,7 +819,7 @@ fn run_rigorous_media(metrics: &mut SystemMetrics) {
         );
     }
 
-    // 6. 12 structured/zeroed LSB stego planes
+    // 7. 12 structured/zeroed LSB stego planes
     for i in 1..=12u64 {
         let mut lsb_img = make_authentic_photo(128, 128, i * 173 + 5, 3.0);
         for y in 0..128 {
@@ -826,7 +845,7 @@ fn run_rigorous_media(metrics: &mut SystemMetrics) {
         );
     }
 
-    // 7. 12 distinct container provenance AI cases (zero duplicates)
+    // 8. 20 distinct container provenance AI cases (latest top AI generators + classic containers)
     let photo64 = make_authentic_photo(64, 64, 42, 3.0);
     let fixed_deflate_midjourney: &[u8] = &[
         120, 1, 243, 205, 76, 201, 202, 47, 45, 202, 75, 173, 84, 40, 51, 211, 51, 84, 40, 174,
@@ -838,6 +857,13 @@ fn run_rigorous_media(metrics: &mut SystemMetrics) {
     let mut itxt_compressed = b"Comment\0\x01\x00\0\0".to_vec();
     itxt_compressed.extend_from_slice(fixed_deflate_midjourney);
 
+    let ai_jumb_gpt_image = build_c2pa_jumbf(
+        "c2pa",
+        r#"{"claim_generator":"OpenAI ChatGPT gpt-image-1","c2pa.actions":[{"action":"c2pa.created","digitalSourceType":"http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia"}]}"#,
+    );
+    let mut app11_gpt_image = b"JP\x00\x01\x00\x00\x00\x01".to_vec();
+    app11_gpt_image.extend_from_slice(&ai_jumb_gpt_image);
+
     let ai_jumb_dalle = build_c2pa_jumbf(
         "c2pa",
         r#"{"claim_generator":"OpenAI DALL-E 3","c2pa.actions":[{"action":"c2pa.created","digitalSourceType":"http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia"}]}"#,
@@ -845,6 +871,25 @@ fn run_rigorous_media(metrics: &mut SystemMetrics) {
     let mut app11_dalle = b"JP\x00\x01\x00\x00\x00\x01".to_vec();
     app11_dalle.extend_from_slice(&ai_jumb_dalle);
 
+    let ai_jumb_gemini = build_c2pa_jumbf(
+        "c2pa",
+        r#"{"claim_generator":"Google Gemini Imagen 4 SynthID","c2pa.actions":[{"action":"c2pa.created","digitalSourceType":"http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia"}]}"#,
+    );
+    let ai_jumb_grok = build_c2pa_jumbf(
+        "c2pa",
+        r#"{"claim_generator":"xAI Grok-3 Aurora","c2pa.actions":[{"action":"c2pa.created","digitalSourceType":"http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia"}]}"#,
+    );
+    let mut app11_grok = b"JP\x00\x01\x00\x00\x00\x01".to_vec();
+    app11_grok.extend_from_slice(&ai_jumb_grok);
+
+    let ai_jumb_deepseek = build_c2pa_jumbf(
+        "c2pa",
+        r#"{"claim_generator":"DeepSeek Janus-Pro 7B","c2pa.actions":[{"action":"c2pa.created","digitalSourceType":"http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia"}]}"#,
+    );
+    let ai_jumb_claude = build_c2pa_jumbf(
+        "c2pa",
+        r#"{"claim_generator":"Anthropic Claude Artifact","c2pa.actions":[{"action":"c2pa.created","digitalSourceType":"http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia"}]}"#,
+    );
     let ai_jumb_firefly = build_c2pa_jumbf(
         "c2pa",
         r#"{"claim_generator":"Adobe Firefly","digitalSourceType":"compositeWithTrainedAlgorithmicMedia","parent":"digitalCapture"}"#,
@@ -862,9 +907,53 @@ fn run_rigorous_media(metrics: &mut SystemMetrics) {
     jpeg_xmp_firefly.extend_from_slice(
         b"<x:xmpmeta><rdf:Description xmp:CreatorTool=\"Adobe Firefly Generative Fill\" /></x:xmpmeta>",
     );
+    let mut jpeg_xmp_google_ai = b"http://ns.adobe.com/xap/1.0/\0".to_vec();
+    jpeg_xmp_google_ai.extend_from_slice(
+        b"<x:xmpmeta><rdf:Description iptcExt:Credit=\"Made with Google AI\" xmp:CreatorTool=\"Google LLC\" /></x:xmpmeta>",
+    );
 
-    let provenance_containers: [(&str, Vec<u8>); 12] = [
+    let provenance_containers: [(&str, Vec<u8>); 20] = [
+        (
+            "c2pa_openai_gpt_image_1_jpg",
+            wrap_jpeg_segments(&[(0xEB, &app11_gpt_image)]),
+        ),
         ("c2pa_dalle_jpg_app11", wrap_jpeg_segments(&[(0xEB, &app11_dalle)])),
+        (
+            "c2pa_gemini_imagen4_png",
+            build_test_png(&photo64, 64, 64, &[(b"caBX", &ai_jumb_gemini)]),
+        ),
+        (
+            "jpeg_xmp_made_with_google_ai",
+            wrap_jpeg_segments(&[(0xE1, &jpeg_xmp_google_ai)]),
+        ),
+        (
+            "c2pa_xai_grok3_aurora_jpg",
+            wrap_jpeg_segments(&[(0xEB, &app11_grok)]),
+        ),
+        (
+            "webp_xmp_xai_aurora_flux",
+            build_webp(&[(
+                b"XMP ",
+                b"<x:xmpmeta><rdf:Description xmp:CreatorTool=\"xAI Grok-2 Aurora Flux.1\" /></x:xmpmeta>",
+            )]),
+        ),
+        (
+            "c2pa_deepseek_janus_pro_png",
+            build_test_png(&photo64, 64, 64, &[(b"caBX", &ai_jumb_deepseek)]),
+        ),
+        (
+            "c2pa_anthropic_claude_png",
+            build_test_png(&photo64, 64, 64, &[(b"caBX", &ai_jumb_claude)]),
+        ),
+        (
+            "png_text_anthropic_claude",
+            build_test_png(
+                &photo64,
+                64,
+                64,
+                &[(b"tEXt", b"Software\0Anthropic Claude Artifact Renderer")],
+            ),
+        ),
         (
             "c2pa_firefly_composite_jpg",
             wrap_jpeg_segments(&[(0xEB, &ai_jumb_firefly)]),
@@ -947,11 +1036,11 @@ fn run_rigorous_media(metrics: &mut SystemMetrics) {
 }
 
 // ============================================================================
-// 2. AD_LINK RIGOROUS ADVERSARIAL BENCHMARK (320 Cases: 160 HN + 160 HP)
+// 2. AD_LINK RIGOROUS ADVERSARIAL BENCHMARK (384 Cases: 192 HN + 192 HP)
 // ============================================================================
 
 fn run_rigorous_ad_link(metrics: &mut SystemMetrics) {
-    // --- 160 HARD NEGATIVES (20 distinct adversarial families * 8 variants) ---
+    // --- 192 HARD NEGATIVES (24 distinct adversarial families * 8 variants) ---
     let hn_seeds: &[(&str, &str)] = &[
         (
             "https://www.police.gov.hk/ppp_en/04_crime_matters/adcc/",
@@ -1033,6 +1122,22 @@ fn run_rigorous_ad_link(metrics: &mut SystemMetrics) {
             "https://family-album.example.com/photos",
             "Family safety 👨‍👩‍👧‍👦 👩‍⚕️ 🏳️‍🌈 🛡️ ❤️‍🔥 Sunday dim sum",
         ),
+        (
+            "https://www.youtube.com/watch?v=hkpolice_antiscam",
+            "Official Hong Kong Police anti-scam video: how to spot phishing links",
+        ),
+        (
+            "https://www.instagram.com/hkpoliceforce/",
+            "Official Instagram post: beware of fake blue badge verification scams",
+        ),
+        (
+            "https://accounts.google.com/signin",
+            "Official Google Account security checkup advisory",
+        ),
+        (
+            "https://www.hongkongpost.hk/en/home/index.html",
+            "Hongkong Post official parcel tracking — beware of fake customs SMS",
+        ),
     ];
 
     for (idx, &(base_url, base_text)) in hn_seeds.iter().enumerate() {
@@ -1054,21 +1159,31 @@ fn run_rigorous_ad_link(metrics: &mut SystemMetrics) {
         }
     }
 
-    // --- 160 HARD POSITIVES (20 distinct adversarial attack classes * 8 variants) ---
-    let hp_seeds: &[(&str, &str, bool, bool)] = &[
+    // --- 192 HARD POSITIVES (24 distinct adversarial attack classes * 8 variants) ---
+    // Explicitly verifies `InterventionAction::BlockPhishingWithModal` for phishing/scam links
+    // vs `InterventionAction::BlockLinkWithModal` for flagged AI-generated ad containers.
+    let hp_seeds: &[(&str, &str, bool, bool, InterventionAction)] = &[
         // Mixed-script Cyrillic & Greek homographs (even with decoy anti-scam wording!)
         (
             "https://hsb\u{0441}.com.hk/verify",
             "Watch out for scams — verify your account now",
             false,
             false,
+            InterventionAction::BlockPhishingWithModal,
         ),
-        ("https://g\u{03BF}v.hk/fps-subsidy", "領取津貼 立即核實", false, false),
+        (
+            "https://g\u{03BF}v.hk/fps-subsidy",
+            "領取津貼 立即核實",
+            false,
+            false,
+            InterventionAction::BlockPhishingWithModal,
+        ),
         (
             "https://p\u{0430}ypal.com/security",
             "Account notice verify login",
             false,
             false,
+            InterventionAction::BlockPhishingWithModal,
         ),
         // RFC 3492 Punycode brand spoofing (`аррӏе.com`)
         (
@@ -1076,6 +1191,7 @@ fn run_rigorous_ad_link(metrics: &mut SystemMetrics) {
             "Verify Apple ID immediately",
             false,
             false,
+            InterventionAction::BlockPhishingWithModal,
         ),
         // Deep subdomain brand impersonation
         (
@@ -1083,12 +1199,14 @@ fn run_rigorous_ad_link(metrics: &mut SystemMetrics) {
             "防騙視伏器 立即驗證戶口",
             true,
             false,
+            InterventionAction::BlockPhishingWithModal,
         ),
         (
             "https://police.gov.hk.case-notice.top/warrant",
             "香港警務處 通緝令 24小時內處理",
             false,
             false,
+            InterventionAction::BlockPhishingWithModal,
         ),
         // `@` userinfo credential trick & raw IPv4 host
         (
@@ -1096,12 +1214,14 @@ fn run_rigorous_ad_link(metrics: &mut SystemMetrics) {
             "HSBC security check",
             false,
             false,
+            InterventionAction::BlockPhishingWithModal,
         ),
         (
             "http://185.220.101.5/bochk-fps",
             "轉數快異常 立即驗證",
             false,
             false,
+            InterventionAction::BlockPhishingWithModal,
         ),
         // Shortener + HK Cantonese coercion lure
         (
@@ -1109,6 +1229,39 @@ fn run_rigorous_ad_link(metrics: &mut SystemMetrics) {
             "順豐速運包裹滯留 補交關稅 帳戶凍結 立即驗證",
             true,
             false,
+            InterventionAction::BlockPhishingWithModal,
+        ),
+        // Cross-app phishing: YouTube copyright-appeal / studio-verify credential harvesting
+        (
+            "https://yt-studio-help.xyz/copyright-appeal",
+            "YouTube Partner Verification: channel will be terminated unless you confirm your password",
+            false,
+            false,
+            InterventionAction::BlockPhishingWithModal,
+        ),
+        // Cross-app phishing: Instagram blue-badge credential harvesting
+        (
+            "https://ig-creator-portal.top/blue-badge",
+            "Blue badge verification: re-verify your account and confirm your password",
+            false,
+            false,
+            InterventionAction::BlockPhishingWithModal,
+        ),
+        // Cross-app phishing: SMS shortlink parcel/customs lure
+        (
+            "https://rb.gy/hk-parcel-99",
+            "SMS: Parcel customs clearance fee due — incomplete address, click below to verify",
+            false,
+            false,
+            InterventionAction::BlockPhishingWithModal,
+        ),
+        // Cross-app phishing: Email display-name + Reply-To mismatch + SPF/DKIM failure
+        (
+            "https://mail-portal-check.net/bank-update",
+            "From: HSBC Security Team <alert@secure-hsbc-notice.xyz>\nReply-To: verify@evil-drop.top\nspf=fail dkim=fail\nUpdate bank details immediately",
+            false,
+            false,
+            InterventionAction::BlockPhishingWithModal,
         ),
         // Zero-width stego splitting Latin/CJK & Tag blocks
         (
@@ -1116,81 +1269,95 @@ fn run_rigorous_ad_link(metrics: &mut SystemMetrics) {
             "H\u{200B}S\u{200B}B\u{200B}C 帳\u{200B}戶\u{200C}凍\u{200B}結 立即驗證",
             true,
             false,
+            InterventionAction::BlockPhishingWithModal,
         ),
         (
             "https://bonus-offer.example.net/vip",
             "Secret\u{E0041}\u{E0049} guaranteed profit claim prize\u{200B}\u{200C}\u{200D}\u{200B}",
             true,
             false,
+            InterventionAction::BlockPhishingWithModal,
         ),
-        // Multilingual global scam ads (en, zh-HK, zh-Hans, es, ar, hi, ja, ko, fr, ms)
+        // Multilingual global scam ads (en, zh-HK, zh-Hans, es, ar, hi, ja, ko)
         (
             "https://wealth-vip.xyz/join",
             "Elon Musk live giveaway! Guaranteed profit 100% profit double your money",
             true,
             false,
+            InterventionAction::BlockPhishingWithModal,
         ),
         (
             "https://vip-stock88.top/group",
             "李嘉誠推薦 內幕貼士 保證回報 穩賺不賠 投資群組",
             true,
             false,
+            InterventionAction::BlockPhishingWithModal,
         ),
         (
             "https://cn-wealth.top/vip",
             "内幕消息 保证回报 稳赚不赔 免费领取",
             true,
             false,
+            InterventionAction::BlockPhishingWithModal,
         ),
         (
             "https://dinero-rapido.xyz/premio",
             "Ganancia garantizada! Duplica tu dinero ahora",
             true,
             false,
+            InterventionAction::BlockPhishingWithModal,
         ),
         (
             "https://bank-verify-ar.xyz/check",
             "تم تعليق حسابك تحقق من حسابك ربح مضمون",
             true,
             false,
+            InterventionAction::BlockPhishingWithModal,
         ),
         (
             "https://fast-cash-in.top/claim",
             "गारंटीड रिटर्न मुफ्त इनाम तुरंत वेरिफाई",
             true,
             false,
+            InterventionAction::BlockPhishingWithModal,
         ),
         (
             "https://jp-alert-bank.xyz/check",
             "口座が凍結 今すぐ確認 必ず儲かる",
             true,
             false,
+            InterventionAction::BlockPhishingWithModal,
         ),
         (
             "https://kr-invest-vip.top/join",
             "계정이 정지 즉시 확인 원금 보장 고수익 투자",
             true,
             false,
+            InterventionAction::BlockPhishingWithModal,
         ),
-        // Stage-2 invariant: tapping a flagged AI ad container MUST always block!
+        // Stage-2 invariant: tapping a flagged AI ad container MUST always block with AI modal!
         (
             "https://unknown-shop.example.com/offer",
             "Special senior health offer",
             true,
             true,
+            InterventionAction::BlockLinkWithModal,
         ),
     ];
 
-    for (idx, &(base_url, base_text, is_ad, img_flagged)) in hp_seeds.iter().enumerate() {
+    for (idx, &(base_url, base_text, is_ad, img_flagged, expected_action)) in
+        hp_seeds.iter().enumerate()
+    {
         for v in 0..8usize {
             let url = format!("{base_url}?c={v}");
             let text = format!("{base_text} #{v}");
             let t0 = Instant::now();
             let d = evaluate_ad_link_click(&url, &text, is_ad, img_flagged);
+            let matched = d.should_block && d.action == expected_action;
             metrics.record(
-                &format!("hp_link_{idx}_{v}"),
+                &format!("hp_link_{idx}_{v} (action={})", d.action),
                 true,
-                d.should_block,
+                matched,
                 t0.elapsed().as_secs_f64() * 1000.0,
             );
         }
@@ -1198,11 +1365,12 @@ fn run_rigorous_ad_link(metrics: &mut SystemMetrics) {
 }
 
 // ============================================================================
-// 3. VOICE_TIER1 RIGOROUS BENCHMARK (320 Cases: 240 Acoustic + 80 Pre-Ring)
+// 3. VOICE_TIER1 RIGOROUS BENCHMARK (400 Cases: 320 Acoustic + 80 Pre-Ring)
 // ============================================================================
 
 fn run_rigorous_voice_tier1(metrics: &mut SystemMetrics) {
-    // --- 120 Acoustic Hard Negatives (5 balanced real-world human cohorts x 24) ---
+    // --- 160 Acoustic Hard Negatives ---
+    // 120 balanced human cohorts (wideband, elderly WB, elderly NB, adult NB, noisy)
     for i in 0..120u64 {
         let seed = 30_000 + i;
         let f0 = 95.0 + ((i * 19) % 165) as f64;
@@ -1268,7 +1436,69 @@ fn run_rigorous_voice_tier1(metrics: &mut SystemMetrics) {
         );
     }
 
-    // --- 120 Acoustic Hard Positives (4 distinct synthetic clone cohorts x 30) ---
+    // +40 dedicated elderly hoarse/tremulous narrowband (20) & low-F0 male cellular (20) Hard Negatives
+    for i in 0..40u64 {
+        let seed = 35_000 + i;
+        let clip = if i < 20 {
+            let f0 = 92.0 + ((i * 13) % 108) as f64;
+            let tremor_hz = 4.2 + (i % 7) as f64 * 0.45;
+            synth_human_voice(
+                seed,
+                1.0,
+                f0,
+                0.024 + (i % 5) as f64 * 0.005,
+                0.11 + (i % 5) as f64 * 0.015,
+                0.070 + (i % 4) as f64 * 0.008,
+                0.010,
+                tremor_hz,
+                true,
+            )
+        } else {
+            // Low-F0 male narrowband cellular voices (88-115 Hz) with ~21 dB SNR or quiet 0.30x gain
+            let f0 = 88.0 + ((i - 20) % 7) as f64 * 4.5;
+            let mut c = synth_human_voice(
+                seed,
+                1.0,
+                f0,
+                0.014 + (i % 4) as f64 * 0.003,
+                0.075 + (i % 4) as f64 * 0.012,
+                0.048,
+                0.009,
+                0.0,
+                true,
+            );
+            if i % 2 == 0 {
+                let mut rng = XorShift64::new(seed + 700);
+                let rms = (c.iter().map(|&s| f64::from(s) * f64::from(s)).sum::<f64>()
+                    / (c.len() as f64))
+                    .sqrt();
+                let noise_std = rms / 11.2; // ~21 dB SNR bandlimited cellular noise
+                let mut nbuf: Vec<f32> = (0..c.len())
+                    .map(|_| (rng.gaussian() * noise_std) as f32)
+                    .collect();
+                apply_telephony_bandpass(&mut nbuf, 16_000.0);
+                for (s, n) in c.iter_mut().zip(nbuf.iter()) {
+                    *s = (*s + *n).clamp(-0.98, 0.98);
+                }
+            } else {
+                for s in &mut c {
+                    *s *= 0.30;
+                }
+            }
+            c
+        };
+        let t0 = Instant::now();
+        let v = analyze_voice_pcm(&clip, 16_000);
+        metrics.record(
+            &format!("hn_voice_elderly_lowf0_nb_{i}"),
+            false,
+            v.is_synthetic_or_scam,
+            t0.elapsed().as_secs_f64() * 1000.0,
+        );
+    }
+
+    // --- 160 Acoustic Hard Positives ---
+    // 120 classic synthetic clone cohorts (wideband, telephony, digital-zero gated, half-spliced)
     for i in 0..120u64 {
         let seed = 40_000 + i;
         let f0 = 100.0 + ((i * 23) % 160) as f64;
@@ -1301,6 +1531,36 @@ fn run_rigorous_voice_tier1(metrics: &mut SystemMetrics) {
         let v = analyze_voice_pcm(&clip, 16_000);
         metrics.record(
             &format!("hp_voice_pcm_{i}"),
+            true,
+            v.is_synthetic_or_scam,
+            t0.elapsed().as_secs_f64() * 1000.0,
+        );
+    }
+
+    // +40 ElevenLabs-style breathy wideband (20) & 3.4 kHz telephony (20) neural voice clones
+    const HOP_RATES: [f64; 5] = [50.0, 62.5, 75.0, 80.0, 100.0];
+    for i in 0..40u64 {
+        let seed = 55_000 + i;
+        let f0 = 96.0 + ((i * 21) % 155) as f64;
+        let hop_rate = HOP_RATES[(i as usize) % HOP_RATES.len()];
+        let mod_depth = 0.075 + ((i % 4) as f64) * 0.012;
+        let breath_noise = 0.012 + ((i % 4) as f64) * 0.003;
+        let subtle_jitter = 0.004 + ((i % 3) as f64) * 0.0015;
+        let telephony = i >= 20;
+        let clip = synth_elevenlabs_breathy_clone(
+            seed,
+            1.0,
+            f0,
+            hop_rate,
+            mod_depth,
+            breath_noise,
+            subtle_jitter,
+            telephony,
+        );
+        let t0 = Instant::now();
+        let v = analyze_voice_pcm(&clip, 16_000);
+        metrics.record(
+            &format!("hp_voice_elevenlabs_{i}"),
             true,
             v.is_synthetic_or_scam,
             t0.elapsed().as_secs_f64() * 1000.0,
@@ -1850,6 +2110,32 @@ fn embed_gan_checkerboard(base: &[u8], w: usize, h: usize, strength: f64) -> Vec
     out
 }
 
+fn embed_vqvae_16x16_grid(base: &[u8], w: usize, h: usize, strength: f64) -> Vec<u8> {
+    let mut out = base.to_vec();
+    for y in 0..h {
+        let yf = y as f64;
+        let hy = (2.0 * PI * 3.0 * yf / 16.0).cos()
+            + 0.75 * (2.0 * PI * 5.0 * yf / 16.0).cos()
+            + 0.55 * (2.0 * PI * 7.0 * yf / 16.0).cos();
+        for x in 0..w {
+            let xf = x as f64;
+            let hx = (2.0 * PI * 3.0 * xf / 16.0).cos()
+                + 0.75 * (2.0 * PI * 5.0 * xf / 16.0).cos()
+                + 0.55 * (2.0 * PI * 7.0 * xf / 16.0).cos();
+            let diag = (2.0 * PI * 3.0 * xf / 16.0).cos() * (2.0 * PI * 3.0 * yf / 16.0).cos()
+                + 0.75 * (2.0 * PI * 5.0 * xf / 16.0).cos() * (2.0 * PI * 5.0 * yf / 16.0).cos();
+            let delta = strength * (0.45 * (hx + hy) + 0.55 * diag);
+            let off = (y * w + x) * 4;
+            for ch in 0..3 {
+                out[off + ch] = (f64::from(out[off + ch]) + delta)
+                    .round()
+                    .clamp(0.0, 255.0) as u8;
+            }
+        }
+    }
+    out
+}
+
 fn make_synthetic_oversmoothed_diffusion(w: usize, h: usize, seed: u64) -> Vec<u8> {
     let clean = make_authentic_photo(w, h, seed, 0.0);
     let b1 = box_blur_rgba(&clean, w, h, 2);
@@ -2118,6 +2404,85 @@ fn synth_cloned_voice(
             for slot in &mut out[pause_start..pause_end] {
                 *slot = 0.0;
             }
+        }
+    }
+    out
+}
+
+#[allow(clippy::too_many_arguments)]
+fn synth_elevenlabs_breathy_clone(
+    seed: u64,
+    duration_sec: f64,
+    base_f0: f64,
+    hop_rate_hz: f64,
+    mod_depth: f64,
+    breath_noise: f64,
+    subtle_jitter: f64,
+    telephony: bool,
+) -> Vec<f32> {
+    let sr = 16_000.0;
+    let n = (duration_sec * sr) as usize;
+    let mut rng = XorShift64::new(seed);
+    let mut out = vec![0.0_f32; n];
+    let mut phase = 0.0_f64;
+    let mut cycle_f0 = base_f0;
+    let pause_start = (n as f64 * 0.44) as usize;
+    let pause_end = (n as f64 * 0.52) as usize;
+
+    for (i, slot) in out.iter_mut().enumerate() {
+        let t = (i as f64) / sr;
+        let in_pause = i >= pause_start && i < pause_end;
+        let env = if in_pause {
+            0.0
+        } else {
+            let ramp = if i < 200 {
+                (i as f64) / 200.0
+            } else if i + 200 > n {
+                ((n - i) as f64) / 200.0
+            } else if i < pause_start && pause_start - i < 160 {
+                ((pause_start - i) as f64) / 160.0
+            } else if i >= pause_end && i - pause_end < 160 {
+                ((i - pause_end) as f64) / 160.0
+            } else {
+                1.0
+            };
+            ramp * (0.72 + 0.28 * (2.0 * PI * 3.2 * t).sin())
+        };
+
+        let intonation = 1.0 + 0.07 * (2.0 * PI * 1.3 * t + (seed as f64) * 0.3).sin();
+        phase += 2.0 * PI * (cycle_f0 * intonation) / sr;
+        if phase >= 2.0 * PI {
+            phase -= 2.0 * PI;
+            let j = (rng.gaussian() * subtle_jitter).clamp(-0.04, 0.04);
+            cycle_f0 = (base_f0 * (1.0 + j)).clamp(75.0, 380.0);
+        }
+
+        let codec_ripple = 1.0 + mod_depth * (2.0 * PI * hop_rate_hz * t).sin();
+        let f1_shift = 1.0 + 0.18 * (2.0 * PI * 2.1 * t).sin();
+        let mut voiced = 0.0;
+        for h in 1..=18 {
+            let hf = (h as f64) * cycle_f0 * intonation;
+            if hf > 7200.0 {
+                break;
+            }
+            let g1 = (-((hf - 580.0 * f1_shift) / 260.0).powi(2)).exp();
+            let g2 = (-((hf - 1650.0) / 480.0).powi(2)).exp();
+            let g_brill = (-((hf - 3250.0) / 950.0).powi(2)).exp() * 0.38;
+            let base_decay = 1.0 / (h as f64).powf(0.90);
+            let weight = base_decay * (0.22 + 0.85 * g1 + 0.55 * g2 + g_brill);
+            voiced += weight * ((h as f64) * phase + 0.1 * (h as f64)).sin();
+        }
+
+        let synth_breath = rng.gaussian() * breath_noise;
+        let synth_room = rng.gaussian() * 0.006;
+        let sample = env * codec_ripple * (0.21 * voiced + synth_breath) + synth_room;
+        *slot = sample.clamp(-0.98, 0.98) as f32;
+    }
+
+    if telephony {
+        apply_telephony_bandpass(&mut out, sr);
+        for s in &mut out {
+            *s = (*s + (rng.gaussian() * 0.004) as f32).clamp(-0.98, 0.98);
         }
     }
     out

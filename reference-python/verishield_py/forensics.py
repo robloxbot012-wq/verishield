@@ -67,6 +67,7 @@ class FftPsdReport:
     radial_peak_excess: float
     non_jpeg_2d_peak_excess: float
     nyquist_checkerboard_excess: float
+    vqvae_16x16_excess: float
     signal: DetectionSignal
 
 
@@ -198,6 +199,7 @@ def analyze_fft_psd(rgba: bytes | bytearray, orig_width: int, orig_height: int) 
             radial_peak_excess=0.0,
             non_jpeg_2d_peak_excess=0.0,
             nyquist_checkerboard_excess=0.0,
+            vqvae_16x16_excess=0.0,
             signal=DetectionSignal.new(
                 "fft_radial_psd",
                 "forensics",
@@ -216,6 +218,7 @@ def analyze_fft_psd(rgba: bytes | bytearray, orig_width: int, orig_height: int) 
             radial_peak_excess=0.0,
             non_jpeg_2d_peak_excess=0.0,
             nyquist_checkerboard_excess=0.0,
+            vqvae_16x16_excess=0.0,
             signal=DetectionSignal.new(
                 "fft_radial_psd",
                 "forensics",
@@ -252,6 +255,7 @@ def analyze_fft_psd(rgba: bytes | bytearray, orig_width: int, orig_height: int) 
             radial_peak_excess=0.0,
             non_jpeg_2d_peak_excess=0.0,
             nyquist_checkerboard_excess=0.0,
+            vqvae_16x16_excess=0.0,
             signal=DetectionSignal.new(
                 "fft_radial_psd",
                 "forensics",
@@ -403,17 +407,23 @@ def analyze_fft_psd(rgba: bytes | bytearray, orig_width: int, orig_height: int) 
     else:
         rolloff_score = 0.0
 
+    # 6. Autoregressive VQ-VAE / Patch-Tokenizer 16x16 grid harmonics (odd multiples of N/16).
+    vqvae_16x16_excess = _measure_vqvae_16x16_excess(log_power, n, half, step)
+    vqvae_score = linear_ramp(vqvae_16x16_excess, 1.45, 2.85)
+
     radial_peak_score = linear_ramp(radial_peak_excess, 0.55, 1.35)
     peak_2d_score = linear_ramp(non_jpeg_2d_peak_excess, 5.2, 7.6)
     checkerboard_score = linear_ramp(nyquist_checkerboard_excess, 3.0, 5.4)
 
     score = clamp(
-        max(checkerboard_score, radial_peak_score, peak_2d_score, rolloff_score), 0.0, 1.0
+        max(checkerboard_score, radial_peak_score, peak_2d_score, rolloff_score, vqvae_score),
+        0.0,
+        1.0,
     )
     detail = (
         f"N={n}, slope={power_law_slope:.2f}, jpeg_blk={jpeg_blockiness:.2f}, "
         f"rad_pk={radial_peak_excess:.2f}, 2d_pk={non_jpeg_2d_peak_excess:.2f}, "
-        f"nyq_chk={nyquist_checkerboard_excess:.2f}"
+        f"nyq_chk={nyquist_checkerboard_excess:.2f}, vqvae16={vqvae_16x16_excess:.2f}"
     )
 
     return FftPsdReport(
@@ -423,6 +433,7 @@ def analyze_fft_psd(rgba: bytes | bytearray, orig_width: int, orig_height: int) 
         radial_peak_excess=radial_peak_excess,
         non_jpeg_2d_peak_excess=non_jpeg_2d_peak_excess,
         nyquist_checkerboard_excess=nyquist_checkerboard_excess,
+        vqvae_16x16_excess=vqvae_16x16_excess,
         signal=DetectionSignal.new("fft_radial_psd", "forensics", score, 0.24, detail),
     )
 
@@ -508,6 +519,57 @@ def _measure_jpeg_blockiness(log_power: list[float], n: int, half: int, step: in
             excess_sum += pv - nv
         cnt += 2
     return 0.0 if cnt == 0 else (excess_sum / cnt)
+
+
+def _measure_vqvae_16x16_excess(log_power: list[float], n: int, half: int, step8: int) -> float:
+    """Measures odd N/16 harmonic excess produced by 16x16 VQ-VAE / Patch-Tokenizer grids."""
+    step16 = step8 // 2
+    if step16 < 4:
+        return 0.0
+
+    h_sum = 0.0
+    v_sum = 0.0
+    ax_cnt = 0
+    for k in (3, 5, 7):
+        f = k * step16
+        if f < 4 or f + 2 >= half:
+            continue
+        ph = log_power[half * n + (half + f)]
+        nh = 0.5 * (log_power[half * n + (half + f - 2)] + log_power[half * n + (half + f + 2)])
+        if ph > nh:
+            h_sum += ph - nh
+
+        pv = log_power[(half + f) * n + half]
+        nv = 0.5 * (log_power[(half + f - 2) * n + half] + log_power[(half + f + 2) * n + half])
+        if pv > nv:
+            v_sum += pv - nv
+        ax_cnt += 1
+    sym_axial = min(h_sum / ax_cnt, v_sum / ax_cnt) if ax_cnt > 0 else 0.0
+
+    diag_sum = 0.0
+    diag_cnt = 0
+    for k in (1, 3, 5, 7):
+        f = k * step16
+        if f < 4 or f + 2 >= half:
+            continue
+        p_pp = log_power[(half + f) * n + (half + f)]
+        n_pp = 0.25 * (
+            log_power[(half + f - 2) * n + (half + f)]
+            + log_power[(half + f + 2) * n + (half + f)]
+            + log_power[(half + f) * n + (half + f - 2)]
+            + log_power[(half + f) * n + (half + f + 2)]
+        )
+        p_pm = log_power[(half + f) * n + (half - f)]
+        n_pm = 0.25 * (
+            log_power[(half + f - 2) * n + (half - f)]
+            + log_power[(half + f + 2) * n + (half - f)]
+            + log_power[(half + f) * n + (half - f - 2)]
+            + log_power[(half + f) * n + (half - f + 2)]
+        )
+        diag_sum += 0.5 * (max(0.0, p_pp - n_pp) + max(0.0, p_pm - n_pm))
+        diag_cnt += 1
+    diag_mean = (diag_sum / diag_cnt) if diag_cnt > 0 else 0.0
+    return max(sym_axial, diag_mean)
 
 
 # ---------------------------------------------------------------------------
@@ -638,6 +700,11 @@ def analyze_srm_patches(luma: list[float], width: int, height: int) -> SrmPatchR
     median_textured_srm_var = (
         textured_srm_vars[len(textured_srm_vars) // 2] if textured_srm_vars else 0.0
     )
+    p75_textured_srm_var = (
+        textured_srm_vars[((len(textured_srm_vars) - 1) * 75) // 100]
+        if textured_srm_vars
+        else 0.0
+    )
     p95_textured_srm_var = (
         textured_srm_vars[((len(textured_srm_vars) - 1) * 95) // 100]
         if textured_srm_vars
@@ -657,7 +724,7 @@ def analyze_srm_patches(luma: list[float], width: int, height: int) -> SrmPatchR
         patch_log_v, flat_pixel_fraction
     )
 
-    # 5. Synthetic diffusion over-smoothing detector.
+    # 5. Synthetic diffusion & DiT / Rectified-Flow smooth micro-texture detector.
     if (
         not bokeh_suppressed
         and textured_patch_fraction >= 0.35
@@ -669,9 +736,28 @@ def analyze_srm_patches(luma: list[float], width: int, height: int) -> SrmPatchR
     ):
         var_s = linear_ramp(0.45 - median_textured_srm_var, 0.0, 0.32)
         hf_s = linear_ramp(0.0045 - median_hf_ratio, 0.0, 0.0032)
-        oversmooth_score = clamp(0.55 * var_s + 0.45 * hf_s, 0.0, 1.0)
+        base_oversmooth_score = clamp(0.55 * var_s + 0.45 * hf_s, 0.0, 1.0)
     else:
-        oversmooth_score = 0.0
+        base_oversmooth_score = 0.0
+
+    if (
+        not bokeh_suppressed
+        and textured_patch_fraction >= 0.35
+        and flat_pixel_fraction < 0.45
+        and srm_jpeg_grid_ratio <= 1.22
+        and 0.001 < median_textured_srm_var < 0.68
+        and p75_textured_srm_var < 0.90
+        and p95_textured_srm_var < 1.65
+        and median_hf_ratio < 0.0058
+    ):
+        med_s = linear_ramp(0.68 - median_textured_srm_var, 0.0, 0.42)
+        p75_s = linear_ramp(0.90 - p75_textured_srm_var, 0.0, 0.55)
+        hf_s = linear_ramp(0.0058 - median_hf_ratio, 0.0, 0.0040)
+        dit_flow_smooth_score = clamp(0.40 * med_s + 0.30 * p75_s + 0.30 * hf_s, 0.0, 1.0)
+    else:
+        dit_flow_smooth_score = 0.0
+
+    oversmooth_score = max(base_oversmooth_score, dit_flow_smooth_score)
 
     score = clamp(max(oversmooth_score, splice_inconsistency_score), 0.0, 1.0)
     detail = (

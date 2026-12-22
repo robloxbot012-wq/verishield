@@ -22,7 +22,7 @@ pub use types::{
     DeviceTier, InterventionAction, LinkInterceptDecision, MediaVerdict, RiskLevel,
     SemanticVerdict, VoiceVerdict, MIN_ENHANCED_BATTERY_PERCENT, MIN_ENHANCED_RAM_MB,
     MODAL_ACKNOWLEDGE_CONTINUE_KEY, MODAL_AI_WARNING_BODY_KEY, MODAL_AI_WARNING_TITLE_KEY,
-    MODAL_TAKE_ME_BACK_KEY,
+    MODAL_PHISHING_WARNING_BODY_KEY, MODAL_PHISHING_WARNING_TITLE_KEY, MODAL_TAKE_ME_BACK_KEY,
 };
 
 #[cfg(test)]
@@ -83,6 +83,16 @@ mod tests {
             "block_link_with_modal".parse::<InterventionAction>(),
             Ok(InterventionAction::BlockLinkWithModal)
         );
+        assert_eq!(
+            InterventionAction::BlockPhishingWithModal.as_str(),
+            "block_phishing_with_modal"
+        );
+        assert_eq!(
+            "block_phishing_with_modal".parse::<InterventionAction>(),
+            Ok(InterventionAction::BlockPhishingWithModal)
+        );
+        assert_eq!(MODAL_PHISHING_WARNING_TITLE_KEY, "modal_phishing_warning_title");
+        assert_eq!(MODAL_PHISHING_WARNING_BODY_KEY, "modal_phishing_warning_body");
         assert!("tts_speak".parse::<InterventionAction>().is_err());
 
         assert_eq!(DeviceTier::Standard.as_str(), "standard");

@@ -32,4 +32,10 @@
     <string name="settings_device_tier">AI सुरक्षा इन्जिन</string>
     <string name="settings_telemetry">अनाम ठगी सुरक्षा साझेदारी</string>
     <string name="settings_impact">सुरक्षा प्रभाव सारांश</string>
+    <string name="modal_phishing_warning_title">ठगी वेबसाइट चेतावनी</string>
+    <string name="modal_phishing_warning_body">यो एउटा ठगी वेबसाइट हो। यसले तपाईंको व्यक्तिगत जानकारी वा पैसा चोर्न सक्छ।</string>
+    <string name="tab_statistics">तथ्याङ्क</string>
+    <string name="stats_phishing_blocked">रोकिएका फिसिङ साइटहरू</string>
+    <string name="engine_mode_auto">अटो मोड (सिफारिस गरिएको)</string>
+    <string name="engine_tier2_manual_warning">टियर २ ले स्थानीय AI मोडेल चलाउँछ र बढी मेमोरी प्रयोग गर्छ। यदि तपाईंसँग शक्तिशाली फोन (6 GB+ RAM) छ भने, अधिकतम शुद्धताका लागि यो प्रयोग गर्नुहोस्।</string>
 </resources>

@@ -32,4 +32,10 @@
     <string name="settings_device_tier">AI تحفظ انجن</string>
     <string name="settings_telemetry">گمنام دوکي کان بچاءُ جي شيئرنگ</string>
     <string name="settings_impact">تحفظ اثر جو خلاصو</string>
+    <string name="modal_phishing_warning_title">فريب ويب سائيٽ خبرداري</string>
+    <string name="modal_phishing_warning_body">هي هڪ فريب ويب سائيٽ آهي. اها توهان جي ذاتي معلومات يا پئسا چوري ڪري سگهي ٿي.</string>
+    <string name="tab_statistics">انگ اکر</string>
+    <string name="stats_phishing_blocked">بلاڪ ڪيل فشنگ سائيٽون</string>
+    <string name="engine_mode_auto">آٽو موڊ (تجويز ڪيل)</string>
+    <string name="engine_tier2_manual_warning">ٽيئر 2 مقامي AI ماڊل هلائي ٿو ۽ وڌيڪ ميموري استعمال ڪري ٿو. جيڪڏهن توهان وٽ طاقتور فون (6 GB+ RAM) آهي، ته وڌ ۾ وڌ درستگي لاءِ اهو استعمال ڪريو.</string>
 </resources>

@@ -32,4 +32,10 @@
     <string name="settings_device_tier">Pūkaha Ārai AI</string>
     <string name="settings_telemetry">Tiritiri Ārai Tinihanga Ingoa Kore</string>
     <string name="settings_impact">Whakarāpopototanga Pānga Ārai</string>
+    <string name="modal_phishing_warning_title">Whakatūpato Paetukutuku Tinihanga</string>
+    <string name="modal_phishing_warning_body">He paetukutuku tinihanga tēnei. Tērā pea ka tāhae i ō mōhiohio whaiaro, i tō moni rānei.</string>
+    <string name="tab_statistics">Tatauranga</string>
+    <string name="stats_phishing_blocked">Ngā Pae Tinihanga Kua Āraia</string>
+    <string name="engine_mode_auto">Aratau Aunoa (E Tūtohutia Ana)</string>
+    <string name="engine_tier2_manual_warning">Ka whakahaere te Taumata 2 i tētahi tauira AI ā-rohe ā, ka nui ake te pūmahara e whakamahia ana. Mēnā he waea kaha tōu (6 GB+ RAM), me whakamahi mō te tino tika.</string>
 </resources>

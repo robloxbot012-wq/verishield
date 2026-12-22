@@ -89,9 +89,27 @@ class LanguageCatalogRepository(
                             notifVoiceScamBody = it.optString("notif_voice_scam_body", ""),
                             modalAiWarningTitle = it.optString("modal_ai_warning_title", ""),
                             modalAiWarningBody = it.optString("modal_ai_warning_body", ""),
+                            modalPhishingWarningTitle = it.optString(
+                                "modal_phishing_warning_title",
+                                "Scam Website Warning",
+                            ),
+                            modalPhishingWarningBody = it.optString(
+                                "modal_phishing_warning_body",
+                                "This is a scam website. It might steal your personal information or money.",
+                            ),
                             modalTakeMeBack = it.optString("modal_take_me_back", ""),
                             modalAcknowledgeContinue = it.optString("modal_acknowledge_continue", ""),
                         )
+                    }
+                    val stringsObj = obj.optJSONObject("strings")
+                    val stringsMap = buildMap<String, String> {
+                        if (stringsObj != null) {
+                            val keys = stringsObj.keys()
+                            while (keys.hasNext()) {
+                                val k = keys.next()
+                                put(k, stringsObj.optString(k, ""))
+                            }
+                        }
                     }
                     add(
                         LanguageOption(
@@ -101,6 +119,7 @@ class LanguageCatalogRepository(
                             nameNative = obj.getString("name_native"),
                             rtl = rtl,
                             alerts = alerts,
+                            strings = stringsMap,
                         ),
                     )
                 }

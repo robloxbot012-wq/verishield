@@ -18,6 +18,7 @@ pub struct FftPsdReport {
     pub radial_peak_excess: f64,
     pub non_jpeg_2d_peak_excess: f64,
     pub nyquist_checkerboard_excess: f64,
+    pub vqvae_16x16_excess: f64,
     pub signal: DetectionSignal,
 }
 
@@ -64,6 +65,7 @@ pub fn analyze_fft_psd(rgba: &[u8], orig_width: u32, orig_height: u32) -> FftPsd
             radial_peak_excess: 0.0,
             non_jpeg_2d_peak_excess: 0.0,
             nyquist_checkerboard_excess: 0.0,
+            vqvae_16x16_excess: 0.0,
             signal: DetectionSignal::new(
                 "fft_radial_psd",
                 "forensics",
@@ -84,6 +86,7 @@ pub fn analyze_fft_psd(rgba: &[u8], orig_width: u32, orig_height: u32) -> FftPsd
                 radial_peak_excess: 0.0,
                 non_jpeg_2d_peak_excess: 0.0,
                 nyquist_checkerboard_excess: 0.0,
+                vqvae_16x16_excess: 0.0,
                 signal: DetectionSignal::new(
                     "fft_radial_psd",
                     "forensics",
@@ -127,6 +130,7 @@ pub fn analyze_fft_psd(rgba: &[u8], orig_width: u32, orig_height: u32) -> FftPsd
             radial_peak_excess: 0.0,
             non_jpeg_2d_peak_excess: 0.0,
             nyquist_checkerboard_excess: 0.0,
+            vqvae_16x16_excess: 0.0,
             signal: DetectionSignal::new(
                 "fft_radial_psd",
                 "forensics",
@@ -334,6 +338,11 @@ pub fn analyze_fft_psd(rgba: &[u8], orig_width: u32, orig_height: u32) -> FftPsd
         0.0
     };
 
+    // 6. Autoregressive VQ-VAE / Patch-Tokenizer 16x16 grid harmonics (odd multiples of N/16:
+    //    N/16, 3N/16, 5N/16, 7N/16 — completely disjoint from 8x8 JPEG harmonics N/8, N/4, 3N/8!).
+    let vqvae_16x16_excess = measure_vqvae_16x16_excess(&log_power, n, half, step);
+    let vqvae_score = linear_ramp(vqvae_16x16_excess, 1.45, 2.85);
+
     let radial_peak_score = linear_ramp(radial_peak_excess, 0.55, 1.35);
     let peak_2d_score = linear_ramp(non_jpeg_2d_peak_excess, 5.2, 7.6);
     let checkerboard_score = linear_ramp(nyquist_checkerboard_excess, 3.0, 5.4);
@@ -342,10 +351,11 @@ pub fn analyze_fft_psd(rgba: &[u8], orig_width: u32, orig_height: u32) -> FftPsd
         .max(radial_peak_score)
         .max(peak_2d_score)
         .max(rolloff_score)
+        .max(vqvae_score)
         .clamp(0.0, 1.0);
 
     let detail = format!(
-        "N={n}, slope={power_law_slope:.2}, jpeg_blk={jpeg_blockiness:.2}, rad_pk={radial_peak_excess:.2}, 2d_pk={non_jpeg_2d_peak_excess:.2}, nyq_chk={nyquist_checkerboard_excess:.2}"
+        "N={n}, slope={power_law_slope:.2}, jpeg_blk={jpeg_blockiness:.2}, rad_pk={radial_peak_excess:.2}, 2d_pk={non_jpeg_2d_peak_excess:.2}, nyq_chk={nyquist_checkerboard_excess:.2}, vqvae16={vqvae_16x16_excess:.2}"
     );
 
     FftPsdReport {
@@ -355,6 +365,7 @@ pub fn analyze_fft_psd(rgba: &[u8], orig_width: u32, orig_height: u32) -> FftPsd
         radial_peak_excess,
         non_jpeg_2d_peak_excess,
         nyquist_checkerboard_excess,
+        vqvae_16x16_excess,
         signal: DetectionSignal::new("fft_radial_psd", "forensics", score, 0.24, detail),
     }
 }
@@ -484,6 +495,12 @@ pub fn analyze_srm_patches(luma: &[f64], width: usize, height: usize) -> SrmPatc
     } else {
         textured_srm_vars[textured_srm_vars.len() / 2]
     };
+    let p75_textured_srm_var = if textured_srm_vars.is_empty() {
+        0.0
+    } else {
+        let idx = ((textured_srm_vars.len() - 1) * 75) / 100;
+        textured_srm_vars[idx]
+    };
     let p95_textured_srm_var = if textured_srm_vars.is_empty() {
         0.0
     } else {
@@ -533,12 +550,14 @@ pub fn analyze_srm_patches(luma: &[f64], width: usize, height: usize) -> SrmPatc
     let (splice_inconsistency_score, bokeh_suppressed) =
         detect_localized_patch_splice(&patch_log_v, flat_pixel_fraction);
 
-    // 2. Synthetic Diffusion Over-Smoothing Detector:
+    // 2. Synthetic Diffusion & DiT / Rectified-Flow Smooth Micro-Texture Detector:
     //    Requires rich macro-structure (>= 35% of patches have luminance variance >= 45),
     //    non-flat graphic layout (flat_pixel_fraction < 0.45), ABSENCE of an 8x8 JPEG block
-    //    quantization grid (srm_jpeg_grid_ratio <= 1.22), NOT an optical bokeh portrait, AND
-    //    globally collapsed micro-noise even at the 95th percentile (p95_textured_srm_var < 0.70).
-    let oversmooth_score = if !bokeh_suppressed
+    //    quantization grid (srm_jpeg_grid_ratio <= 1.22), and NOT an optical bokeh portrait.
+    //    - Classic diffusion over-smoothing: globally collapsed noise (med < 0.45, p95 < 0.70).
+    //    - DiT / Rectified-Flow (Grok Aurora / Flux / GPT-Image-1): crisp synthetic macro-edges
+    //      (p95 up to ~1.65) paired with unnaturally smooth interior micro-texture (med < 0.68, p75 < 0.90).
+    let base_oversmooth_score = if !bokeh_suppressed
         && textured_patch_fraction >= 0.35
         && flat_pixel_fraction < 0.45
         && srm_jpeg_grid_ratio <= 1.22
@@ -553,6 +572,26 @@ pub fn analyze_srm_patches(luma: &[f64], width: usize, height: usize) -> SrmPatc
     } else {
         0.0
     };
+
+    let dit_flow_smooth_score = if !bokeh_suppressed
+        && textured_patch_fraction >= 0.35
+        && flat_pixel_fraction < 0.45
+        && srm_jpeg_grid_ratio <= 1.22
+        && median_textured_srm_var > 0.001
+        && median_textured_srm_var < 0.68
+        && p75_textured_srm_var < 0.90
+        && p95_textured_srm_var < 1.65
+        && median_hf_ratio < 0.0058
+    {
+        let med_s = linear_ramp(0.68 - median_textured_srm_var, 0.0, 0.42);
+        let p75_s = linear_ramp(0.90 - p75_textured_srm_var, 0.0, 0.55);
+        let hf_s = linear_ramp(0.0058 - median_hf_ratio, 0.0, 0.0040);
+        (0.40 * med_s + 0.30 * p75_s + 0.30 * hf_s).clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
+
+    let oversmooth_score = base_oversmooth_score.max(dit_flow_smooth_score);
 
     let score = oversmooth_score
         .max(splice_inconsistency_score)
@@ -849,6 +888,74 @@ fn measure_jpeg_blockiness(log_power: &[f64], n: usize, half: usize, step: usize
     } else {
         excess_sum / (cnt as f64)
     }
+}
+
+/// Measures odd `N/16` harmonic excess (`3N/16`, `5N/16`, `7N/16` axial symmetric + 2D diagonal
+/// cross-grid points at `N/16`, `3N/16`, `5N/16`, `7N/16`) produced by 16x16 autoregressive
+/// VQ-VAE / Patch-Tokenizer grids (e.g. DeepSeek Janus-Pro).
+///
+/// Completely disjoint from 8x8 JPEG harmonics (`2N/16`, `4N/16`, `6N/16`) and requires 2D X/Y
+/// symmetry so 1D real-world edges or UI bars never false-positive.
+fn measure_vqvae_16x16_excess(log_power: &[f64], n: usize, half: usize, step8: usize) -> f64 {
+    let step16 = step8 / 2;
+    if step16 < 4 {
+        return 0.0;
+    }
+
+    // 1. Symmetric horizontal & vertical axial excess at odd high-freq 16x16 harmonics (3, 5, 7) * N/16.
+    let mut h_sum = 0.0_f64;
+    let mut v_sum = 0.0_f64;
+    let mut ax_cnt = 0usize;
+    for k in [3usize, 5, 7] {
+        let f = k * step16;
+        if f < 4 || f + 2 >= half {
+            continue;
+        }
+        let ph = log_power[half * n + (half + f)];
+        let nh = 0.5 * (log_power[half * n + (half + f - 2)] + log_power[half * n + (half + f + 2)]);
+        h_sum += (ph - nh).max(0.0);
+
+        let pv = log_power[(half + f) * n + half];
+        let nv = 0.5 * (log_power[(half + f - 2) * n + half] + log_power[(half + f + 2) * n + half]);
+        v_sum += (pv - nv).max(0.0);
+        ax_cnt += 1;
+    }
+    let sym_axial = if ax_cnt > 0 {
+        (h_sum / (ax_cnt as f64)).min(v_sum / (ax_cnt as f64))
+    } else {
+        0.0
+    };
+
+    // 2. 2D diagonal cross-grid excess at (+-f, +-f) for odd multiples (1, 3, 5, 7) * N/16.
+    let mut diag_sum = 0.0_f64;
+    let mut diag_cnt = 0usize;
+    for k in [1usize, 3, 5, 7] {
+        let f = k * step16;
+        if f < 4 || f + 2 >= half {
+            continue;
+        }
+        let p_pp = log_power[(half + f) * n + (half + f)];
+        let n_pp = 0.25
+            * (log_power[(half + f - 2) * n + (half + f)]
+                + log_power[(half + f + 2) * n + (half + f)]
+                + log_power[(half + f) * n + (half + f - 2)]
+                + log_power[(half + f) * n + (half + f + 2)]);
+        let p_pm = log_power[(half + f) * n + (half - f)];
+        let n_pm = 0.25
+            * (log_power[(half + f - 2) * n + (half - f)]
+                + log_power[(half + f + 2) * n + (half - f)]
+                + log_power[(half + f) * n + (half - f - 2)]
+                + log_power[(half + f) * n + (half - f + 2)]);
+        diag_sum += 0.5 * ((p_pp - n_pp).max(0.0) + (p_pm - n_pm).max(0.0));
+        diag_cnt += 1;
+    }
+    let diag_mean = if diag_cnt > 0 {
+        diag_sum / (diag_cnt as f64)
+    } else {
+        0.0
+    };
+
+    sym_axial.max(diag_mean)
 }
 
 /// Detects an abrupt localized 15-25% patch-variance anomaly (face-swap / inpainting) on the 8x8

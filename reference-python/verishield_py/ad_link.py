@@ -46,13 +46,15 @@ class ZeroWidthReport:
 
 @dataclass
 class UrlAdReport:
-    """Structured result of URL / homograph / scam-ad analysis."""
+    """Structured result of URL / homograph / scam-ad / phishing analysis."""
 
     normalized_host: str
     is_official_trusted: bool
     has_explicit_url_spoof: bool
     has_educational_advisory: bool
     is_url_shortener: bool
+    has_email_spoof: bool = False
+    is_phishing_scam: bool = False
     matched_url_indicators: list[str] = field(default_factory=list)
     matched_text_indicators: list[str] = field(default_factory=list)
     url_signal: DetectionSignal = field(
@@ -354,49 +356,85 @@ def analyze_url_and_ad_text(url: str, text: str) -> UrlAdReport:
             url_indicators.append("punycode_suspicious_context")
 
         path_lc = _ascii_lower(path_query)
-        has_phish_path = any(
-            tok in path_lc
-            for tok in (
-                "verify",
-                "login",
-                "kyc",
-                "otp",
-                "unlock",
-                "suspend",
-                "claim-reward",
-                "fps",
-            )
+        has_phish_path = any(tok in path_lc for tok in PHISHING_URL_PATH_TOKENS)
+        has_high_conf_phish_path = any(tok in path_lc for tok in HIGH_CONF_PHISHING_URL_PATHS)
+        has_oauth_marker = (
+            "oauth" in path_lc
+            or "authorize" in path_lc
+            or "openid" in path_lc
+            or "redirect_uri=" in path_lc
+            or "client_id=" in path_lc
+            or "servicelogin" in path_lc
+            or "sso/login" in path_lc
         )
+        path_impersonates_official = (
+            "accounts.google" in path_lc
+            or "appleid.apple" in path_lc
+            or "login.microsoftonline" in path_lc
+            or "gov.hk" in path_lc
+            or "hsbc.com.hk" in path_lc
+            or _contains_protected_brand(path_lc)
+        )
+
+        if (
+            (has_oauth_marker and (path_impersonates_official or suspicious_tld or has_phish_path))
+            or "accounts.google" in path_lc
+            or "appleid.apple" in path_lc
+            or "login.microsoftonline" in path_lc
+        ):
+            has_explicit_url_spoof = True
+            url_score = max(url_score, 0.95)
+            url_indicators.append("fake_oauth_login_url")
+        elif has_high_conf_phish_path:
+            url_score = max(url_score, 0.84)
+            url_indicators.append("credential_phishing_path")
+
         if len(labels) >= 4 and (suspicious_tld or has_phish_path):
             url_score = max(url_score, 0.76)
             url_indicators.append("deep_subdomain_phish_structure")
         elif suspicious_tld and has_phish_path:
             url_score = max(url_score, 0.78)
             url_indicators.append("suspicious_tld_with_phish_path")
+        elif has_phish_path and path_impersonates_official:
+            has_explicit_url_spoof = True
+            url_score = max(url_score, 0.90)
+            url_indicators.append("brand_phishing_path")
 
-    # 7. Multilingual HK + Global Scam-Ad Text Analysis on de-obfuscated text.
+    # 7. Multilingual HK + Global Scam-Ad, Credential Phishing, & Email Spoofing Analysis.
     clean_lc = zw_text.cleaned_text.lower()
     has_educational_advisory = any(pat in clean_lc for pat in EDUCATIONAL_ADVISORY_PHRASES)
 
     text_indicators: list[str] = []
     financial_hits = 0
     coercion_hits = 0
+    phishing_hits = 0
     celeb_hits = 0
 
+    email_spoof_indicators = _detect_email_spoof_markers(zw_text.cleaned_text)
+    has_email_spoof = bool(email_spoof_indicators)
+    for ind in email_spoof_indicators:
+        if len(text_indicators) < 10:
+            text_indicators.append(ind)
+
+    for kw in PHISHING_CREDENTIAL_PHRASES:
+        if kw in clean_lc:
+            phishing_hits += 1
+            if len(text_indicators) < 10:
+                text_indicators.append(f"phishing_cred:{kw}")
     for kw in FINANCIAL_LURE_PHRASES:
         if kw in clean_lc:
             financial_hits += 1
-            if len(text_indicators) < 8:
+            if len(text_indicators) < 10:
                 text_indicators.append(f"financial_lure:{kw}")
     for kw in COERCION_IMPERSONATION_PHRASES:
         if kw in clean_lc:
             coercion_hits += 1
-            if len(text_indicators) < 8:
+            if len(text_indicators) < 10:
                 text_indicators.append(f"coercion:{kw}")
     for kw in CELEBRITY_DEEPFAKE_LURES:
         if kw in clean_lc:
             celeb_hits += 1
-            if len(text_indicators) < 8:
+            if len(text_indicators) < 10:
                 text_indicators.append(f"celeb_lure:{kw}")
 
     text_homograph = False
@@ -410,26 +448,51 @@ def analyze_url_and_ad_text(url: str, text: str) -> UrlAdReport:
                 break
 
     raw_text_score = 0.0
-    if financial_hits >= 2 or coercion_hits >= 2 or (financial_hits >= 1 and coercion_hits >= 1):
+    combined_lure_hits = financial_hits + coercion_hits + phishing_hits
+    if has_email_spoof:
+        raw_text_score = max(raw_text_score, 0.92)
+    if (
+        phishing_hits >= 2
+        or financial_hits >= 2
+        or coercion_hits >= 2
+        or (phishing_hits >= 1 and (coercion_hits >= 1 or financial_hits >= 1))
+        or (financial_hits >= 1 and coercion_hits >= 1)
+    ):
         raw_text_score = max(raw_text_score, 0.86)
-    elif (financial_hits >= 1 or coercion_hits >= 1) and celeb_hits >= 1:
+    elif combined_lure_hits >= 1 and celeb_hits >= 1:
         raw_text_score = max(raw_text_score, 0.88)
-    elif financial_hits == 1 or coercion_hits == 1:
+    elif phishing_hits == 1 or financial_hits == 1 or coercion_hits == 1:
         raw_text_score = max(raw_text_score, 0.56)
     elif celeb_hits >= 1:
         raw_text_score = max(raw_text_score, 0.30)
-    if financial_hits + coercion_hits + celeb_hits >= 3:
+    if combined_lure_hits + celeb_hits >= 3:
         raw_text_score = max(raw_text_score, 0.94)
     if text_homograph:
         raw_text_score = max(raw_text_score, 0.82)
 
-    if is_url_shortener and not has_educational_advisory and (financial_hits >= 1 or coercion_hits >= 1):
-        url_score = max(url_score, 0.88)
-        url_indicators.append("shortener_with_coercion_lure")
+    shortener_phish = (
+        is_url_shortener
+        and not has_educational_advisory
+        and (phishing_hits >= 1 or financial_hits >= 1 or coercion_hits >= 1)
+    )
+    if shortener_phish:
+        url_score = max(url_score, 0.90)
+        url_indicators.append("shortener_with_phishing_lure")
+
+    if (
+        not is_official_trusted
+        and not has_educational_advisory
+        and any(tok in _ascii_lower(path_query) for tok in PHISHING_URL_PATH_TOKENS)
+        and (phishing_hits >= 1 or coercion_hits >= 1)
+    ):
+        url_score = max(url_score, 0.86)
+        if not any("phish" in s for s in url_indicators):
+            url_indicators.append("phishing_path_with_credential_lure")
 
     # Hard-negative guard: suppress text lure score for official domains & anti-scam advisories.
     if (
         not has_explicit_url_spoof
+        and not has_email_spoof
         and (is_official_trusted or has_educational_advisory)
         and not text_homograph
         and combined_zw_anomalous == 0
@@ -440,6 +503,18 @@ def analyze_url_and_ad_text(url: str, text: str) -> UrlAdReport:
 
     effective_url_score = 0.0 if is_official_trusted else linear_ramp(url_score, 0.0, 1.0)
 
+    is_phishing_scam = (
+        has_explicit_url_spoof
+        or has_email_spoof
+        or shortener_phish
+        or effective_url_score >= 0.72
+        or (
+            not is_official_trusted
+            and not has_educational_advisory
+            and (effective_text_score >= 0.75 or (phishing_hits >= 1 and effective_url_score >= 0.32))
+        )
+    )
+
     if is_official_trusted:
         url_detail = f"Verified official trusted domain ({host})"
     elif not url_indicators:
@@ -447,12 +522,12 @@ def analyze_url_and_ad_text(url: str, text: str) -> UrlAdReport:
     else:
         url_detail = f"URL indicators: {', '.join(url_indicators)}"
 
-    if has_educational_advisory and not has_explicit_url_spoof:
+    if has_educational_advisory and not has_explicit_url_spoof and not has_email_spoof:
         text_detail = "Educational anti-scam advisory phrasing detected (hard-negative guard active)"
     elif not text_indicators:
-        text_detail = "No scam-ad lure phrases detected"
+        text_detail = "No scam-ad or phishing lure phrases detected"
     else:
-        text_detail = f"Scam-ad text indicators: {', '.join(text_indicators)}"
+        text_detail = f"Scam/phishing text indicators: {', '.join(text_indicators)}"
 
     return UrlAdReport(
         normalized_host=host,
@@ -460,6 +535,8 @@ def analyze_url_and_ad_text(url: str, text: str) -> UrlAdReport:
         has_explicit_url_spoof=has_explicit_url_spoof,
         has_educational_advisory=has_educational_advisory,
         is_url_shortener=is_url_shortener,
+        has_email_spoof=has_email_spoof,
+        is_phishing_scam=is_phishing_scam,
         matched_url_indicators=url_indicators,
         matched_text_indicators=text_indicators,
         url_signal=DetectionSignal.new(
@@ -896,17 +973,100 @@ def _edit_distance_le_1(a: str, b: str) -> bool:
     return True
 
 
+def _detect_email_spoof_markers(text: str) -> list[str]:
+    """Detects email reply-to mismatch, display-name brand spoofing, and SPF/DKIM/DMARC failures."""
+    indicators: list[str] = []
+    lc = text.lower()
+
+    if "spf=fail" in lc or "dkim=fail" in lc or "dmarc=fail" in lc:
+        indicators.append("email_auth_fail")
+
+    from_domain = _extract_header_email_domain(lc, "from:")
+    reply_to_domain = _extract_header_email_domain(lc, "reply-to:")
+    if reply_to_domain is not None:
+        if from_domain is not None:
+            if _registrable_domain(reply_to_domain) != _registrable_domain(from_domain):
+                indicators.append(f"email_reply_to_mismatch:{from_domain}->{reply_to_domain}")
+        else:
+            rt_tld = reply_to_domain.rsplit(".", 1)[-1] if "." in reply_to_domain else reply_to_domain
+            if (rt_tld in SUSPICIOUS_TLDS or not _is_trusted_official_host(reply_to_domain)) and (
+                _contains_protected_brand(lc)
+                or "bank" in lc
+                or "tax" in lc
+                or "customs" in lc
+                or "support" in lc
+            ):
+                indicators.append(f"email_reply_to_spoof:{reply_to_domain}")
+
+    search_from = 0
+    while True:
+        lt = text.find("<", search_from)
+        if lt == -1:
+            break
+        gt = text.find(">", lt + 1)
+        if gt == -1:
+            break
+        inside = text[lt + 1 : gt].strip()
+        at_pos = inside.rfind("@")
+        if at_pos != -1:
+            dom = _ascii_lower(inside[at_pos + 1 :].strip().rstrip("."))
+            if "." in dom and " " not in dom:
+                nl_pos = text.rfind("\n", 0, lt)
+                prefix_start = (nl_pos + 1) if nl_pos != -1 else max(0, lt - 96)
+                display_lc = _ascii_lower(text[prefix_start:lt])
+                claims_brand = (
+                    _contains_protected_brand(display_lc)
+                    or "security team" in display_lc
+                    or "bank alert" in display_lc
+                    or "tax office" in display_lc
+                    or "inland revenue" in display_lc
+                    or "customs" in display_lc
+                )
+                if claims_brand and not _is_trusted_official_host(dom):
+                    indicators.append(f"email_display_name_spoof:{dom}")
+                    break
+        search_from = gt + 1
+
+    return indicators
+
+
+def _extract_header_email_domain(lc: str, header_key: str) -> str | None:
+    pos = lc.find(header_key)
+    if pos == -1:
+        return None
+    rest = lc[pos + len(header_key) :]
+    line = rest.split("\n", 1)[0]
+    at_pos = line.find("@")
+    if at_pos == -1:
+        return None
+    after_at = line[at_pos + 1 :]
+    chars: list[str] = []
+    for c in after_at:
+        if (c.isascii() and c.isalnum()) or c in (".", "-"):
+            chars.append(c)
+        else:
+            break
+    dom = "".join(chars).rstrip(".")
+    return dom if "." in dom else None
+
+
 # ---------------------------------------------------------------------------
 # Canonical 100% Offline Domain, Brand & Multilingual Knowledge Bases
 # ---------------------------------------------------------------------------
 
 OFFICIAL_TRUSTED_DOMAINS: tuple[str, ...] = (
+    # Hong Kong government, police, financial regulators & banks
     "gov.hk", "cyberdefender.hk", "hsbc.com.hk", "hsbc.com", "bochk.com",
     "hangseng.com", "sc.com", "dbs.com.hk", "dbs.com", "hkbea.com",
     "citibank.com.hk", "octopus.com.hk", "hkex.com.hk", "sfc.hk",
     "hongkongpost.hk", "sf-express.com",
+    # Major tech, platform, & payment official domains
+    "google.com", "apple.com", "icloud.com", "microsoft.com", "youtube.com",
+    "instagram.com", "paypal.com", "amazon.com", "whatsapp.com",
+    # Major news & public broadcasters (HK & global)
     "scmp.com", "bbc.com", "bbc.co.uk", "reuters.com", "apnews.com",
     "theguardian.com", "nytimes.com", "rthk.hk", "mingpao.com", "hkej.com",
+    # Global government & anti-scam agencies
     "gov.uk", "ftc.gov", "usa.gov", "fbi.gov", "cisa.gov", "police.gov.sg",
     "scamalert.sg", "scamwatch.gov.au", "who.int", "wikipedia.org",
 )
@@ -922,7 +1082,7 @@ MULTI_PART_SUFFIXES: frozenset[str] = frozenset(
 URL_SHORTENERS: tuple[str, ...] = (
     "bit.ly", "tinyurl.com", "t.co", "goo.gl", "ow.ly", "is.gd", "buff.ly",
     "rebrand.ly", "cutt.ly", "rb.gy", "shorturl.at", "s.id", "t.ly", "v.gd",
-    "url.cn", "dwz.cn",
+    "url.cn", "dwz.cn", "tiny.cc", "short.gy", "bit.do", "clk.im", "lnkd.in",
 )
 
 SUSPICIOUS_TLDS: frozenset[str] = frozenset(
@@ -934,11 +1094,50 @@ SUSPICIOUS_TLDS: frozenset[str] = frozenset(
 )
 
 PROTECTED_BRANDS: tuple[str, ...] = (
-    "hsbc", "bochk", "hangseng", "hkma", "govhk", "police", "immd",
-    "immigration", "customs", "octopus", "sf-express", "sfexpress",
-    "hongkongpost", "hkpost", "alipay", "wechat", "paypal", "apple",
-    "icloud", "google", "microsoft", "amazon", "whatsapp", "citibank",
+    "hsbc", "bochk", "hangseng", "stanchart", "standardchartered",
+    "hkma", "govhk", "govuk", "mygov", "police", "immd", "immigration",
+    "customs", "inlandrevenue", "octopus", "payme", "alipayhk",
+    "sf-express", "sfexpress", "hongkongpost", "hkpost", "dhl-express",
+    "dhlexpress", "royalmail", "singpost", "alipay", "wechat", "paypal",
+    "apple", "appleid", "icloud", "google", "gmail", "youtube", "instagram",
+    "facebook", "microsoft", "outlook", "amazon", "whatsapp", "citibank",
     "barclays", "chase", "binance", "coinbase", "hmrc", "usps", "fedex",
+)
+
+PHISHING_URL_PATH_TOKENS: tuple[str, ...] = (
+    "verify", "login", "signin", "sign-in", "kyc", "otp", "unlock", "suspend",
+    "claim-reward", "fps", "oauth", "authorize", "billing", "reconfirm",
+    "webscr", "myaccount", "appleid", "password-reset", "reset-password",
+    "update-card", "bank-update", "bank_update", "parcel-customs",
+    "parcel_customs", "tax-refund", "tax_refund", "account-suspended",
+    "account_suspended", "copyright-appeal", "blue-badge", "studio-verify",
+)
+
+HIGH_CONF_PHISHING_URL_PATHS: tuple[str, ...] = (
+    "account-suspended", "account_suspended", "bank-update", "bank_update",
+    "parcel-customs", "parcel_customs", "tax-refund", "tax_refund",
+    "icloud-login", "appleid-verify", "password-reset", "reset-password",
+    "update-card", "confirm-identity", "copyright-appeal", "blue-badge",
+    "studio-verify", "oauth2/authorize", "servicelogin",
+)
+
+PHISHING_CREDENTIAL_PHRASES: tuple[str, ...] = (
+    # English (Browser, Email, SMS, YouTube, Instagram phishing)
+    "verify your login", "confirm your password", "reset your password",
+    "update your billing", "update bank details", "bank update",
+    "account will be closed", "unusual sign-in", "unauthorized login",
+    "sign in to verify", "oauth consent", "tax refund", "claim your tax refund",
+    "hmrc refund", "irs refund", "ird tax refund", "parcel customs",
+    "customs clearance fee", "redelivery fee", "package could not be delivered",
+    "incomplete address", "blue badge verification", "copyright violation appeal",
+    "channel will be terminated", "youtube partner verification",
+    "apple id locked", "icloud storage full", "google security alert",
+    "enter your card details", "verify credit card", "re-verify your account",
+    # Traditional & Simplified Chinese
+    "稅務退款", "退稅領取", "海關清關費", "快遞無法派送", "地址不完整",
+    "重設密碼", "更新銀行資料", "帳號將被停用", "異常登入", "授權登入",
+    "版權違規申訴", "藍剔認證", "税务退款", "退税领取", "海关清关费",
+    "快递无法派送", "重设密码", "更新银行资料", "异常登录",
 )
 
 FINANCIAL_LURE_PHRASES: tuple[str, ...] = (

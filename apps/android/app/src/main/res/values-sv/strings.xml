@@ -32,4 +32,10 @@
     <string name="settings_device_tier">AI-skyddsmotor</string>
     <string name="settings_telemetry">Anonym delning av bedrägeriskydd</string>
     <string name="settings_impact">Sammanfattning av skyddseffekt</string>
+    <string name="modal_phishing_warning_title">Varning för bluffwebbplats</string>
+    <string name="modal_phishing_warning_body">Det här är en bluffwebbplats. Den kan stjäla din personliga information eller dina pengar.</string>
+    <string name="tab_statistics">Statistik</string>
+    <string name="stats_phishing_blocked">Blockerade nätfiskesidor</string>
+    <string name="engine_mode_auto">Autoläge (Rekommenderas)</string>
+    <string name="engine_tier2_manual_warning">Nivå 2 kör en lokal AI-modell och använder mer minne. Om du har en kraftfull telefon (6 GB+ RAM) bör du använda den för maximal noggrannhet.</string>
 </resources>

@@ -7,6 +7,7 @@ use std::time::Instant;
 use verishield_core::{
     fuse_signals, DetectionSignal, InterventionAction, LinkInterceptDecision, MediaVerdict,
     RiskLevel, MODAL_AI_WARNING_BODY_KEY, MODAL_AI_WARNING_TITLE_KEY,
+    MODAL_PHISHING_WARNING_BODY_KEY, MODAL_PHISHING_WARNING_TITLE_KEY,
 };
 
 use crate::ad_link::analyze_url_and_ad_text;
@@ -241,106 +242,151 @@ pub fn evaluate_ad_link_click(
     let zw_s = report.zero_width.signal.score;
     let weighted = fuse_signals(&signals);
 
-    // Deterministic Stage-2 fusion with hard-negative awareness:
-    // 1. Explicit URL spoof (homograph / punycode brand spoof / deep subdomain / @ / raw IP) ALWAYS blocks.
-    // 2. Official trusted ASCII domain without explicit spoof NEVER blocks (unless ad container + flagged AI ad).
-    // 3. Tapping a flagged AI ad (`image_flagged && is_ad_container`) ALWAYS triggers Stage-2 modal.
-    // 4. Strong zero-width steganography or strong multilingual scam-ad lure (outside educational advisory) blocks.
-    let (should_block, risk_level, confidence, plain_reason) = if report.has_explicit_url_spoof {
-        let conf = url_s.max(0.92).max(weighted).clamp(0.0, 1.0);
-        (
-            true,
-            RiskLevel::HighRiskScam,
-            conf,
-            format!(
-                "Spoofed or homograph link blocked ({})",
-                report.matched_url_indicators.join(", ")
-            ),
-        )
-    } else if image_flagged && is_ad_container {
-        let conf = (0.85_f64).max(url_s).max(text_s).max(zw_s).clamp(0.0, 1.0);
-        let level = if url_s >= 0.70 || text_s >= 0.70 {
-            RiskLevel::HighRiskScam
-        } else {
-            RiskLevel::LikelyAi
-        };
-        (
-            true,
-            level,
-            conf,
-            "Flagged AI-generated advertisement link blocked".to_string(),
-        )
-    } else if report.is_official_trusted && zw_s < 0.60 {
-        (
-            false,
-            RiskLevel::Safe,
-            0.0,
-            format!(
-                "Verified official domain ({}); allowed without blocking",
-                report.normalized_host
-            ),
-        )
-    } else if report.has_educational_advisory && url_s < 0.65 && zw_s < 0.60 && !image_flagged {
-        (
-            false,
-            RiskLevel::Safe,
-            (weighted * 0.25).clamp(0.0, 0.25),
-            "Anti-scam advisory or educational warning; allowed".to_string(),
-        )
-    } else {
-        // General link/ad scoring: combine strongest orthogonal channel with weighted mean.
-        let mut combined = weighted;
-        let max_s = url_s.max(text_s).max(zw_s).max(visual_score);
-
-        // Shortener + coercion/financial text, or strong scam ad copy, or zero-width stego, or flagged image.
-        if url_s >= 0.72 || text_s >= 0.75 || zw_s >= 0.65 || visual_score >= 0.75 {
-            combined = (0.75 * max_s + 0.25 * weighted).clamp(0.0, 1.0);
-        } else if is_ad_container && (text_s >= 0.55 || url_s >= 0.40) && (text_s + url_s >= 0.85) {
-            combined = (0.65 * max_s + 0.35 * weighted).clamp(0.0, 1.0);
-        }
-
-        if combined >= LINK_BLOCK_THRESHOLD {
-            let level = if url_s >= 0.72 || text_s >= 0.75 || (image_flagged && text_s >= 0.50) {
+    // Deterministic Stage-2 fusion with hard-negative awareness & separate AI vs Phishing modals:
+    // 1. Explicit URL spoof (homograph / punycode brand spoof / deep subdomain / fake OAuth / @ / raw IP)
+    //    ALWAYS blocks as Phishing/Scam website (`BlockPhishingWithModal`).
+    // 2. Email header / display-name / reply-to spoofing ALWAYS blocks as Phishing (`BlockPhishingWithModal`).
+    // 3. Tapping a flagged AI ad (`image_flagged && is_ad_container`) ALWAYS triggers Stage-2 modal
+    //    (`BlockLinkWithModal` unless strong URL/credential phishing dominates).
+    // 4. Official trusted ASCII domain without explicit spoof or email spoof NEVER blocks.
+    // 5. Educational anti-scam advisories without explicit spoof / email spoof / flagged AI NEVER block.
+    // 6. General phishing/scam website vs AI-media/zero-width watermark routing.
+    let (should_block, is_phishing_modal, risk_level, confidence, plain_reason) =
+        if report.has_explicit_url_spoof {
+            let conf = url_s.max(0.92).max(weighted).clamp(0.0, 1.0);
+            (
+                true,
+                true,
+                RiskLevel::HighRiskScam,
+                conf,
+                format!(
+                    "Phishing or spoofed website link blocked ({})",
+                    report.matched_url_indicators.join(", ")
+                ),
+            )
+        } else if report.has_email_spoof {
+            let conf = text_s.max(0.92).max(weighted).clamp(0.0, 1.0);
+            (
+                true,
+                true,
+                RiskLevel::HighRiskScam,
+                conf,
+                format!(
+                    "Spoofed email sender or reply-to phishing blocked ({})",
+                    report.matched_text_indicators.join(", ")
+                ),
+            )
+        } else if image_flagged && is_ad_container {
+            let conf = (0.85_f64).max(url_s).max(text_s).max(zw_s).clamp(0.0, 1.0);
+            let phishing_dominates = report.is_phishing_scam && url_s >= 0.85;
+            let level = if phishing_dominates || url_s >= 0.70 || text_s >= 0.70 {
                 RiskLevel::HighRiskScam
             } else {
                 RiskLevel::LikelyAi
             };
-            let reason = if url_s >= text_s && url_s >= zw_s && url_s >= visual_score {
-                report.url_signal.detail.clone()
-            } else if zw_s >= text_s && zw_s >= visual_score {
+            let reason = if phishing_dominates {
                 format!(
-                    "Zero-width Unicode obfuscation detected ({})",
-                    report.zero_width.signal.detail
+                    "Phishing website link blocked ({})",
+                    report.url_signal.detail
                 )
-            } else if visual_score >= text_s {
-                "Link attached to flagged AI-generated media".to_string()
             } else {
-                report.text_signal.detail.clone()
+                "Flagged AI-generated advertisement link blocked".to_string()
             };
-            (true, level, combined, reason)
-        } else if combined >= 0.32 {
+            (true, phishing_dominates, level, conf, reason)
+        } else if report.is_official_trusted && zw_s < 0.60 {
             (
                 false,
-                RiskLevel::Caution,
-                combined,
-                "Unverified link with mild caution indicator".to_string(),
+                false,
+                RiskLevel::Safe,
+                0.0,
+                format!(
+                    "Verified official domain ({}); allowed without blocking",
+                    report.normalized_host
+                ),
+            )
+        } else if report.has_educational_advisory && url_s < 0.65 && zw_s < 0.60 && !image_flagged {
+            (
+                false,
+                false,
+                RiskLevel::Safe,
+                (weighted * 0.25).clamp(0.0, 0.25),
+                "Anti-scam advisory or educational warning; allowed".to_string(),
+            )
+        } else {
+            // General link/ad scoring: combine strongest orthogonal channel with weighted mean.
+            let mut combined = weighted;
+            let max_s = url_s.max(text_s).max(zw_s).max(visual_score);
+
+            // Shortener + credential/coercion/financial text, or strong phishing/scam copy, or ZW stego, or flagged image.
+            if url_s >= 0.72 || text_s >= 0.75 || zw_s >= 0.65 || visual_score >= 0.75 {
+                combined = (0.75 * max_s + 0.25 * weighted).clamp(0.0, 1.0);
+            } else if is_ad_container
+                && (text_s >= 0.55 || url_s >= 0.40)
+                && (text_s + url_s >= 0.85)
+            {
+                combined = (0.65 * max_s + 0.35 * weighted).clamp(0.0, 1.0);
+            }
+
+            if combined >= LINK_BLOCK_THRESHOLD {
+                let ai_dominates = (image_flagged && visual_score >= url_s && !report.is_phishing_scam)
+                    || (image_flagged && url_s < 0.72 && text_s < 0.75)
+                    || (zw_s >= 0.65 && !report.is_phishing_scam && url_s < 0.50 && text_s < 0.55);
+                let use_phishing_modal = !ai_dominates;
+                let level = if use_phishing_modal
+                    || url_s >= 0.72
+                    || text_s >= 0.75
+                    || (image_flagged && text_s >= 0.50)
+                {
+                    RiskLevel::HighRiskScam
+                } else {
+                    RiskLevel::LikelyAi
+                };
+                let reason = if url_s >= text_s && url_s >= zw_s && url_s >= visual_score {
+                    report.url_signal.detail.clone()
+                } else if zw_s >= text_s && zw_s >= visual_score {
+                    format!(
+                        "Zero-width Unicode obfuscation detected ({})",
+                        report.zero_width.signal.detail
+                    )
+                } else if visual_score >= text_s {
+                    "Link attached to flagged AI-generated media".to_string()
+                } else {
+                    report.text_signal.detail.clone()
+                };
+                (true, use_phishing_modal, level, combined, reason)
+            } else if combined >= 0.32 {
+                (
+                    false,
+                    false,
+                    RiskLevel::Caution,
+                    combined,
+                    "Unverified link with mild caution indicator".to_string(),
+                )
+            } else {
+                (
+                    false,
+                    false,
+                    RiskLevel::Safe,
+                    combined,
+                    "Link and ad context appear safe".to_string(),
+                )
+            }
+        };
+
+    let (action, modal_title_key, modal_body_key) = if should_block {
+        if is_phishing_modal {
+            (
+                InterventionAction::BlockPhishingWithModal,
+                MODAL_PHISHING_WARNING_TITLE_KEY.to_string(),
+                MODAL_PHISHING_WARNING_BODY_KEY.to_string(),
             )
         } else {
             (
-                false,
-                RiskLevel::Safe,
-                combined,
-                "Link and ad context appear safe".to_string(),
+                InterventionAction::BlockLinkWithModal,
+                MODAL_AI_WARNING_TITLE_KEY.to_string(),
+                MODAL_AI_WARNING_BODY_KEY.to_string(),
             )
         }
-    };
-
-    let (action, modal_title_key, modal_body_key) = if should_block {
-        (
-            InterventionAction::BlockLinkWithModal,
-            MODAL_AI_WARNING_TITLE_KEY.to_string(),
-            MODAL_AI_WARNING_BODY_KEY.to_string(),
-        )
     } else {
         (InterventionAction::None, String::new(), String::new())
     };

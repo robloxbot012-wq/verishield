@@ -46,23 +46,29 @@ pub struct VoiceClassifierWeights {
     pub w_splice_hinge: f64,
     /// Hinged non-linear boost when `s_silence > 0.65` (catches `-90 dBFS` digital-zero gates).
     pub w_silence_hinge: f64,
+    /// Weight for `neural_codec_periodicity` (`[0, 1]`: ElevenLabs/RVQ/HiFi-GAN hop-grid & tilt).
+    pub w_codec: f64,
+    /// Hinged non-linear boost when `s_codec > 0.62` (catches breathy hyper-realistic neural clones).
+    pub w_codec_hinge: f64,
 }
 
 /// Canonical Tier-1 voice classifier weights (mirrored verbatim in `reference-python/`).
 pub const DEFAULT_VOICE_WEIGHTS: VoiceClassifierWeights = VoiceClassifierWeights {
-    bias: -3.15,
-    w_lfcc: 1.55,
-    w_cutoff: 1.15,
-    w_prosody: 2.65,
+    bias: -3.05,
+    w_lfcc: 1.85,
+    w_cutoff: 1.25,
+    w_prosody: 3.35,
     w_hnr: 1.50,
     w_silence: 1.45,
     w_splice: 1.80,
     w_splice_hinge: 6.20,
     w_silence_hinge: 4.80,
+    w_codec: 3.10,
+    w_codec_hinge: 3.80,
 };
 
 /// Normalized report weights stored on emitted [`DetectionSignal`] entries (sum = `1.0`).
-const SIGNAL_DISPLAY_WEIGHTS: [f64; 6] = [0.22, 0.14, 0.28, 0.16, 0.10, 0.10];
+const SIGNAL_DISPLAY_WEIGHTS: [f64; 7] = [0.18, 0.12, 0.24, 0.14, 0.09, 0.09, 0.14];
 
 /// Logistic sigmoid `1 / (1 + exp(-z))` with overflow-safe clamping.
 #[inline]
@@ -85,10 +91,13 @@ fn compute_organic_prosody_evidence(f: &VoiceFeatures) -> f64 {
     let shimmer_ok = ((f.shimmer_pct - 1.35) / 1.40).clamp(0.0, 1.0);
     // Natural HNR (<= 21.5 dB, including lower HNR for hoarse/breathy/noisy voices).
     let hnr_ok = ((23.5 - f.hnr_mean_db) / 4.5).clamp(0.0, 1.0);
-    (0.40 * jitter_ok + 0.40 * shimmer_ok + 0.20 * hnr_ok).clamp(0.0, 1.0)
+    // Gate shimmer/HNR organic credit by jitter_ok so breathy neural clones with robotic
+    // micro-jitter (< 0.15% RAP) cannot spoof high organic prosody via injected breath noise.
+    let breath_gate = 0.30 + 0.70 * jitter_ok;
+    (0.45 * jitter_ok + (0.35 * shimmer_ok + 0.20 * hnr_ok) * breath_gate).clamp(0.0, 1.0)
 }
 
-/// Computes the 6 normalized forensic signal scores (`[0.0, 1.0]`) and details from [`VoiceFeatures`].
+/// Computes the 7 normalized forensic signal scores (`[0.0, 1.0]`) and details from [`VoiceFeatures`].
 pub fn compute_voice_signals(f: &VoiceFeatures) -> Vec<DetectionSignal> {
     let organic_evidence = compute_organic_prosody_evidence(f);
 
@@ -129,7 +138,7 @@ pub fn compute_voice_signals(f: &VoiceFeatures) -> Vec<DetectionSignal> {
 
     // 3. Micro-prosody F0 jitter & cycle shimmer:
     //    Flags ONLY abnormally smooth/robotic micro-prosody; NEVER penalizes elderly/hoarse/tremulous higher jitter/shimmer!
-    let low_rap_score = ((0.22 - f.rap_jitter_pct) / 0.16).clamp(0.0, 1.0);
+    let low_rap_score = ((0.235 - f.rap_jitter_pct) / 0.175).clamp(0.0, 1.0);
     let low_jitter_score = ((0.30 - f.jitter_pct) / 0.22).clamp(0.0, 1.0);
     let low_shimmer_score = ((1.75 - f.shimmer_pct) / 1.25).clamp(0.0, 1.0);
     let locked_f0_score = if f.rap_jitter_pct < 0.24 {
@@ -137,11 +146,13 @@ pub fn compute_voice_signals(f: &VoiceFeatures) -> Vec<DetectionSignal> {
     } else {
         0.0
     };
-    let s_prosody = (0.38 * low_rap_score
+    let base_prosody = (0.38 * low_rap_score
         + 0.12 * low_jitter_score
         + 0.38 * low_shimmer_score
         + 0.12 * locked_f0_score)
         .clamp(0.0, 1.0);
+    // Preserve robotic RAP micro-jitter signal even when synthetic breath noise inflates shimmer.
+    let s_prosody = base_prosody.max(0.90 * low_rap_score).clamp(0.0, 1.0);
 
     // 4. Harmonic-to-Noise Ratio (HNR):
     //    Flags hyper-clean synthetic periodicity (> 21.5 dB) & abnormally steady HNR;
@@ -274,6 +285,16 @@ pub fn compute_voice_signals(f: &VoiceFeatures) -> Vec<DetectionSignal> {
                 f.worst_half_synthetic_score
             ),
         ),
+        DetectionSignal::new(
+            "neural_codec_periodicity",
+            "vocoder_forensics",
+            (f.codec_periodicity_score * (1.0 - 0.55 * organic_evidence)).clamp(0.0, 1.0),
+            SIGNAL_DISPLAY_WEIGHTS[6],
+            format!(
+                "codec_score={:.3}, frame_prom={:.2}, brilliance_tilt_std={:.2}dB/kHz",
+                f.codec_periodicity_score, f.vocoder_frame_periodicity, f.brilliance_tilt_std
+            ),
+        ),
     ]
 }
 
@@ -321,9 +342,11 @@ pub fn classify_voice_features_with_weights(
     let s_hnr = signals[3].score;
     let s_silence = signals[4].score;
     let s_splice = signals[5].score;
+    let s_codec = signals[6].score;
 
     let splice_hinge = (s_splice - 0.55).max(0.0);
     let silence_hinge = (s_silence - 0.65).max(0.0);
+    let codec_hinge = (s_codec - 0.62).max(0.0);
 
     let logit = weights.bias
         + weights.w_lfcc * s_lfcc
@@ -333,7 +356,9 @@ pub fn classify_voice_features_with_weights(
         + weights.w_silence * s_silence
         + weights.w_splice * s_splice
         + weights.w_splice_hinge * splice_hinge
-        + weights.w_silence_hinge * silence_hinge;
+        + weights.w_silence_hinge * silence_hinge
+        + weights.w_codec * s_codec
+        + weights.w_codec_hinge * codec_hinge;
 
     let confidence = sigmoid(logit).clamp(0.0, 1.0);
     let is_synthetic_or_scam = confidence >= VOICE_DECISION_THRESHOLD;
@@ -410,6 +435,7 @@ fn build_plain_reason(
             "telephony_aware_spectral_cutoff" => "synthetic vocoder band-cutoff artifact",
             "digital_silence_gate" => "synthetic digital-zero silence gating",
             "splice_discontinuity" => "audio splice / noise-floor discontinuity",
+            "neural_codec_periodicity" => "neural codec frame-periodicity and spectral-tilt uniformity",
             other => other,
         })
         .collect();

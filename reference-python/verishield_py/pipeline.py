@@ -19,6 +19,8 @@ from .ad_link import analyze_url_and_ad_text
 from .core import (
     MODAL_AI_WARNING_BODY_KEY,
     MODAL_AI_WARNING_TITLE_KEY,
+    MODAL_PHISHING_WARNING_BODY_KEY,
+    MODAL_PHISHING_WARNING_TITLE_KEY,
     CallScreenVerdict,
     DetectionSignal,
     DeviceCapabilities,
@@ -252,23 +254,43 @@ def evaluate_ad_link_click(
 
     if report.has_explicit_url_spoof:
         should_block = True
+        is_phishing_modal = True
         risk_level = RiskLevel.HIGH_RISK_SCAM
         confidence = clamp(max(url_s, 0.92, weighted), 0.0, 1.0)
         plain_reason = (
-            f"Spoofed or homograph link blocked ({', '.join(report.matched_url_indicators)})"
+            f"Phishing or spoofed website link blocked ({', '.join(report.matched_url_indicators)})"
+        )
+    elif report.has_email_spoof:
+        should_block = True
+        is_phishing_modal = True
+        risk_level = RiskLevel.HIGH_RISK_SCAM
+        confidence = clamp(max(text_s, 0.92, weighted), 0.0, 1.0)
+        plain_reason = (
+            f"Spoofed email sender or reply-to phishing blocked ({', '.join(report.matched_text_indicators)})"
         )
     elif image_flagged and is_ad_container:
         should_block = True
         confidence = clamp(max(0.85, url_s, text_s, zw_s), 0.0, 1.0)
-        risk_level = RiskLevel.HIGH_RISK_SCAM if (url_s >= 0.70 or text_s >= 0.70) else RiskLevel.LIKELY_AI
-        plain_reason = "Flagged AI-generated advertisement link blocked"
+        is_phishing_modal = report.is_phishing_scam and url_s >= 0.85
+        risk_level = (
+            RiskLevel.HIGH_RISK_SCAM
+            if (is_phishing_modal or url_s >= 0.70 or text_s >= 0.70)
+            else RiskLevel.LIKELY_AI
+        )
+        plain_reason = (
+            f"Phishing website link blocked ({report.url_signal.detail})"
+            if is_phishing_modal
+            else "Flagged AI-generated advertisement link blocked"
+        )
     elif report.is_official_trusted and zw_s < 0.60:
         should_block = False
+        is_phishing_modal = False
         risk_level = RiskLevel.SAFE
         confidence = 0.0
         plain_reason = f"Verified official domain ({report.normalized_host}); allowed without blocking"
     elif report.has_educational_advisory and url_s < 0.65 and zw_s < 0.60 and not image_flagged:
         should_block = False
+        is_phishing_modal = False
         risk_level = RiskLevel.SAFE
         confidence = clamp(weighted * 0.25, 0.0, 0.25)
         plain_reason = "Anti-scam advisory or educational warning; allowed"
@@ -282,9 +304,20 @@ def evaluate_ad_link_click(
 
         if combined >= LINK_BLOCK_THRESHOLD:
             should_block = True
+            ai_dominates = (
+                (image_flagged and visual_score >= url_s and not report.is_phishing_scam)
+                or (image_flagged and url_s < 0.72 and text_s < 0.75)
+                or (zw_s >= 0.65 and not report.is_phishing_scam and url_s < 0.50 and text_s < 0.55)
+            )
+            is_phishing_modal = not ai_dominates
             risk_level = (
                 RiskLevel.HIGH_RISK_SCAM
-                if (url_s >= 0.72 or text_s >= 0.75 or (image_flagged and text_s >= 0.50))
+                if (
+                    is_phishing_modal
+                    or url_s >= 0.72
+                    or text_s >= 0.75
+                    or (image_flagged and text_s >= 0.50)
+                )
                 else RiskLevel.LIKELY_AI
             )
             if url_s >= text_s and url_s >= zw_s and url_s >= visual_score:
@@ -298,19 +331,26 @@ def evaluate_ad_link_click(
             confidence = combined
         elif combined >= 0.32:
             should_block = False
+            is_phishing_modal = False
             risk_level = RiskLevel.CAUTION
             confidence = combined
             plain_reason = "Unverified link with mild caution indicator"
         else:
             should_block = False
+            is_phishing_modal = False
             risk_level = RiskLevel.SAFE
             confidence = combined
             plain_reason = "Link and ad context appear safe"
 
     if should_block:
-        action = InterventionAction.BLOCK_LINK_WITH_MODAL
-        modal_title_key = MODAL_AI_WARNING_TITLE_KEY
-        modal_body_key = MODAL_AI_WARNING_BODY_KEY
+        if is_phishing_modal:
+            action = InterventionAction.BLOCK_PHISHING_WITH_MODAL
+            modal_title_key = MODAL_PHISHING_WARNING_TITLE_KEY
+            modal_body_key = MODAL_PHISHING_WARNING_BODY_KEY
+        else:
+            action = InterventionAction.BLOCK_LINK_WITH_MODAL
+            modal_title_key = MODAL_AI_WARNING_TITLE_KEY
+            modal_body_key = MODAL_AI_WARNING_BODY_KEY
     else:
         action = InterventionAction.NONE
         modal_title_key = ""

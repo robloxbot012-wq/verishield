@@ -1,5 +1,7 @@
 package com.verishield.app.model
 
+import java.util.Locale
+
 /**
  * Canonical risk levels aligned 1:1 with docs/CONTRACT.md and Rust `verishield-core`.
  */
@@ -25,7 +27,11 @@ enum class RiskLevel(val wireValue: String) {
 enum class InterventionAction(val wireValue: String) {
     NONE("none"),
     NOTIFY_AI_DETECTED("notify_ai_detected"),
-    BLOCK_LINK_WITH_MODAL("block_link_with_modal");
+    BLOCK_LINK_WITH_MODAL("block_link_with_modal"),
+    BLOCK_PHISHING_WITH_MODAL("block_phishing_with_modal");
+
+    val isBlockingModal: Boolean
+        get() = this == BLOCK_LINK_WITH_MODAL || this == BLOCK_PHISHING_WITH_MODAL
 
     companion object {
         fun fromWire(value: String?): InterventionAction =
@@ -34,7 +40,7 @@ enum class InterventionAction(val wireValue: String) {
 }
 
 /**
- * Offline on-device inference tier strictly gated by hardware, battery, and opt-in.
+ * Offline on-device inference tier strictly gated by hardware, battery, and user engine mode.
  */
 enum class DeviceTier(val wireValue: String) {
     STANDARD("standard"),
@@ -47,7 +53,23 @@ enum class DeviceTier(val wireValue: String) {
 }
 
 /**
- * Hardware and runtime capabilities used for Tier-1 Standard vs Tier-2 Enhanced gating.
+ * Engine selection mode exposed in Settings:
+ * - [AUTO] (default): automatically selects Tier 1 Universal Rust DSP or Tier 2 Flagship Light LLM
+ *   based on detected device hardware (RAM, CPU cores, NPU/FP16) and battery state.
+ * - [MANUAL_TIER_1]: forces Tier 1 Universal Rust DSP.
+ * - [MANUAL_TIER_2]: forces Tier 2 Flagship Light LLM and displays the prominent memory advisory warning.
+ */
+enum class EngineSelectionMode(val wireValue: String) {
+    AUTO("auto"),
+    MANUAL_TIER_1("manual_tier_1"),
+    MANUAL_TIER_2("manual_tier_2");
+
+    val isManual: Boolean
+        get() = this != AUTO
+}
+
+/**
+ * Hardware and runtime capabilities used for Auto vs Manual Tier-1 / Tier-2 engine selection.
  */
 data class DeviceCapabilities(
     val ramMb: Int = 4096,
@@ -55,8 +77,25 @@ data class DeviceCapabilities(
     val hasNpuOrFp16: Boolean = false,
     val batteryPercent: Int = 100,
     val lowPowerMode: Boolean = false,
-    val userOptedInTier2: Boolean = false,
+    val engineMode: EngineSelectionMode = EngineSelectionMode.AUTO,
 ) {
+    val totalRamGb: Double
+        get() = ramMb / 1024.0
+
+    fun formattedRamGb(): String = String.format(Locale.US, "%.1f GB", totalRamGb)
+
+    val meetsTier2HardwareRequirements: Boolean
+        get() = ramMb >= MIN_ENHANCED_RAM_MB &&
+            hasNpuOrFp16 &&
+            batteryPercent >= MIN_ENHANCED_BATTERY_PERCENT &&
+            !lowPowerMode
+
+    val recommendedTierInAutoMode: DeviceTier
+        get() = if (meetsTier2HardwareRequirements) DeviceTier.ENHANCED else DeviceTier.STANDARD
+
+    val shouldShowManualTier2Warning: Boolean
+        get() = engineMode == EngineSelectionMode.MANUAL_TIER_2
+
     fun classifyTier(): DeviceTier = classifyDeviceTier(this)
 
     companion object {
@@ -64,19 +103,107 @@ data class DeviceCapabilities(
         const val MIN_ENHANCED_BATTERY_PERCENT = 15
 
         fun classifyDeviceTier(caps: DeviceCapabilities): DeviceTier {
-            return if (
-                caps.ramMb >= MIN_ENHANCED_RAM_MB &&
-                caps.hasNpuOrFp16 &&
-                caps.batteryPercent >= MIN_ENHANCED_BATTERY_PERCENT &&
-                !caps.lowPowerMode &&
-                caps.userOptedInTier2
-            ) {
-                DeviceTier.ENHANCED
-            } else {
-                DeviceTier.STANDARD
+            return when (caps.engineMode) {
+                EngineSelectionMode.AUTO -> {
+                    if (caps.meetsTier2HardwareRequirements) {
+                        DeviceTier.ENHANCED
+                    } else {
+                        DeviceTier.STANDARD
+                    }
+                }
+                EngineSelectionMode.MANUAL_TIER_1 -> DeviceTier.STANDARD
+                EngineSelectionMode.MANUAL_TIER_2 -> DeviceTier.ENHANCED
             }
         }
     }
+}
+
+/**
+ * Monitored Android app & communication sources for cross-app AI ad & phishing protection
+ * and Statistics Screen per-source breakdown.
+ */
+enum class MonitoredAppSource(val displayName: String) {
+    YOUTUBE("YouTube"),
+    INSTAGRAM("Instagram"),
+    SMS_MESSAGES("SMS Messages"),
+    EMAIL("Email"),
+    WEB_BROWSER("Web Browser"),
+    PHONE_CALLS("Phone Calls");
+
+    companion object {
+        private val YOUTUBE_PACKAGES = setOf("com.google.android.youtube")
+        private val INSTAGRAM_PACKAGES = setOf("com.instagram.android")
+        private val SMS_PACKAGES = setOf(
+            "com.google.android.apps.messaging",
+            "com.samsung.android.messaging",
+            "com.android.mms",
+            "com.whatsapp",
+            "com.whatsapp.w4b",
+        )
+        private val EMAIL_PACKAGES = setOf(
+            "com.google.android.gm",
+            "com.microsoft.office.outlook",
+            "com.yahoo.mobile.client.android.mail",
+            "com.samsung.android.email.provider",
+        )
+        private val BROWSER_PACKAGES = setOf(
+            "com.android.chrome",
+            "org.mozilla.firefox",
+            "com.microsoft.emmx",
+            "com.sec.android.app.sbrowser",
+            "com.opera.browser",
+            "com.brave.browser",
+            "com.duckduckgo.mobile.android",
+        )
+
+        fun fromPackageName(packageName: String): MonitoredAppSource = when {
+            packageName in YOUTUBE_PACKAGES -> YOUTUBE
+            packageName in INSTAGRAM_PACKAGES -> INSTAGRAM
+            packageName in SMS_PACKAGES -> SMS_MESSAGES
+            packageName in EMAIL_PACKAGES -> EMAIL
+            packageName in BROWSER_PACKAGES -> WEB_BROWSER
+            else -> WEB_BROWSER
+        }
+    }
+}
+
+enum class StatsTimeframe(val label: String) {
+    TODAY("Today"),
+    THIS_WEEK("This Week"),
+    ALL_TIME("All-Time"),
+}
+
+data class StatisticsSnapshot(
+    val aiContentFlagged: Int,
+    val phishingSitesBlocked: Int,
+    val aiAdLinksBlocked: Int,
+    val scamCallsAndVoicesBlocked: Int,
+    val estimatedHkdSaved: Long,
+) {
+    val totalThreatsIntercepted: Int
+        get() = aiContentFlagged + phishingSitesBlocked + aiAdLinksBlocked + scamCallsAndVoicesBlocked
+}
+
+data class AppSourceStat(
+    val source: MonitoredAppSource,
+    val aiFlagged: Int = 0,
+    val phishingBlocked: Int = 0,
+    val aiAdLinksBlocked: Int = 0,
+    val scamCallsBlocked: Int = 0,
+) {
+    val totalBlocked: Int
+        get() = aiFlagged + phishingBlocked + aiAdLinksBlocked + scamCallsBlocked
+}
+
+data class DailyActivityBar(
+    val dayLabel: String,
+    val aiFlagged: Int,
+    val phishingBlocked: Int,
+    val aiLinksBlocked: Int,
+    val scamCallsBlocked: Int,
+) {
+    val total: Int
+        get() = aiFlagged + phishingBlocked + aiLinksBlocked + scamCallsBlocked
 }
 
 data class DetectionSignal(
@@ -107,7 +234,11 @@ data class LinkInterceptDecision(
     val modalBodyKey: String = "modal_ai_warning_body",
     val plainReason: String,
     val elapsedMs: Double,
-)
+) {
+    val isPhishingWebsite: Boolean
+        get() = action == InterventionAction.BLOCK_PHISHING_WITH_MODAL ||
+            modalTitleKey == "modal_phishing_warning_title"
+}
 
 data class CallScreenVerdict(
     val shouldBlockOrWarn: Boolean,
@@ -163,6 +294,8 @@ data class LocalizedModalStrings(
     val notifVoiceScamBody: String,
     val modalAiWarningTitle: String,
     val modalAiWarningBody: String,
+    val modalPhishingWarningTitle: String = "Scam Website Warning",
+    val modalPhishingWarningBody: String = "This is a scam website. It might steal your personal information or money.",
     val modalTakeMeBack: String,
     val modalAcknowledgeContinue: String,
 )
@@ -174,6 +307,7 @@ data class LanguageOption(
     val nameNative: String,
     val rtl: Boolean,
     val alerts: LocalizedModalStrings? = null,
+    val strings: Map<String, String> = emptyMap(),
 )
 
 enum class GuardKind {
@@ -191,9 +325,11 @@ data class GuardStatus(
 
 data class DailyProtectionStats(
     val aiFlagged: Int = 0,
+    val phishingBlocked: Int = 0,
     val linksBlocked: Int = 0,
     val callsScreened: Int = 0,
     val scamCallsBlocked: Int = 0,
+    val clonedVoicesBlocked: Int = 0,
     val estimatedHkdSaved: Long = 0L,
 )
 
@@ -208,11 +344,6 @@ data class ProtectionActivityItem(
     val sourceLabel: String,
     val confidence: Double,
     val forensicSignals: List<DetectionSignal> = emptyList(),
-)
-
-data class TrustedFamilyContact(
-    val displayName: String = "Family Support",
-    val phoneNumber: String = "+852 2111 0000",
 )
 
 data class OfflineModelStatus(

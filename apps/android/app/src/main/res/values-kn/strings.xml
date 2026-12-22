@@ -32,4 +32,10 @@
     <string name="settings_device_tier">AI ರಕ್ಷಣಾ ಎಂಜಿನ್</string>
     <string name="settings_telemetry">ಅನಾಮಧೇಯ ವಂಚನೆ ರಕ್ಷಣೆ ಹಂಚಿಕೆ</string>
     <string name="settings_impact">ರಕ್ಷಣಾ ಪರಿಣಾಮದ ಸಾರಾಂಶ</string>
+    <string name="modal_phishing_warning_title">ವಂಚನೆ ವೆಬ್‌ಸೈಟ್ ಎಚ್ಚರಿಕೆ</string>
+    <string name="modal_phishing_warning_body">ಇದು ವಂಚನೆಯ ವೆಬ್‌ಸೈಟ್ ಆಗಿದೆ. ಇದು ನಿಮ್ಮ ವೈಯಕ್ತಿಕ ಮಾಹಿತಿ ಅಥವಾ ಹಣವನ್ನು ಕದಿಯಬಹುದು.</string>
+    <string name="tab_statistics">ಅಂಕಿಅಂಶಗಳು</string>
+    <string name="stats_phishing_blocked">ನಿರ್ಬಂಧಿಸಿದ ಫಿಶಿಂಗ್ ಸೈಟ್‌ಗಳು</string>
+    <string name="engine_mode_auto">ಸ್ವಯಂ ಮೋಡ್ (ಶಿಫಾರಸು ಮಾಡಲಾಗಿದೆ)</string>
+    <string name="engine_tier2_manual_warning">ಟಿಯರ್ 2 ಸ್ಥಳೀಯ AI ಮಾದರಿಯನ್ನು ಚಲಾಯಿಸುತ್ತದೆ ಮತ್ತು ಹೆಚ್ಚು ಮೆಮೊರಿಯನ್ನು ಬಳಸುತ್ತದೆ. ನಿಮ್ಮ ಬಳಿ ಶಕ್ತಿಶಾಲಿ ಫೋನ್ (6 GB+ RAM) ಇದ್ದರೆ, ಗರಿಷ್ಠ ನಿಖರತೆಗಾಗಿ ಇದನ್ನು ಬಳಸಿ.</string>
 </resources>

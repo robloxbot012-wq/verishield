@@ -1,6 +1,6 @@
 import Foundation
 
-/// All 30 canonical localization keys shared with `Localizable.xcstrings` and `i18n/catalog.json`.
+/// All 36 canonical localization keys shared with `Localizable.xcstrings` and `i18n/catalog.json`.
 public enum VeriShieldStringKey: String, CaseIterable, Sendable {
     case appName = "app_name"
     case shieldActiveTitle = "shield_active_title"
@@ -32,6 +32,12 @@ public enum VeriShieldStringKey: String, CaseIterable, Sendable {
     case settingsDeviceTier = "settings_device_tier"
     case settingsTelemetry = "settings_telemetry"
     case settingsImpact = "settings_impact"
+    case modalPhishingWarningTitle = "modal_phishing_warning_title"
+    case modalPhishingWarningBody = "modal_phishing_warning_body"
+    case tabStatistics = "tab_statistics"
+    case statsPhishingBlocked = "stats_phishing_blocked"
+    case engineModeAuto = "engine_mode_auto"
+    case engineTier2ManualWarning = "engine_tier2_manual_warning"
 
     public var englishFallback: String {
         switch self {
@@ -65,6 +71,12 @@ public enum VeriShieldStringKey: String, CaseIterable, Sendable {
         case .settingsDeviceTier: return "AI Protection Engine"
         case .settingsTelemetry: return "Anonymous Scam Protection Sharing"
         case .settingsImpact: return "Protection Impact Summary"
+        case .modalPhishingWarningTitle: return "Scam Website Warning"
+        case .modalPhishingWarningBody: return "This is a scam website. It might steal your personal information or money."
+        case .tabStatistics: return "Statistics"
+        case .statsPhishingBlocked: return "Phishing Sites Blocked"
+        case .engineModeAuto: return "Auto Mode (Recommended)"
+        case .engineTier2ManualWarning: return "Tier 2 runs a local AI model and uses more memory. If you have a powerful phone (6 GB+ RAM), you should use it for maximum accuracy."
         }
     }
 }
@@ -209,6 +221,8 @@ public struct LanguageCatalog: Sendable {
             notifVoiceScamBody: localizedString(for: .notifVoiceScamBody, languageCode: code),
             modalTitle: localizedString(for: .modalAIWarningTitle, languageCode: code),
             modalBody: localizedString(for: .modalAIWarningBody, languageCode: code),
+            phishingModalTitle: localizedString(for: .modalPhishingWarningTitle, languageCode: code),
+            phishingModalBody: localizedString(for: .modalPhishingWarningBody, languageCode: code),
             takeMeBack: localizedString(for: .modalTakeMeBack, languageCode: code),
             acknowledgeContinue: localizedString(for: .modalAcknowledgeContinue, languageCode: code)
         )

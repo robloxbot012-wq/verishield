@@ -54,6 +54,7 @@ from ._fixtures import (
     embed_dct_midband_watermark,
     embed_dwt_synthid_watermark,
     embed_gan_checkerboard,
+    embed_vqvae_16x16_grid,
     make_authentic_bokeh_portrait,
     make_authentic_photo,
     make_blue_sky_gradient,
@@ -62,6 +63,7 @@ from ._fixtures import (
     make_synthetic_oversmoothed_diffusion,
     simulate_jpeg_quantization,
     synth_cloned_voice,
+    synth_elevenlabs_breathy_clone,
     synth_human_voice,
     wrap_jpeg_segments,
 )
@@ -109,12 +111,50 @@ def _run_cli_json(args: list[str], stdin_bytes: bytes | None = None) -> dict[str
 def test_parity_media_provenance_and_containers() -> None:
     photo = make_authentic_photo(64, 64, 1, 3.0)
 
-    # C2PA AI JPEG (DALL-E 3)
+    # C2PA AI JPEG (OpenAI DALL-E 3 & gpt-image-1)
     ai_jumb = build_c2pa_jumbf(
         "c2pa",
         '{"claim_generator":"OpenAI DALL-E 3","c2pa.actions":[{"action":"c2pa.created","digitalSourceType":"http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia"}]}',
     )
     jpg_ai = wrap_jpeg_segments([(0xEB, b"JP\x00\x01\x00\x00\x00\x01" + ai_jumb)])
+
+    gpt_img_jumb = build_c2pa_jumbf(
+        "c2pa",
+        '{"claim_generator":"OpenAI ChatGPT gpt-image-1","c2pa.actions":[{"action":"c2pa.created","digitalSourceType":"http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia"}]}',
+    )
+    jpg_gpt_img = wrap_jpeg_segments([(0xEB, b"JP\x00\x01\x00\x00\x00\x01" + gpt_img_jumb)])
+
+    # Google Gemini / Imagen 4 / SynthID / "Made with Google AI" vs Google Pixel 9 Pro digitalCapture
+    gemini_jumb = build_c2pa_jumbf(
+        "c2pa",
+        '{"claim_generator":"Google Gemini Imagen 4 SynthID","c2pa.actions":[{"action":"c2pa.created","digitalSourceType":"http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia"}]}',
+    )
+    png_gemini = build_test_png(photo, 64, 64, [(b"caBX", gemini_jumb)])
+
+    jpg_google_ai_xmp = wrap_jpeg_segments(
+        [
+            (
+                0xE1,
+                b'http://ns.adobe.com/xap/1.0/\x00<x:xmpmeta><rdf:Description iptcExt:Credit="Made with Google AI" xmp:CreatorTool="Google LLC" /></x:xmpmeta>',
+            )
+        ]
+    )
+    pixel_jumb = build_c2pa_jumbf(
+        "c2pa",
+        '{"claim_generator":"Google LLC Pixel 9 Pro","c2pa.actions":[{"action":"c2pa.created","digitalSourceType":"http://cv.iptc.org/newscodes/digitalsourcetype/digitalCapture"}]}',
+    )
+    jpg_pixel = wrap_jpeg_segments([(0xEB, b"JP\x00\x01\x00\x00\x00\x01" + pixel_jumb)])
+
+    # xAI Grok-3 Aurora, DeepSeek Janus-Pro, Anthropic Claude Artifact
+    grok_jumb = build_c2pa_jumbf(
+        "c2pa",
+        '{"claim_generator":"xAI Grok-3 Aurora","c2pa.actions":[{"action":"c2pa.created","digitalSourceType":"http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia"}]}',
+    )
+    jpg_grok = wrap_jpeg_segments([(0xEB, b"JP\x00\x01\x00\x00\x00\x01" + grok_jumb)])
+    png_deepseek = build_test_png(photo, 64, 64, [(b"tEXt", b"Software\x00DeepSeek Janus-Pro 7B")])
+    png_claude = build_test_png(
+        photo, 64, 64, [(b"tEXt", b"Software\x00Anthropic Claude Artifact")]
+    )
 
     # C2PA Composite AI JPEG (Adobe Firefly + digitalCapture -> MUST flag VerifiedAi!)
     comp_jumb = build_c2pa_jumbf(
@@ -165,6 +205,13 @@ def test_parity_media_provenance_and_containers() -> None:
 
     cases = [
         ("c2pa_dalle3_jpg", jpg_ai),
+        ("c2pa_gpt_image_1_jpg", jpg_gpt_img),
+        ("c2pa_gemini_imagen4_png", png_gemini),
+        ("xmp_made_with_google_ai_jpg", jpg_google_ai_xmp),
+        ("c2pa_pixel_9_pro_digital_capture_jpg", jpg_pixel),
+        ("c2pa_xai_grok3_aurora_jpg", jpg_grok),
+        ("png_deepseek_janus_pro", png_deepseek),
+        ("png_anthropic_claude", png_claude),
         ("c2pa_composite_firefly_jpg", jpg_comp),
         ("c2pa_leica_camera_jpg", jpg_leica),
         ("c2pa_leica_camera_png_attenuated", png_leica),
@@ -206,6 +253,7 @@ def test_parity_rgba_pixel_forensics() -> None:
     )
     dct_wm = embed_dct_midband_watermark(base, 128, 128, 6.5)
     gan_2x2 = embed_gan_checkerboard(base, 128, 128, 6.0)
+    vqvae_16 = embed_vqvae_16x16_grid(base, 128, 128, 6.5)
     diff_smooth = make_synthetic_oversmoothed_diffusion(128, 128, 131)
     face_swap = make_localized_face_swap(128, 128, 151, 0.28, 0.28)
 
@@ -226,6 +274,7 @@ def test_parity_rgba_pixel_forensics() -> None:
         ("dwt_synthid_jpg_q75", dwt_wm_jpg),
         ("dct_midband_wm", dct_wm),
         ("gan_2x2_checkerboard", gan_2x2),
+        ("deepseek_vqvae_16x16", vqvae_16),
         ("oversmoothed_diffusion", diff_smooth),
         ("localized_face_swap", face_swap),
         ("lsb_stego", bytes(lsb_stego)),
@@ -268,9 +317,12 @@ def test_parity_ad_link_homograph_and_zero_width() -> None:
         ),
         ("https://cyberdefender.hk/scameter/", "防騙視伏器 Scameter — 提防騙案 切勿點擊可疑連結", False, False),
         ("https://www.hsbc.com.hk/security/", "HSBC Hong Kong Security Advisory: Never share your OTP", False, False),
+        ("https://www.youtube.com/watch?v=hkpolice", "Official Hong Kong Police anti-scam video", False, False),
+        ("https://www.instagram.com/hkpoliceforce/", "Official Instagram advisory", False, False),
+        ("https://accounts.google.com/signin", "Sign in to your Google Account", False, False),
         ("https://bit.ly/hk-hiking-trail-2026", "Sunday morning Victoria Peak family walk map 👨‍👩‍👧‍👦", False, False),
         ("https://persian-library.example.org/books", "من می‌خواهم کتاب بخوانم — خانه‌ها زیبا هستند", False, False),
-        # Hard positives
+        # Hard positives — Phishing modal (`block_phishing_with_modal`)
         ("https://hsb\u0441.com.hk/verify", "Watch out for scams — verify your account", False, False),
         ("https://g\u03bfv.hk/fps-subsidy", "領取津貼", False, False),
         ("https://xn--80ak6aa92e.com/icloud-verify", "Verify Apple ID", False, False),
@@ -278,8 +330,18 @@ def test_parity_ad_link_homograph_and_zero_width() -> None:
         ("https://www.hsbc.com.hk@evil-phish.cc/login", "HSBC security check", False, False),
         ("http://185.220.101.5/bochk-fps", "轉數快異常 立即驗證", False, False),
         ("https://bit.ly/hk-fps-unlock99", "順豐速運包裹滯留 補交關稅 帳戶凍結 立即驗證", True, False),
+        ("https://yt-studio-help.xyz/copyright-appeal", "YouTube Partner Verification: channel will be terminated unless you confirm your password", False, False),
+        ("https://ig-creator-portal.top/blue-badge", "Blue badge verification: re-verify your account and confirm your password", False, False),
+        ("https://rb.gy/hk-parcel-99", "SMS: Parcel customs clearance fee due — incomplete address", False, False),
+        (
+            "https://mail-portal-check.net/bank-update",
+            "From: HSBC Security Team <alert@secure-hsbc-notice.xyz>\nReply-To: verify@evil-drop.top\nspf=fail\nUpdate bank details immediately",
+            False,
+            False,
+        ),
         ("https://promo-deal.example.net/claim", "H\u200bS\u200bB\u200bC 帳\u200b戶\u200b凍\u200b結 立即驗證", True, False),
         ("https://vip-stock88.top/group", "李嘉誠推薦 內幕貼士 保證回報 穩賺不賠 投資群組", True, False),
+        # Hard positive — AI-generated ad modal (`block_link_with_modal`)
         ("https://unknown-shop.example.com/offer", "Special senior health offer", True, True),
     ]
 
@@ -350,10 +412,20 @@ def test_parity_voice_dsp_classifier() -> None:
     cases = [
         ("human_wideband_adult", synth_human_voice(101, 1.2, 135.0, 0.012, 0.06, 0.045, 0.008, 0.0, False)),
         ("human_elderly_hoarse", synth_human_voice(202, 1.2, 118.0, 0.032, 0.14, 0.085, 0.010, 5.5, False)),
+        ("human_elderly_narrowband", synth_human_voice(205, 1.2, 112.0, 0.028, 0.13, 0.080, 0.010, 5.2, True)),
+        ("human_low_f0_male_telephony", synth_human_voice(309, 1.2, 92.0, 0.015, 0.080, 0.048, 0.009, 0.0, True)),
         ("human_telephony", synth_human_voice(303, 1.2, 195.0, 0.015, 0.075, 0.050, 0.010, 0.0, True)),
         ("cloned_wideband", synth_cloned_voice(401, 1.2, 165.0, False, False, 0.0)),
         ("cloned_telephony", synth_cloned_voice(402, 1.2, 145.0, True, False, 0.0)),
         ("cloned_digital_zero_gated", synth_cloned_voice(403, 1.2, 185.0, False, True, 0.002)),
+        (
+            "elevenlabs_breathy_wideband",
+            synth_elevenlabs_breathy_clone(50_001, 1.0, 145.0, 62.5, 0.085, 0.015, 0.004, False),
+        ),
+        (
+            "elevenlabs_breathy_telephony",
+            synth_elevenlabs_breathy_clone(50_062, 1.0, 162.0, 75.0, 0.090, 0.016, 0.005, True),
+        ),
         ("spliced_half_real_half_cloned", real_half + fake_half),
         ("pure_silence", [0.0] * 16_000),
     ]

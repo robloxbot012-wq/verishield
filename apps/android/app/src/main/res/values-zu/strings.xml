@@ -32,4 +32,10 @@
     <string name="settings_device_tier">Injini Yokuvikela Ye-AI</string>
     <string name="settings_telemetry">Ukwabelana Okungaziwa Kokuvikela Ukukhwabanisa</string>
     <string name="settings_impact">Isifinyezo Somthelela Wokuvikela</string>
+    <string name="modal_phishing_warning_title">Isexwayiso Sewebhusayithi Yobugebengu</string>
+    <string name="modal_phishing_warning_body">Lena yiwebhusayithi yobugebengu. Ingantshontsha ulwazi lwakho lomuntu siqu noma imali yakho.</string>
+    <string name="tab_statistics">Izibalo</string>
+    <string name="stats_phishing_blocked">Amasayithi Obugebengu Avinjelwe</string>
+    <string name="engine_mode_auto">Imodi Ezenzakalelayo (Kunconywa)</string>
+    <string name="engine_tier2_manual_warning">Izinga 2 lisebenzisa imodeli ye-AI yasendaweni futhi lisebenzisa inkumbulo eyengeziwe. Uma unefoni enamandla (6 GB+ RAM), lisebenzise ukuze uthole ukunemba okuphezulu.</string>
 </resources>

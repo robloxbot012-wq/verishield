@@ -32,4 +32,10 @@
     <string name="settings_device_tier">Mishiinka Ilaalinta AI</string>
     <string name="settings_telemetry">Wadaagista Qarsoodiga ah ee Ka Hortagga Khiyaanada</string>
     <string name="settings_impact">Soo Koobidda Saameynta Ilaalinta</string>
+    <string name="modal_phishing_warning_title">Digniin Bogga Khiyaanada</string>
+    <string name="modal_phishing_warning_body">Kani waa bog khiyaano ah. Wuxuu xadi karaa macluumaadkaaga gaarka ah ama lacagtaada.</string>
+    <string name="tab_statistics">Tirokoobka</string>
+    <string name="stats_phishing_blocked">Bogagga Phishing ee la Xannibay</string>
+    <string name="engine_mode_auto">Habka Tooska ah (La Talinayo)</string>
+    <string name="engine_tier2_manual_warning">Heerka 2 wuxuu adeegsadaa moodel AI gudaha ah wuxuuna cunaa xusuus badan. Haddii aad haysato telefoon awood leh (6 GB+ RAM), u adeegso saxnaanta ugu sarreysa.</string>
 </resources>

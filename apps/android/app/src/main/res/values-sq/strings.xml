@@ -32,4 +32,10 @@
     <string name="settings_device_tier">Motori i mbrojtjes AI</string>
     <string name="settings_telemetry">Ndarje anonime e mbrojtjes nga mashtrimet</string>
     <string name="settings_impact">Përmbledhje e ndikimit të mbrojtjes</string>
+    <string name="modal_phishing_warning_title">Paralajmërim për faqe mashtruese</string>
+    <string name="modal_phishing_warning_body">Kjo është një faqe mashtruese. Mund t\'ju vjedhë informacionin personal ose paratë.</string>
+    <string name="tab_statistics">Statistika</string>
+    <string name="stats_phishing_blocked">Faqe phishing të bllokuara</string>
+    <string name="engine_mode_auto">Modaliteti automatik (Rekomandohet)</string>
+    <string name="engine_tier2_manual_warning">Niveli 2 përdor një model lokal të AI dhe konsumon më shumë memorie. Nëse keni një telefon të fuqishëm (6 GB+ RAM), përdoreni për saktësi maksimale.</string>
 </resources>

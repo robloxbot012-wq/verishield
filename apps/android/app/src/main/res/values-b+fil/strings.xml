@@ -32,4 +32,10 @@
     <string name="settings_device_tier">Makina ng Proteksyong AI</string>
     <string name="settings_telemetry">Hindi Kilalang Pagbabahagi Laban sa Scam</string>
     <string name="settings_impact">Buod ng Epekto ng Proteksyon</string>
+    <string name="modal_phishing_warning_title">Babala sa Scam na Website</string>
+    <string name="modal_phishing_warning_body">Isa itong scam na website. Maaari nitong nakawin ang iyong personal na impormasyon o pera.</string>
+    <string name="tab_statistics">Mga Estadistika</string>
+    <string name="stats_phishing_blocked">Mga Na-block na Phishing Site</string>
+    <string name="engine_mode_auto">Auto Mode (Inirerekomenda)</string>
+    <string name="engine_tier2_manual_warning">Nagpapatakbo ang Tier 2 ng lokal na AI model at gumagamit ng mas maraming memory. Kung malakas ang iyong telepono (6 GB+ RAM), gamitin ito para sa pinakamataas na katumpakan.</string>
 </resources>

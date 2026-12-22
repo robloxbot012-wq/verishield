@@ -73,6 +73,18 @@ public struct SetupGuideView: View {
                         }
                     }
                 }
+
+                stepCard(
+                    number: "4",
+                    title: "Enable Offline SMS Phishing Filter",
+                    symbol: "message.badge.filled.fill",
+                    tint: .purple,
+                    steps: [
+                        "Open iOS Settings → Apps → Messages → Unknown & Spam.",
+                        "Turn on Filter Unknown Senders and select VeriShield.",
+                        "Incoming SMS phishing links (fake bank, parcel, or subsidy URLs) are screened 100% offline."
+                    ]
+                )
             }
             .padding(16)
         }

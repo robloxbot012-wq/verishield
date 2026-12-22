@@ -32,4 +32,10 @@
     <string name="settings_device_tier">ሞተር ምክልኻል AI</string>
     <string name="settings_telemetry">ስም ዘይጠቅስ ምክፋል ምክልኻል ምትላል</string>
     <string name="settings_impact">ጽማቕ ውጽኢት ምክልኻል</string>
+    <string name="modal_phishing_warning_title">መጠንቀቕታ መታለሊ መርበብ ሓበሬታ</string>
+    <string name="modal_phishing_warning_body">እዚ መታለሊ መርበብ ሓበሬታ እዩ። ውልቃዊ ሓበሬታኻ ወይ ገንዘብካ ክሰርቕ ይኽእል እዩ።</string>
+    <string name="tab_statistics">ስታቲስቲክስ</string>
+    <string name="stats_phishing_blocked">ዝተዓገቱ ናይ ምትላል መርበባት</string>
+    <string name="engine_mode_auto">ርእሰ-ዓይነት ኣገባብ (ዝምከር)</string>
+    <string name="engine_tier2_manual_warning">ደረጃ 2 ኣብ መሳርሒ ዝሰርሕ AI ሞዴል ይጥቀም እሞ ዝያዳ ሚሞሪ ይወስድ። ሓያል ቴሌፎን (6 GB+ RAM) እንተሃልዩካ ንዝለዓለ ትኽክለኛነት ተጠቐመሉ።</string>
 </resources>

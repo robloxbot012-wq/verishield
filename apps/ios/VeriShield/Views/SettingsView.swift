@@ -2,16 +2,28 @@ import SwiftUI
 import VeriShieldKit
 
 /// Grouped Apple Settings view neatly organizing Google Account Sign-In, 125-language picker,
-/// Partner QR / `.vsfeed`, Device Tier AI Engine, Privacy Telemetry, Impact Summary, and Setup Guide.
+/// Partner QR / `.vsfeed`, Auto vs. Manual Device Tier AI Engine, Privacy Telemetry,
+/// Impact Summary, and iOS Extensions Setup Guide.
 public struct SettingsView: View {
     @EnvironmentObject private var appState: AppState
     @EnvironmentObject private var authManager: AuthSessionManager
     @Environment(\.dismiss) private var dismiss
 
-    @State private var familyNameDraft: String = ""
-    @State private var familyPhoneDraft: String = ""
+    public let isModal: Bool
 
-    public init() {}
+    public init(isModal: Bool = false) {
+        self.isModal = isModal
+    }
+
+    private var engineSummaryLabel: String {
+        let tierText = appState.activeDeviceTier == .enhanced ? "Tier 2" : "Tier 1"
+        switch appState.engineSelectionMode {
+        case .auto:
+            return "Auto • \(tierText)"
+        case .manualTier1, .manualTier2:
+            return "Manual • \(tierText)"
+        }
+    }
 
     public var body: some View {
         Form {
@@ -19,18 +31,16 @@ public struct SettingsView: View {
             languageAndRegionSection
             partnerAndEngineSection
             privacyAndImpactSection
-            setupAndFamilySection
+            setupGuideSection
         }
         .navigationTitle(appState.t(.settingsTitle))
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
-            ToolbarItem(placement: .confirmationAction) {
-                Button("Done") { dismiss() }
+            if isModal {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
             }
-        }
-        .onAppear {
-            familyNameDraft = appState.trustedFamilyContact.name
-            familyPhoneDraft = appState.trustedFamilyContact.phoneNumber
         }
     }
 
@@ -130,7 +140,7 @@ public struct SettingsView: View {
         }
     }
 
-    // MARK: - 3. Partner Pass & Device Tier Engine
+    // MARK: - 3. Partner Pass & Auto/Manual Device Tier Engine
 
     private var partnerAndEngineSection: some View {
         Section("Protection & Sponsorship") {
@@ -154,8 +164,8 @@ public struct SettingsView: View {
                 HStack {
                     Label(appState.t(.settingsDeviceTier), systemImage: "cpu.fill")
                     Spacer()
-                    Text(appState.activeDeviceTier == .enhanced ? "Tier 2 Enhanced" : "Tier 1 Standard")
-                        .font(.subheadline)
+                    Text(engineSummaryLabel)
+                        .font(.subheadline.weight(.medium))
                         .foregroundStyle(appState.activeDeviceTier == .enhanced ? HIGPalette.safe : .secondary)
                 }
                 .frame(minHeight: 44)
@@ -193,37 +203,16 @@ public struct SettingsView: View {
         }
     }
 
-    // MARK: - 5. Extensions Setup Guide & Trusted Family Contact
+    // MARK: - 5. iOS Extensions Setup Guide
 
-    private var setupAndFamilySection: some View {
-        Section("Extensions & Trusted Family") {
+    private var setupGuideSection: some View {
+        Section("iOS Protection Extensions") {
             NavigationLink {
                 SetupGuideView()
             } label: {
                 Label("iOS Protection Setup Guide", systemImage: "checklist")
                     .frame(minHeight: 44)
             }
-
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Trusted Family Contact")
-                    .font(.subheadline.weight(.semibold))
-                TextField("Contact Name", text: $familyNameDraft)
-                    .textFieldStyle(.roundedBorder)
-                TextField("Phone Number (+852 ...)", text: $familyPhoneDraft)
-                    .keyboardType(.phonePad)
-                    .textFieldStyle(.roundedBorder)
-                Button("Save Family Contact") {
-                    appState.trustedFamilyContact = TrustedFamilyContact(
-                        name: familyNameDraft.isEmpty ? "Trusted Family" : familyNameDraft,
-                        phoneNumber: familyPhoneDraft,
-                        relationship: "Trusted Family"
-                    )
-                    HIGHaptics.notifySuccess()
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(HIGPalette.safe)
-            }
-            .padding(.vertical, 6)
         }
     }
 }
@@ -238,6 +227,7 @@ public struct ImpactSummaryView: View {
         List {
             Section("Local Zero-PII Aggregate Counters") {
                 LabeledContent(appState.t(.summaryAIFlagged), value: "\(appState.impactSnapshot.aiItemsFlagged)")
+                LabeledContent(appState.t(.statsPhishingBlocked), value: "\(appState.impactSnapshot.phishingSitesBlocked)")
                 LabeledContent(appState.t(.summaryLinksBlocked), value: "\(appState.impactSnapshot.aiLinksBlocked)")
                 LabeledContent(appState.t(.summaryCallsScreened), value: "\(appState.impactSnapshot.callsScreened)")
                 LabeledContent("Scam Calls Blocked", value: "\(appState.impactSnapshot.scamCallsBlocked)")

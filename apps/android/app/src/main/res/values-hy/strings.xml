@@ -32,4 +32,10 @@
     <string name="settings_device_tier">ԱԲ պաշտպանության շարժիչ</string>
     <string name="settings_telemetry">Խարդախությունից պաշտպանության անանուն փոխանակում</string>
     <string name="settings_impact">Պաշտպանության արդյունքի ամփոփում</string>
+    <string name="modal_phishing_warning_title">Խարդախ կայքի նախազգուշացում</string>
+    <string name="modal_phishing_warning_body">Սա խարդախ կայք է։ Այն կարող է գողանալ ձեր անձնական տվյալները կամ գումարը։</string>
+    <string name="tab_statistics">Վիճակագրություն</string>
+    <string name="stats_phishing_blocked">Արգելափակված ֆիշինգ կայքեր</string>
+    <string name="engine_mode_auto">Ավտոմատ ռեժիմ (Խորհուրդ է տրվում)</string>
+    <string name="engine_tier2_manual_warning">2-րդ մակարդակն աշխատեցնում է տեղական ԱԲ մոդել և օգտագործում է ավելի շատ հիշողություն։ Եթե ունեք հզոր հեռախոս (6 ԳԲ+ RAM), օգտագործեք այն առավելագույն ճշգրտության համար։</string>
 </resources>

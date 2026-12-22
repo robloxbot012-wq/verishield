@@ -32,4 +32,10 @@
     <string name="settings_device_tier">ម៉ាស៊ីនការពារ AI</string>
     <string name="settings_telemetry">ការចែករំលែកការពារការបោកប្រាស់អនាមិក</string>
     <string name="settings_impact">សង្ខេបប្រសិទ្ធភាពការការពារ</string>
+    <string name="modal_phishing_warning_title">ការព្រមានគេហទំព័របោកប្រាស់</string>
+    <string name="modal_phishing_warning_body">នេះជាគេហទំព័របោកប្រាស់។ វាអាចលួចព័ត៌មានផ្ទាល់ខ្លួន ឬប្រាក់របស់អ្នក។</string>
+    <string name="tab_statistics">ស្ថិតិ</string>
+    <string name="stats_phishing_blocked">គេហទំព័របន្លំដែលបានទប់ស្កាត់</string>
+    <string name="engine_mode_auto">មុខងារស្វ័យប្រវត្តិ (ណែនាំ)</string>
+    <string name="engine_tier2_manual_warning">កម្រិត ២ ដំណើរការម៉ូដែល AI ក្នុងឧបករណ៍ និងប្រើប្រាស់អង្គចងចាំច្រើនជាងមុន។ ប្រសិនបើអ្នកមានទូរសព្ទខ្លាំង (RAM 6 GB+) អ្នកគួរប្រើវាដើម្បីទទួលបានភាពត្រឹមត្រូវខ្ពស់បំផុត។</string>
 </resources>

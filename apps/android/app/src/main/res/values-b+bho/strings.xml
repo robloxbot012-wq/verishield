@@ -32,4 +32,10 @@
     <string name="settings_device_tier">AI सुरक्षा इंजन</string>
     <string name="settings_telemetry">बेनाम धोखाधड़ी सुरक्षा साझाकरण</string>
     <string name="settings_impact">सुरक्षा असर के सारांश</string>
+    <string name="modal_phishing_warning_title">धोखाधड़ी वेबसाइट चेतावनी</string>
+    <string name="modal_phishing_warning_body">ई एगो धोखाधड़ी वाला वेबसाइट ह। ई राउर निजी जानकारी भा पईसा चोरा सकेला।</string>
+    <string name="tab_statistics">आँकड़ा</string>
+    <string name="stats_phishing_blocked">ब्लॉक कइल फिशिंग साइट</string>
+    <string name="engine_mode_auto">ऑटो मोड (सुझावल)</string>
+    <string name="engine_tier2_manual_warning">टियर 2 लोकल AI मॉडल चलावेला आ बेसी मेमोरी लेला। अगर रउआ लगे बढ़िया फोन (6 GB+ RAM) बा, त सबसे सटीक नतीजा खातिर एकर इस्तेमाल करीं।</string>
 </resources>

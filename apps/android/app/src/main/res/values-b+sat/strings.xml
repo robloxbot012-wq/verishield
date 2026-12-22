@@ -32,4 +32,10 @@
     <string name="settings_device_tier">AI ᱨᱩᱠᱷᱤᱭᱟᱹ ᱤᱧᱡᱤᱱ</string>
     <string name="settings_telemetry">ᱧᱩᱛᱩᱢ ᱵᱟᱝ ᱩᱫᱩᱜ ᱮᱲᱮ ᱨᱩᱠᱷᱤᱭᱟᱹ ᱦᱟᱹᱴᱤᱧ</string>
     <string name="settings_impact">ᱨᱩᱠᱷᱤᱭᱟᱹ ᱚᱨᱡᱚ ᱥᱟᱨᱟᱝᱥᱚ</string>
+    <string name="modal_phishing_warning_title">ᱮᱲᱮ ᱣᱮᱵᱽᱥᱟᱭᱤᱴ ᱪᱮᱛᱟᱣᱱᱤ</string>
+    <string name="modal_phishing_warning_body">ᱱᱚᱣᱟ ᱫᱚ ᱢᱤᱫ ᱮᱲᱮ ᱣᱮᱵᱽᱥᱟᱭᱤᱴ ᱠᱟᱱᱟ ᱾ ᱱᱚᱣᱟ ᱫᱚ ᱟᱢᱟᱜ ᱱᱤᱡᱮᱨᱟᱜ ᱠᱷᱚᱵᱚᱨ ᱥᱮ ᱴᱟᱠᱟ ᱠᱚ ᱠᱩᱢᱵᱽᱲᱩ ᱫᱟᱲᱮᱭᱟᱜᱼᱟ ᱾</string>
+    <string name="tab_statistics">ᱞᱮᱠᱷᱟᱡᱚᱠᱷᱟ</string>
+    <string name="stats_phishing_blocked">ᱟᱴᱠᱟᱣ ᱟᱠᱟᱱ ᱯᱷᱤᱥᱤᱝ ᱥᱟᱭᱤᱴ ᱠᱚ</string>
+    <string name="engine_mode_auto">ᱚᱴᱚ ᱢᱚᱰ (ᱥᱩᱯᱟᱨᱤᱥ)</string>
+    <string name="engine_tier2_manual_warning">ᱴᱤᱭᱟᱨ 2 ᱫᱚ ᱞᱚᱠᱟᱞ AI ᱢᱚᱰᱮᱞ ᱮ ᱪᱟᱞᱟᱣᱟ ᱟᱨ ᱰᱷᱮᱨ ᱢᱮᱢᱚᱨᱤ ᱵᱮᱵᱷᱟᱨᱟ ᱾ ᱡᱩᱫᱤ ᱟᱢ ᱴᱷᱮᱱ ᱫᱟᱲᱮᱭᱟᱱ ᱯᱷᱚᱱ (6 GB+ RAM) ᱢᱮᱱᱟᱜᱼᱟ, ᱡᱚᱛᱚ ᱠᱷᱚᱱ ᱴᱷᱤᱠ ᱞᱟᱹᱜᱤᱫ ᱱᱚᱣᱟ ᱵᱮᱵᱷᱟᱨ ᱢᱮ ᱾</string>
 </resources>

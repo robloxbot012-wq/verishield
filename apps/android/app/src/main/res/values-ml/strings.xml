@@ -32,4 +32,10 @@
     <string name="settings_device_tier">AI സുരക്ഷാ എഞ്ചിൻ</string>
     <string name="settings_telemetry">അജ്ഞാത തട്ടിപ്പ് സുരക്ഷാ പങ്കിടൽ</string>
     <string name="settings_impact">സുരക്ഷാ ഫല സംഗ്രഹം</string>
+    <string name="modal_phishing_warning_title">വഞ്ചനാപരമായ വെബ്സൈറ്റ് മുന്നറിയിപ്പ്</string>
+    <string name="modal_phishing_warning_body">ഇതൊരു തട്ടിപ്പ് വെബ്സൈറ്റാണ്. ഇത് നിങ്ങളുടെ സ്വകാര്യ വിവരങ്ങളോ പണമോ മോഷ്ടിച്ചേക്കാം.</string>
+    <string name="tab_statistics">സ്ഥിതിവിവരക്കണക്കുകൾ</string>
+    <string name="stats_phishing_blocked">തടഞ്ഞ ഫിഷിംഗ് സൈറ്റുകൾ</string>
+    <string name="engine_mode_auto">ഓട്ടോ മോഡ് (ശുപാർശ ചെയ്യുന്നത്)</string>
+    <string name="engine_tier2_manual_warning">ടയർ 2 ലോക്കൽ AI മോഡൽ പ്രവർത്തിപ്പിക്കുകയും കൂടുതൽ മെമ്മറി ഉപയോഗിക്കുകയും ചെയ്യുന്നു. നിങ്ങൾക്ക് ശക്തമായ ഫോൺ (6 GB+ RAM) ഉണ്ടെങ്കിൽ, പരമാവധി കൃത്യതയ്ക്കായി ഇത് ഉപയോഗിക്കുക.</string>
 </resources>

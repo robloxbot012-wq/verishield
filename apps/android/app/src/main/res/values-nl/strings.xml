@@ -32,4 +32,10 @@
     <string name="settings_device_tier">AI-beschermingsengine</string>
     <string name="settings_telemetry">Anoniem delen van anti-oplichtingsgegevens</string>
     <string name="settings_impact">Overzicht beschermingsimpact</string>
+    <string name="modal_phishing_warning_title">Waarschuwing voor oplichtingswebsite</string>
+    <string name="modal_phishing_warning_body">Dit is een oplichtingswebsite. Deze kan uw persoonlijke gegevens of geld stelen.</string>
+    <string name="tab_statistics">Statistieken</string>
+    <string name="stats_phishing_blocked">Geblokkeerde phishingsites</string>
+    <string name="engine_mode_auto">Automatische modus (Aanbevolen)</string>
+    <string name="engine_tier2_manual_warning">Niveau 2 draait een lokaal AI-model en gebruikt meer geheugen. Als u een krachtige telefoon heeft (6 GB+ RAM), gebruik dit dan voor maximale nauwkeurigheid.</string>
 </resources>

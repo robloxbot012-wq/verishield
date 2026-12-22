@@ -32,4 +32,10 @@
     <string name="settings_device_tier">Inneall Cosanta AI</string>
     <string name="settings_telemetry">Comhroinnt Anaithnid in aghaidh Calaoise</string>
     <string name="settings_impact">Achoimre ar Thionchar na Cosanta</string>
+    <string name="modal_phishing_warning_title">Rabhadh Suíomh Gréasáin Camscéime</string>
+    <string name="modal_phishing_warning_body">Is suíomh gréasáin camscéime é seo. D\'fhéadfadh sé do chuid faisnéise pearsanta nó do chuid airgid a ghoid.</string>
+    <string name="tab_statistics">Staitisticí</string>
+    <string name="stats_phishing_blocked">Suíomhanna Fioscaireachta Coiscthe</string>
+    <string name="engine_mode_auto">Mód Uathoibríoch (Molta)</string>
+    <string name="engine_tier2_manual_warning">Ritheann Leibhéal 2 múnla AI áitiúil agus úsáideann sé níos mó cuimhne. Má tá fón cumhachtach agat (6 GB+ RAM), ba chóir duit é a úsáid le haghaidh an chruinnis is airde.</string>
 </resources>

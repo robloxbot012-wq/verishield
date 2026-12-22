@@ -32,4 +32,10 @@
     <string name="settings_device_tier">Tekoälysuojausmoottori</string>
     <string name="settings_telemetry">Nimetön huijaussuojan jakaminen</string>
     <string name="settings_impact">Suojauksen vaikutusyhteenveto</string>
+    <string name="modal_phishing_warning_title">Huijaussivuston varoitus</string>
+    <string name="modal_phishing_warning_body">Tämä on huijaussivusto. Se voi varastaa henkilötietosi tai rahasi.</string>
+    <string name="tab_statistics">Tilastot</string>
+    <string name="stats_phishing_blocked">Estetyt tietojenkalastelusivustot</string>
+    <string name="engine_mode_auto">Automaattitila (Suositeltu)</string>
+    <string name="engine_tier2_manual_warning">Taso 2 käyttää paikallista tekoälymallia ja kuluttaa enemmän muistia. Jos sinulla on tehokas puhelin (6 Gt+ RAM), käytä sitä parhaan tarkkuuden saavuttamiseksi.</string>
 </resources>

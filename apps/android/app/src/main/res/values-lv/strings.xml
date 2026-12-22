@@ -32,4 +32,10 @@
     <string name="settings_device_tier">MI aizsardzības dzinējs</string>
     <string name="settings_telemetry">Anonīma krāpšanas aizsardzības koplietošana</string>
     <string name="settings_impact">Aizsardzības ietekmes kopsavilkums</string>
+    <string name="modal_phishing_warning_title">Brīdinājums par krāpniecisku vietni</string>
+    <string name="modal_phishing_warning_body">Šī ir krāpnieciska vietne. Tā var nozagt jūsu personas datus vai naudu.</string>
+    <string name="tab_statistics">Statistika</string>
+    <string name="stats_phishing_blocked">Bloķētās pikšķerēšanas vietnes</string>
+    <string name="engine_mode_auto">Automātiskais režīms (Ieteicams)</string>
+    <string name="engine_tier2_manual_warning">2. līmenis darbina lokālu MI modeli un patērē vairāk atmiņas. Ja jums ir jaudīgs tālrunis (6 GB+ RAM), izmantojiet to maksimālai precizitātei.</string>
 </resources>

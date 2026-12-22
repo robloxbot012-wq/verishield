@@ -32,4 +32,10 @@
     <string name="settings_device_tier">Injin Kariyar AI</string>
     <string name="settings_telemetry">Raba Kariyar Zamba Ba Tare da Suna Ba</string>
     <string name="settings_impact">Taƙaitaccen Tasirin Kariya</string>
+    <string name="modal_phishing_warning_title">Gargaɗin Shafin Zamba</string>
+    <string name="modal_phishing_warning_body">Wannan shafin zamba ne. Yana iya satar bayanan sirrinka ko kuɗinka.</string>
+    <string name="tab_statistics">Ƙididdiga</string>
+    <string name="stats_phishing_blocked">Shafukan Phishing da Aka Toshe</string>
+    <string name="engine_mode_auto">Yanayin Kai-tsaye (An Ba da Shawara)</string>
+    <string name="engine_tier2_manual_warning">Mataki na 2 yana amfani da tsarin AI na cikin na\'ura kuma yana cin ƙwaƙwalwa fiye. Idan kana da waya mai ƙarfi (6 GB+ RAM), yi amfani da shi don mafi girman daidaito.</string>
 </resources>

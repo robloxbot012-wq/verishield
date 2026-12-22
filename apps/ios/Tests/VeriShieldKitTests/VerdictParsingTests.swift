@@ -57,6 +57,28 @@ final class VerdictParsingTests: XCTestCase {
         XCTAssertEqual(decision?.modalBodyKey, "modal_ai_warning_body")
     }
 
+    func testDecodeRustPhishingInterceptDecisionJSON() {
+        let json = """
+        {
+          "should_block": true,
+          "risk_level": "high_risk_scam",
+          "action": "block_phishing_with_modal",
+          "confidence": 0.99,
+          "signals": [],
+          "modal_title_key": "modal_phishing_warning_title",
+          "modal_body_key": "modal_phishing_warning_body",
+          "plain_reason": "Known phishing website impersonating a bank.",
+          "elapsed_ms": 0.85
+        }
+        """
+        let decision = OfflineProtectionCore.decodeJSON(LinkInterceptDecision.self, from: json)
+        XCTAssertNotNil(decision)
+        XCTAssertEqual(decision?.shouldBlock, true)
+        XCTAssertEqual(decision?.action, .blockPhishingWithModal)
+        XCTAssertEqual(decision?.modalTitleKey, "modal_phishing_warning_title")
+        XCTAssertEqual(decision?.modalBodyKey, "modal_phishing_warning_body")
+    }
+
     func testDecodeRustCallVoiceAndSemanticVerdictsJSON() {
         let callJSON = """
         {

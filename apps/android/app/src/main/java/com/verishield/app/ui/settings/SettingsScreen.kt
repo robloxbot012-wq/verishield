@@ -23,28 +23,30 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.icons.rounded.Assessment
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.Logout
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.OfflineBolt
 import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.rounded.Security
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Translate
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -55,7 +57,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -63,8 +67,11 @@ import androidx.compose.ui.unit.dp
 import com.verishield.app.R
 import com.verishield.app.auth.AuthUiState
 import com.verishield.app.data.VeriShieldAppState
+import com.verishield.app.model.DeviceCapabilities
 import com.verishield.app.model.DeviceTier
+import com.verishield.app.model.EngineSelectionMode
 import com.verishield.app.model.LanguageOption
+import com.verishield.app.model.StatsTimeframe
 import com.verishield.app.ui.theme.HIG_MIN_TOUCH_TARGET
 import com.verishield.app.ui.theme.HigCard
 import com.verishield.app.ui.theme.HigPillBadge
@@ -72,6 +79,8 @@ import com.verishield.app.ui.theme.HigPrimaryButton
 import com.verishield.app.ui.theme.HigSecondaryButton
 import com.verishield.app.ui.theme.HigSectionHeader
 import com.verishield.app.ui.theme.LocalHigColors
+import java.text.NumberFormat
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -82,56 +91,55 @@ fun SettingsScreen(
     totalLanguageCount: Int,
     impactSummaryJson: String,
     partnerFeedback: String?,
-    onBack: () -> Unit,
     onContinueWithGoogle: () -> Unit,
     onSignOut: () -> Unit,
     onOpenLanguagePicker: () -> Unit,
     onVerifyPartnerCode: (String) -> Unit,
     onVerifySamplePartnerQr: () -> Unit,
     onClearPartnerPass: () -> Unit,
-    onToggleTier2OptIn: (Boolean) -> Unit,
+    onSelectEngineMode: (EngineSelectionMode) -> Unit,
     onVerifyOfflineModel: () -> Unit,
     onToggleTelemetryOptIn: (Boolean) -> Unit,
     onRequestScreenShieldPermission: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val colors = LocalHigColors.current
     val context = LocalContext.current
     var partnerInput by remember { mutableStateOf("") }
     var showImpactJson by remember { mutableStateOf(false) }
 
-    Scaffold(
-        containerColor = colors.groupedBackground,
-        topBar = {
-            TopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = colors.groupedBackground,
-                    titleContentColor = colors.labelPrimary,
-                ),
-                navigationIcon = {
-                    IconButton(
-                        onClick = onBack,
-                        modifier = Modifier.defaultMinSize(HIG_MIN_TOUCH_TARGET, HIG_MIN_TOUCH_TARGET),
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = "Back",
-                            tint = colors.blueAccent,
-                        )
-                    }
-                },
-                title = {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(colors.groupedBackground),
+    ) {
+        CenterAlignedTopAppBar(
+            colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                containerColor = colors.groupedBackground,
+                titleContentColor = colors.labelPrimary,
+            ),
+            title = {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Settings,
+                        contentDescription = null,
+                        tint = colors.blueAccent,
+                        modifier = Modifier.size(26.dp),
+                    )
                     Text(
                         text = stringResource(R.string.settings_title),
-                        style = MaterialTheme.typography.headlineMedium,
+                        style = MaterialTheme.typography.titleLarge,
+                        color = colors.labelPrimary,
                     )
-                },
-            )
-        },
-    ) { innerPadding ->
+                }
+            },
+        )
+
         LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
+            modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
@@ -194,7 +202,16 @@ fun SettingsScreen(
                 }
             }
 
-            // 3. Offline Partner Protection Code / QR Activation
+            // 3. AI Protection Engine: Device Spec Auto-Detection + Auto Mode vs. Manual Mode
+            item(key = "device_tier") {
+                AiEngineModeCard(
+                    appState = appState,
+                    onSelectEngineMode = onSelectEngineMode,
+                    onVerifyOfflineModel = onVerifyOfflineModel,
+                )
+            }
+
+            // 4. Offline Partner Protection Code / QR Activation
             item(key = "partner_activation") {
                 HigCard {
                     Row(
@@ -269,107 +286,10 @@ fun SettingsScreen(
                 }
             }
 
-            // 4. AI Protection Engine / Device Tier Manager
-            item(key = "device_tier") {
-                val caps = appState.deviceCapabilities
-                val tier = appState.activeDeviceTier
-                val model = appState.offlineModelStatus
-
-                HigCard {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        Icon(Icons.Rounded.Memory, contentDescription = null, tint = colors.blueAccent)
-                        Text(
-                            text = stringResource(R.string.settings_device_tier),
-                            style = MaterialTheme.typography.titleLarge,
-                            color = colors.labelPrimary,
-                        )
-                    }
-                    Spacer(Modifier.height(10.dp))
-                    HigPillBadge(
-                        text = if (tier == DeviceTier.ENHANCED) {
-                            "Enhanced Tier-2 Active (Flagship NPU)"
-                        } else {
-                            "Standard Tier-1 Active (Fast Ultra-Light Engine)"
-                        },
-                        icon = Icons.Rounded.OfflineBolt,
-                        containerColor = if (tier == DeviceTier.ENHANCED) colors.blueContainer else colors.greenContainer,
-                        contentColor = if (tier == DeviceTier.ENHANCED) colors.blueOnContainer else colors.greenOnContainer,
-                    )
-                    Spacer(Modifier.height(10.dp))
-                    Text(
-                        text = "Detected Hardware: ${caps.ramMb} MB RAM · ${caps.cpuCores} CPU cores · " +
-                            "NPU/FP16: ${if (caps.hasNpuOrFp16) "Available" else "Standard CPU"} · Battery: ${caps.batteryPercent}%",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = colors.labelSecondary,
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .defaultMinSize(minHeight = HIG_MIN_TOUCH_TARGET),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                            Text(
-                                text = "Enable Enhanced Tier-2 Semantic Engine",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = colors.labelPrimary,
-                            )
-                            Text(
-                                text = "Requires >= 6 GB RAM, NPU/FP16, and >= 15% battery. Falls back automatically on budget devices.",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = colors.labelSecondary,
-                            )
-                        }
-                        Switch(
-                            checked = caps.userOptedInTier2,
-                            onCheckedChange = onToggleTier2OptIn,
-                        )
-                    }
-
-                    Spacer(Modifier.height(12.dp))
-                    Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = colors.secondaryCardBackground,
-                        border = BorderStroke(1.dp, colors.hairlineBorder),
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(14.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            Text(
-                                text = "Offline GGUF Model Pack: ${model.modelFileName}",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = colors.labelPrimary,
-                            )
-                            Text(
-                                text = if (model.sha256Verified) {
-                                    "SHA-256 Verified · Ready for 100% offline inference (${model.sizeMb} MB)"
-                                } else {
-                                    "Optional sideload pack (${model.sizeMb} MB) · Tier-1 core works with 0 downloads"
-                                },
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = if (model.sha256Verified) colors.greenOnContainer else colors.labelSecondary,
-                            )
-                            if (!model.sha256Verified) {
-                                HigSecondaryButton(
-                                    text = "Verify Sideloaded Offline GGUF Pack",
-                                    onClick = onVerifyOfflineModel,
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-
             // 5. Opt-In Anonymous Scam Protection Sharing (Default OFF) & Gerontech Impact Summary
             item(key = "telemetry_and_impact") {
+                val allTimeSaved = NumberFormat.getIntegerInstance(Locale.US)
+                    .format(appState.snapshotFor(StatsTimeframe.ALL_TIME).estimatedHkdSaved)
                 HigCard {
                     Row(
                         modifier = Modifier
@@ -411,7 +331,7 @@ fun SettingsScreen(
                     }
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        text = "Anonymized Gerontech Grant Summary · Estimated HKD ${appState.todayStats.estimatedHkdSaved} protected locally.",
+                        text = "Anonymized Gerontech Grant Summary · Estimated HK$ $allTimeSaved protected locally.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = colors.labelSecondary,
                     )
@@ -448,6 +368,323 @@ fun SettingsScreen(
 
             item(key = "settings_bottom_spacer") {
                 Spacer(Modifier.height(24.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun AiEngineModeCard(
+    appState: VeriShieldAppState,
+    onSelectEngineMode: (EngineSelectionMode) -> Unit,
+    onVerifyOfflineModel: () -> Unit,
+) {
+    val colors = LocalHigColors.current
+    val haptic = LocalHapticFeedback.current
+    val caps = appState.deviceCapabilities
+    val activeTier = appState.activeDeviceTier
+    val model = appState.offlineModelStatus
+    val isManualMode = caps.engineMode.isManual
+
+    HigCard {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Icon(Icons.Rounded.Memory, contentDescription = null, tint = colors.blueAccent)
+            Text(
+                text = stringResource(R.string.settings_device_tier),
+                style = MaterialTheme.typography.titleLarge,
+                color = colors.labelPrimary,
+            )
+        }
+
+        Spacer(Modifier.height(10.dp))
+
+        HigPillBadge(
+            text = if (activeTier == DeviceTier.ENHANCED) {
+                "Active: Tier 2 · Flagship Light LLM"
+            } else {
+                "Active: Tier 1 · Universal Rust DSP"
+            },
+            icon = Icons.Rounded.OfflineBolt,
+            containerColor = if (activeTier == DeviceTier.ENHANCED) colors.blueContainer else colors.greenContainer,
+            contentColor = if (activeTier == DeviceTier.ENHANCED) colors.blueOnContainer else colors.greenOnContainer,
+        )
+
+        Spacer(Modifier.height(12.dp))
+
+        // Auto-Detected Device Hardware Specifications Card
+        DetectedDeviceSpecsPanel(caps = caps)
+
+        Spacer(Modifier.height(14.dp))
+
+        // Auto Mode vs. Manual Mode Selector
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            EngineModeSegmentButton(
+                title = stringResource(R.string.engine_mode_auto),
+                icon = Icons.Rounded.AutoAwesome,
+                selected = !isManualMode,
+                onClick = {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onSelectEngineMode(EngineSelectionMode.AUTO)
+                },
+                modifier = Modifier.weight(1f),
+            )
+            EngineModeSegmentButton(
+                title = "Manual Mode",
+                icon = Icons.Rounded.Tune,
+                selected = isManualMode,
+                onClick = {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    val target = if (caps.engineMode == EngineSelectionMode.MANUAL_TIER_2) {
+                        EngineSelectionMode.MANUAL_TIER_2
+                    } else {
+                        EngineSelectionMode.MANUAL_TIER_1
+                    }
+                    onSelectEngineMode(target)
+                },
+                modifier = Modifier.weight(1f),
+            )
+        }
+
+        Spacer(Modifier.height(12.dp))
+
+        if (!isManualMode) {
+            val recommendedName = if (caps.recommendedTierInAutoMode == DeviceTier.ENHANCED) {
+                "Tier 2 · Flagship Light LLM"
+            } else {
+                "Tier 1 · Universal Rust DSP"
+            }
+            Text(
+                text = "Auto Mode automatically selects $recommendedName for your phone's ${caps.formattedRamGb()} RAM and ${caps.cpuCores} CPU cores.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.labelSecondary,
+            )
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                ManualTierOptionRow(
+                    title = "Tier 1 · Universal Rust DSP",
+                    subtitle = "Ultra-lightweight (<15 ms), works smoothly on every Android phone with minimal memory.",
+                    selected = caps.engineMode == EngineSelectionMode.MANUAL_TIER_1,
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onSelectEngineMode(EngineSelectionMode.MANUAL_TIER_1)
+                    },
+                )
+                ManualTierOptionRow(
+                    title = "Tier 2 · Flagship Light LLM",
+                    subtitle = "Maximum semantic scam accuracy using local quantized AI model on device.",
+                    selected = caps.engineMode == EngineSelectionMode.MANUAL_TIER_2,
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onSelectEngineMode(EngineSelectionMode.MANUAL_TIER_2)
+                    },
+                )
+            }
+
+            // Prominent Apple HIG Advisory Warning Card when Manual Mode -> Tier 2 is selected
+            if (caps.shouldShowManualTier2Warning) {
+                Spacer(Modifier.height(12.dp))
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    color = colors.amberContainer,
+                    border = BorderStroke(1.5.dp, colors.amberAccent),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(14.dp),
+                        verticalAlignment = Alignment.Top,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Warning,
+                            contentDescription = null,
+                            tint = colors.amberOnContainer,
+                            modifier = Modifier.size(24.dp),
+                        )
+                        Text(
+                            text = stringResource(R.string.engine_tier2_manual_warning),
+                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                            color = colors.amberOnContainer,
+                        )
+                    }
+                }
+            }
+        }
+
+        Spacer(Modifier.height(14.dp))
+
+        Surface(
+            shape = RoundedCornerShape(14.dp),
+            color = colors.secondaryCardBackground,
+            border = BorderStroke(1.dp, colors.hairlineBorder),
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    text = "Offline GGUF Model Pack: ${model.modelFileName}",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = colors.labelPrimary,
+                )
+                Text(
+                    text = if (model.sha256Verified) {
+                        "SHA-256 Verified · Ready for 100% offline inference (${model.sizeMb} MB)"
+                    } else {
+                        "Optional sideload pack (${model.sizeMb} MB) · Tier-1 core works with 0 downloads"
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (model.sha256Verified) colors.greenOnContainer else colors.labelSecondary,
+                )
+                if (!model.sha256Verified) {
+                    HigSecondaryButton(
+                        text = "Verify Sideloaded Offline GGUF Pack",
+                        onClick = onVerifyOfflineModel,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DetectedDeviceSpecsPanel(caps: DeviceCapabilities) {
+    val colors = LocalHigColors.current
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        color = colors.secondaryCardBackground,
+        border = BorderStroke(1.dp, colors.hairlineBorder),
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text(
+                text = "Auto-Detected Device Specs",
+                style = MaterialTheme.typography.labelLarge,
+                color = colors.labelPrimary,
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                SpecItem(label = "Total RAM", value = caps.formattedRamGb())
+                SpecItem(label = "CPU Cores", value = "${caps.cpuCores} Cores")
+                SpecItem(
+                    label = "NPU / FP16",
+                    value = if (caps.hasNpuOrFp16) "Available" else "CPU Only",
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SpecItem(label: String, value: String) {
+    val colors = LocalHigColors.current
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = colors.labelSecondary,
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.labelLarge,
+            color = colors.labelPrimary,
+        )
+    }
+}
+
+@Composable
+private fun EngineModeSegmentButton(
+    title: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = LocalHigColors.current
+    Surface(
+        modifier = modifier
+            .defaultMinSize(minHeight = HIG_MIN_TOUCH_TARGET)
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(16.dp),
+        color = if (selected) colors.blueContainer else colors.secondaryCardBackground,
+        border = BorderStroke(
+            width = if (selected) 1.5.dp else 1.dp,
+            color = if (selected) colors.blueAccent else colors.hairlineBorder,
+        ),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = if (selected) colors.blueAccent else colors.labelSecondary,
+                modifier = Modifier.size(20.dp),
+            )
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelLarge,
+                color = if (selected) colors.blueOnContainer else colors.labelPrimary,
+                maxLines = 2,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ManualTierOptionRow(
+    title: String,
+    subtitle: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val colors = LocalHigColors.current
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .defaultMinSize(minHeight = HIG_MIN_TOUCH_TARGET)
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(16.dp),
+        color = if (selected) colors.blueContainer.copy(alpha = 0.65f) else colors.secondaryCardBackground,
+        border = BorderStroke(
+            width = if (selected) 1.5.dp else 1.dp,
+            color = if (selected) colors.blueAccent else colors.hairlineBorder,
+        ),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            RadioButton(
+                selected = selected,
+                onClick = onClick,
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = colors.labelPrimary,
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.labelSecondary,
+                )
             }
         }
     }
@@ -515,7 +752,7 @@ private fun GoogleAccountSectionCard(
             Spacer(Modifier.height(12.dp))
             HigSecondaryButton(
                 text = "Sign Out (Keep Offline Protection Active)",
-                icon = Icons.Rounded.Logout,
+                icon = Icons.AutoMirrored.Rounded.Logout,
                 onClick = onSignOut,
             )
         } else {
@@ -549,7 +786,6 @@ private fun PermissionsChecklistCard(
     context: Context,
     onRequestScreenShieldPermission: () -> Unit,
 ) {
-    val colors = LocalHigColors.current
     val overlayGranted = remember { Settings.canDrawOverlays(context) }
 
     HigCard {
@@ -567,13 +803,13 @@ private fun PermissionsChecklistCard(
             )
             ChecklistRow(
                 title = stringResource(R.string.guard_link_guard),
-                subtitle = "Enable Accessibility Service to block AI ad links",
+                subtitle = "Enable Accessibility Service across YouTube, Instagram, SMS, Email & Browsers",
                 granted = false,
                 onClick = { openSystemIntent(context, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) },
             )
             ChecklistRow(
                 title = "Full-Screen Warning Overlay",
-                subtitle = if (overlayGranted) "Enabled for Stage-2 modal alerts" else "Allow Display Over Other Apps",
+                subtitle = if (overlayGranted) "Enabled for AI & Scam Website modals" else "Allow Display Over Other Apps",
                 granted = overlayGranted,
                 onClick = {
                     openSystemIntent(

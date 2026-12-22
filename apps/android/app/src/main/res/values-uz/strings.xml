@@ -32,4 +32,10 @@
     <string name="settings_device_tier">AI himoya dvigateli</string>
     <string name="settings_telemetry">Anonim firibgarlikdan himoya almashish</string>
     <string name="settings_impact">Himoya samarasi xulosasi</string>
+    <string name="modal_phishing_warning_title">Firibgarlik sayti haqida ogohlantirish</string>
+    <string name="modal_phishing_warning_body">Bu firibgarlik sayti. U shaxsiy maʼlumotlaringizni yoki pulingizni oʻgʻirlashi mumkin.</string>
+    <string name="tab_statistics">Statistika</string>
+    <string name="stats_phishing_blocked">Bloklangan fishing saytlari</string>
+    <string name="engine_mode_auto">Avtomatik rejim (Tavsiya etiladi)</string>
+    <string name="engine_tier2_manual_warning">2-daraja mahalliy AI modelini ishga tushiradi va koʻproq xotira ishlatadi. Agar telefoningiz kuchli boʻlsa (6 GB+ RAM), eng yuqori aniqlik uchun undan foydalaning.</string>
 </resources>

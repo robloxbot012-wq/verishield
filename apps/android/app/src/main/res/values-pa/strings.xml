@@ -32,4 +32,10 @@
     <string name="settings_device_tier">AI ਸੁਰੱਖਿਆ ਇੰਜਣ</string>
     <string name="settings_telemetry">ਗੁਮਨਾਮ ਧੋਖਾਧੜੀ ਸੁਰੱਖਿਆ ਸਾਂਝਾਕਰਨ</string>
     <string name="settings_impact">ਸੁਰੱਖਿਆ ਪ੍ਰਭਾਵ ਸਾਰਾਂਸ਼</string>
+    <string name="modal_phishing_warning_title">ਧੋਖਾਧੜੀ ਵੈੱਬਸਾਈਟ ਚੇਤਾਵਨੀ</string>
+    <string name="modal_phishing_warning_body">ਇਹ ਇੱਕ ਧੋਖਾਧੜੀ ਵਾਲੀ ਵੈੱਬਸਾਈਟ ਹੈ। ਇਹ ਤੁਹਾਡੀ ਨਿੱਜੀ ਜਾਣਕਾਰੀ ਜਾਂ ਪੈਸੇ ਚੋਰੀ ਕਰ ਸਕਦੀ ਹੈ।</string>
+    <string name="tab_statistics">ਅੰਕੜੇ</string>
+    <string name="stats_phishing_blocked">ਬਲੌਕ ਕੀਤੀਆਂ ਫਿਸ਼ਿੰਗ ਸਾਈਟਾਂ</string>
+    <string name="engine_mode_auto">ਆਟੋ ਮੋਡ (ਸਿਫ਼ਾਰਸ਼ ਕੀਤੀ)</string>
+    <string name="engine_tier2_manual_warning">ਟੀਅਰ 2 ਸਥਾਨਕ AI ਮਾਡਲ ਚਲਾਉਂਦਾ ਹੈ ਅਤੇ ਵੱਧ ਮੈਮੋਰੀ ਵਰਤਦਾ ਹੈ। ਜੇ ਤੁਹਾਡੇ ਕੋਲ ਸ਼ਕਤੀਸ਼ਾਲੀ ਫ਼ੋਨ (6 GB+ RAM) ਹੈ, ਤਾਂ ਵੱਧ ਤੋਂ ਵੱਧ ਸਟੀਕਤਾ ਲਈ ਇਸਨੂੰ ਵਰਤੋ।</string>
 </resources>

@@ -32,4 +32,10 @@
     <string name="settings_device_tier">AI Protection Engine</string>
     <string name="settings_telemetry">Anonymous Scam Protection Sharing</string>
     <string name="settings_impact">Protection Impact Summary</string>
+    <string name="modal_phishing_warning_title">Scam Website Warning</string>
+    <string name="modal_phishing_warning_body">This is a scam website. It might steal your personal information or money.</string>
+    <string name="tab_statistics">Statistics</string>
+    <string name="stats_phishing_blocked">Phishing Sites Blocked</string>
+    <string name="engine_mode_auto">Auto Mode (Recommended)</string>
+    <string name="engine_tier2_manual_warning">Tier 2 runs a local AI model and uses more memory. If you have a powerful phone (6 GB+ RAM), you should use it for maximum accuracy.</string>
 </resources>

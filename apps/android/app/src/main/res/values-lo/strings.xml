@@ -32,4 +32,10 @@
     <string name="settings_device_tier">ເຄື່ອງຈັກປົກປ້ອງ AI</string>
     <string name="settings_telemetry">ການແບ່ງປັນຂໍ້ມູນປ້ອງກັນການຫຼອກລວງແບບບໍ່ລະບຸຊື່</string>
     <string name="settings_impact">ສະຫຼຸບຜົນການປົກປ້ອງ</string>
+    <string name="modal_phishing_warning_title">ຄຳເຕືອນເວັບໄຊຫຼອກລວງ</string>
+    <string name="modal_phishing_warning_body">ນີ້ແມ່ນເວັບໄຊຫຼອກລວງ. ມັນອາດລັກຂໍ້ມູນສ່ວນຕົວ ຫຼື ເງິນຂອງທ່ານ.</string>
+    <string name="tab_statistics">ສະຖິຕິ</string>
+    <string name="stats_phishing_blocked">ເວັບໄຊຫຼອກລວງທີ່ບລັອກແລ້ວ</string>
+    <string name="engine_mode_auto">ໂໝດອັດຕະໂນມັດ (ແນະນຳ)</string>
+    <string name="engine_tier2_manual_warning">ລະດັບ 2 ໃຊ້ໂມເດວ AI ໃນເຄື່ອງ ແລະ ໃຊ້ໜ່ວຍຄວາມຈຳຫຼາຍຂຶ້ນ. ຖ້າທ່ານມີໂທລະສັບປະສິດທິພາບສູງ (RAM 6 GB ຂຶ້ນໄປ), ຄວນໃຊ້ເພື່ອຄວາມແມ່ນຍຳສູງສຸດ.</string>
 </resources>

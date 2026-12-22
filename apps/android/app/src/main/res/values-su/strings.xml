@@ -32,4 +32,10 @@
     <string name="settings_device_tier">Mesin Panyalindungan AI</string>
     <string name="settings_telemetry">Bagikeun Data Anti-Panipuan Anonim</string>
     <string name="settings_impact">Ringkesan Dampak Panyalindungan</string>
+    <string name="modal_phishing_warning_title">Peringatan Situs Wéb Panipuan</string>
+    <string name="modal_phishing_warning_body">Ieu mangrupikeun situs wéb panipuan. Bisa waé maling inpormasi pribadi atanapi artos anjeun.</string>
+    <string name="tab_statistics">Statistik</string>
+    <string name="stats_phishing_blocked">Situs Phishing Diblokir</string>
+    <string name="engine_mode_auto">Mode Otomatis (Disarankeun)</string>
+    <string name="engine_tier2_manual_warning">Tingkat 2 ngajalankeun modél AI lokal sareng nganggo mémori langkung seueur. Upami anjeun gaduh telepon anu kuat (RAM 6 GB+), saéna dianggo pikeun katepatan maksimal.</string>
 </resources>

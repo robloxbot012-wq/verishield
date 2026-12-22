@@ -32,4 +32,10 @@
     <string name="settings_device_tier">AI સુરક્ષા એન્જિન</string>
     <string name="settings_telemetry">અનામી છેતરપિંડી સુરક્ષા શેરિંગ</string>
     <string name="settings_impact">સુરક્ષા પ્રભાવ સારાંશ</string>
+    <string name="modal_phishing_warning_title">છેતરપિંડી વેબસાઇટ ચેતવણી</string>
+    <string name="modal_phishing_warning_body">આ એક છેતરપિંડી કરતી વેબસાઇટ છે. તે તમારી અંગત માહિતી અથવા પૈસા ચોરી શકે છે.</string>
+    <string name="tab_statistics">આંકડા</string>
+    <string name="stats_phishing_blocked">બ્લોક કરેલી ફિશિંગ સાઇટ્સ</string>
+    <string name="engine_mode_auto">ઓટો મોડ (ભલામણ કરેલ)</string>
+    <string name="engine_tier2_manual_warning">ટિયર 2 સ્થાનિક AI મોડેલ ચલાવે છે અને વધુ મેમરી વાપરે છે. જો તમારી પાસે શક્તિશાળી ફોન (6 GB+ RAM) હોય, તો મહત્તમ ચોકસાઈ માટે તેનો ઉપયોગ કરો.</string>
 </resources>

@@ -32,4 +32,10 @@
     <string name="settings_device_tier">Injini Yokhuselo Ye-AI</string>
     <string name="settings_telemetry">Ukwabelana Okungaziwayo Kokhuselo Lobuqhophololo</string>
     <string name="settings_impact">Isishwankathelo Sefuthe Lokhuselo</string>
+    <string name="modal_phishing_warning_title">Isilumkiso Sewebhusayithi Yobuqhophololo</string>
+    <string name="modal_phishing_warning_body">Le yiwebhusayithi yobuqhophololo. Inokuba ulwazi lwakho lobuqu okanye imali yakho.</string>
+    <string name="tab_statistics">Amanani</string>
+    <string name="stats_phishing_blocked">Iisayithi Ze-Phishing Ezivaliweyo</string>
+    <string name="engine_mode_auto">Imowudi Ezenzekelayo (Iyacetyiswa)</string>
+    <string name="engine_tier2_manual_warning">Inqanaba 2 lisebenzisa imodeli ye-AI yasekhaya kwaye lisebenzisa imemori eninzi. Ukuba unefowuni enamandla (6 GB+ RAM), yisebenzise ukufumana ukuchaneka okuphezulu.</string>
 </resources>

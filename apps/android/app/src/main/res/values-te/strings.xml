@@ -32,4 +32,10 @@
     <string name="settings_device_tier">AI రక్షణ ఇంజిన్</string>
     <string name="settings_telemetry">అనామక మోసాల రక్షణ భాగస్వామ్యం</string>
     <string name="settings_impact">రక్షణ ప్రభావ సారాంశం</string>
+    <string name="modal_phishing_warning_title">మోసపూరిత వెబ్‌సైట్ హెచ్చరిక</string>
+    <string name="modal_phishing_warning_body">ఇది మోసపూరిత వెబ్‌సైట్. ఇది మీ వ్యక్తిగత సమాచారాన్ని లేదా డబ్బును దొంగిలించవచ్చు.</string>
+    <string name="tab_statistics">గణాంకాలు</string>
+    <string name="stats_phishing_blocked">నిరోధించబడిన ఫిషింగ్ సైట్లు</string>
+    <string name="engine_mode_auto">ఆటో మోడ్ (సిఫార్సు చేయబడింది)</string>
+    <string name="engine_tier2_manual_warning">టియర్ 2 స్థానిక AI మోడల్‌ను నడుపుతుంది మరియు ఎక్కువ మెమరీని ఉపయోగిస్తుంది. మీ వద్ద శక్తివంతమైన ఫోన్ (6 GB+ RAM) ఉంటే, గరిష్ట ఖచ్చితత్వం కోసం దీనిని ఉపయోగించండి.</string>
 </resources>

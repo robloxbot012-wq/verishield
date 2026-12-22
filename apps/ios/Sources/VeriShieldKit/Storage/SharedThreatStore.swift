@@ -30,6 +30,7 @@ public final class SharedProtectionStore: @unchecked Sendable {
         static let customCallEntries = "verishield.custom_call_directory_entries"
         static let telemetryOptIn = "verishield.telemetry_opt_in"
         static let tier2OptIn = "verishield.tier2_opt_in"
+        static let engineSelectionMode = "verishield.engine_selection_mode"
         static let liveCallerIDServiceURL = "verishield.live_caller_id_service_url"
         static let liveCallerIDTokenIssuerURL = "verishield.live_caller_id_token_issuer_url"
     }
@@ -275,6 +276,24 @@ public final class SharedProtectionStore: @unchecked Sendable {
             lock.lock()
             defer { lock.unlock() }
             defaults.set(newValue, forKey: Keys.tier2OptIn)
+        }
+    }
+
+    /// AI engine selection mode: Auto Mode (default) vs Manual Tier 1 / Tier 2.
+    public var engineSelectionMode: EngineSelectionMode {
+        get {
+            lock.lock()
+            defer { lock.unlock() }
+            if let raw = defaults.string(forKey: Keys.engineSelectionMode),
+               let parsed = EngineSelectionMode(rawValue: raw) {
+                return parsed
+            }
+            return .auto
+        }
+        set {
+            lock.lock()
+            defer { lock.unlock() }
+            defaults.set(newValue.rawValue, forKey: Keys.engineSelectionMode)
         }
     }
 

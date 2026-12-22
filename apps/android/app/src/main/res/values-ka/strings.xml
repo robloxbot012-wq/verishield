@@ -32,4 +32,10 @@
     <string name="settings_device_tier">AI დაცვის ძრავა</string>
     <string name="settings_telemetry">თაღლითობისგან დაცვის ანონიმური გაზიარება</string>
     <string name="settings_impact">დაცვის შედეგების შეჯამება</string>
+    <string name="modal_phishing_warning_title">თაღლითური ვებსაიტის გაფრთხილება</string>
+    <string name="modal_phishing_warning_body">ეს თაღლითური ვებსაიტია. მას შეუძლია მოიპაროს თქვენი პირადი ინფორმაცია ან ფული.</string>
+    <string name="tab_statistics">სტატისტიკა</string>
+    <string name="stats_phishing_blocked">დაბლოკილი ფიშინგ საიტები</string>
+    <string name="engine_mode_auto">ავტომატური რეჟიმი (რეკომენდებული)</string>
+    <string name="engine_tier2_manual_warning">მე-2 დონე იყენებს ლოკალურ AI მოდელს და მეტ მეხსიერებას. თუ გაქვთ ძლიერი ტელეფონი (6 GB+ RAM), გამოიყენეთ ის მაქსიმალური სიზუსტისთვის.</string>
 </resources>

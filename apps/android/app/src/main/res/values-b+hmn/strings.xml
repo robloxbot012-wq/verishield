@@ -32,4 +32,10 @@
     <string name="settings_device_tier">Lub Cav Tiv Thaiv AI</string>
     <string name="settings_telemetry">Kev Sib Koom Tiv Thaiv Kev Dag Tsis Qhia Npe</string>
     <string name="settings_impact">Cov Ntsiab Lus Qhia Txog Kev Tiv Thaiv</string>
+    <string name="modal_phishing_warning_title">Ceeb Toom Txog Lub Vev Xaib Dag</string>
+    <string name="modal_phishing_warning_body">Qhov no yog lub vev xaib dag. Nws tej zaum yuav nyiag koj cov ntaub ntawv ntiag tug lossis nyiaj txiag.</string>
+    <string name="tab_statistics">Cov Ntaub Ntawv Suav</string>
+    <string name="stats_phishing_blocked">Cov Vev Xaib Dag Uas Raug Thaiv</string>
+    <string name="engine_mode_auto">Hom Tsis Siv Neeg (Pom Zoo)</string>
+    <string name="engine_tier2_manual_warning">Theem 2 khiav tus qauv AI hauv xov tooj thiab siv nco ntau dua. Yog koj muaj lub xov tooj muaj zog (6 GB+ RAM), koj yuav tsum siv nws kom raug siab tshaj plaws.</string>
 </resources>

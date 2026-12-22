@@ -6,15 +6,22 @@ import android.view.accessibility.AccessibilityNodeInfo
 import com.verishield.app.bridge.VeriShieldNativeBridge
 import com.verishield.app.data.VeriShieldStateStore
 import com.verishield.app.model.GuardKind
+import com.verishield.app.model.InterventionAction
+import com.verishield.app.model.MonitoredAppSource
 import java.util.regex.Pattern
 
 /**
- * Stage-2 Offline Link & AI Ad Guard (`AccessibilityService`).
+ * Stage-2 Offline Link, AI Ad & Phishing Website Guard (`AccessibilityService`).
  *
- * Monitors browser and social feed ad containers, URLs, and click events locally with zero
- * network calls. When the user taps a flagged AI ad or suspicious phishing link, immediately
- * launches [BlockingOverlayController] presenting `"This is AI-generated. This might be a scam."`
- * with oversized `"Take Me Back"` wired directly to `GLOBAL_ACTION_BACK`.
+ * Explicitly monitors YouTube, Instagram, SMS/Messages, Gmail/Email clients, WhatsApp, and
+ * web browsers locally with zero network calls:
+ * - For **AI-Generated Content / Ads** (`BLOCK_LINK_WITH_MODAL`): displays
+ *   `"This is AI-generated. This might be a scam."`
+ * - For **Phishing / Scam Websites** (`BLOCK_PHISHING_WITH_MODAL`): displays
+ *   `"This is a scam website. It might steal your personal information or money."`
+ *
+ * Both modals present the oversized `"Take Me Back"` primary button wired directly to
+ * `GLOBAL_ACTION_BACK` plus an explicit `"Acknowledge & Continue"` secondary button.
  */
 class LinkGuardAccessibilityService : AccessibilityService() {
 
@@ -27,13 +34,16 @@ class LinkGuardAccessibilityService : AccessibilityService() {
     @Volatile
     private var lastObservedUrl: String = ""
 
+    @Volatile
+    private var lastObservedPackage: String = ""
+
     override fun onServiceConnected() {
         super.onServiceConnected()
         overlayController = BlockingOverlayController(this, coordinator)
         VeriShieldStateStore.setGuardActive(
             kind = GuardKind.LINK_GUARD,
             active = true,
-            detail = "Accessibility Link Guard active offline",
+            detail = "Monitoring YouTube, Instagram, SMS, Email, WhatsApp & Browsers offline",
         )
     }
 
@@ -42,13 +52,18 @@ class LinkGuardAccessibilityService : AccessibilityService() {
         val pkg = event.packageName?.toString().orEmpty()
         // Never block interactions inside VeriShield itself
         if (pkg == packageName) return
+        if (pkg.isNotEmpty() && !isMonitoredPackage(pkg)) return
+
+        if (pkg.isNotEmpty()) {
+            lastObservedPackage = pkg
+        }
 
         when (event.eventType) {
             AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED,
             AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED,
             -> inspectVisibleWindow(event)
 
-            AccessibilityEvent.TYPE_VIEW_CLICKED -> handleLinkOrAdClick(event)
+            AccessibilityEvent.TYPE_VIEW_CLICKED -> handleLinkOrAdClick(event, pkg.ifEmpty { lastObservedPackage })
         }
     }
 
@@ -68,7 +83,7 @@ class LinkGuardAccessibilityService : AccessibilityService() {
         }
     }
 
-    private fun handleLinkOrAdClick(event: AccessibilityEvent) {
+    private fun handleLinkOrAdClick(event: AccessibilityEvent, activePackage: String) {
         val clickedText = buildString {
             event.text?.forEach { append(it).append(' ') }
             event.contentDescription?.let { append(it).append(' ') }
@@ -81,6 +96,7 @@ class LinkGuardAccessibilityService : AccessibilityService() {
 
         if (candidateUrl.isEmpty() && !isAd && !imageFlagged) return
 
+        val sourceApp = MonitoredAppSource.fromPackageName(activePackage)
         val decision = VeriShieldNativeBridge.evaluateAdLink(
             url = candidateUrl.ifEmpty { "https://ad-container.local/sponsored" },
             text = clickedText,
@@ -88,16 +104,29 @@ class LinkGuardAccessibilityService : AccessibilityService() {
             imageFlagged = imageFlagged,
         )
 
-        when (val result = coordinator.onLinkTapEvaluated(candidateUrl.ifEmpty { clickedText }, decision)) {
+        when (val result = coordinator.onLinkTapEvaluated(candidateUrl.ifEmpty { clickedText }, decision, sourceApp)) {
             is Stage2EvaluationResult.BlockWithModal -> {
-                VeriShieldStateStore.recordLinkBlocked(
-                    headline = "Suspicious AI ad or link intercepted",
-                    plainSummary = decision.plainReason,
-                    sourceLabel = "Link Guard · Stage-2 Modal",
-                    riskLevel = decision.riskLevel,
-                    confidence = decision.confidence,
-                    signals = decision.signals,
-                )
+                if (decision.action == InterventionAction.BLOCK_PHISHING_WITH_MODAL) {
+                    VeriShieldStateStore.recordPhishingBlocked(
+                        headline = "Scam website blocked in ${sourceApp.displayName}",
+                        plainSummary = decision.plainReason,
+                        sourceLabel = "Link Guard · ${sourceApp.displayName}",
+                        riskLevel = decision.riskLevel,
+                        confidence = decision.confidence,
+                        signals = decision.signals,
+                        sourceApp = sourceApp,
+                    )
+                } else {
+                    VeriShieldStateStore.recordLinkBlocked(
+                        headline = "Suspicious AI ad link blocked in ${sourceApp.displayName}",
+                        plainSummary = decision.plainReason,
+                        sourceLabel = "Link Guard · ${sourceApp.displayName}",
+                        riskLevel = decision.riskLevel,
+                        confidence = decision.confidence,
+                        signals = decision.signals,
+                        sourceApp = sourceApp,
+                    )
+                }
                 if (::overlayController.isInitialized) {
                     overlayController.show(
                         modalState = result.modalState,
@@ -169,6 +198,31 @@ class LinkGuardAccessibilityService : AccessibilityService() {
     }
 
     companion object {
+        val MONITORED_PACKAGES: Set<String> = setOf(
+            // YouTube & Instagram
+            "com.google.android.youtube",
+            "com.instagram.android",
+            // SMS & Messaging (including WhatsApp)
+            "com.google.android.apps.messaging",
+            "com.samsung.android.messaging",
+            "com.android.mms",
+            "com.whatsapp",
+            "com.whatsapp.w4b",
+            // Gmail & Email clients
+            "com.google.android.gm",
+            "com.microsoft.office.outlook",
+            "com.yahoo.mobile.client.android.mail",
+            "com.samsung.android.email.provider",
+            // Web Browsers
+            "com.android.chrome",
+            "org.mozilla.firefox",
+            "com.microsoft.emmx",
+            "com.sec.android.app.sbrowser",
+            "com.opera.browser",
+            "com.brave.browser",
+            "com.duckduckgo.mobile.android",
+        )
+
         private val AD_CONTAINER_MARKERS = listOf(
             "sponsored",
             "promoted",
@@ -184,6 +238,8 @@ class LinkGuardAccessibilityService : AccessibilityService() {
         private val URL_PATTERN: Pattern = Pattern.compile(
             "(https?://[\\w\\-._~:/?#\\[\\]@!$&'()*+,;=%]+|(?:www\\.)?[a-zA-Z0-9-]+\\.[a-zA-Z]{2,}(?:/[^\\s]*)?)",
         )
+
+        fun isMonitoredPackage(packageName: String): Boolean = packageName in MONITORED_PACKAGES
 
         internal fun containsAdMarker(text: String): Boolean {
             val lower = text.lowercase()

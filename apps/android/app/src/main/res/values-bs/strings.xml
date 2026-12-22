@@ -32,4 +32,10 @@
     <string name="settings_device_tier">AI zaštitni motor</string>
     <string name="settings_telemetry">Anonimno dijeljenje zaštite od prevara</string>
     <string name="settings_impact">Sažetak učinka zaštite</string>
+    <string name="modal_phishing_warning_title">Upozorenje o prevarantskoj web stranici</string>
+    <string name="modal_phishing_warning_body">Ovo je prevarantska web stranica. Mogla bi ukrasti vaše lične podatke ili novac.</string>
+    <string name="tab_statistics">Statistika</string>
+    <string name="stats_phishing_blocked">Blokirane phishing stranice</string>
+    <string name="engine_mode_auto">Automatski režim (Preporučeno)</string>
+    <string name="engine_tier2_manual_warning">Nivo 2 pokreće lokalni AI model i koristi više memorije. Ako imate snažan telefon (6 GB+ RAM), koristite ga za maksimalnu tačnost.</string>
 </resources>

@@ -32,4 +32,10 @@
     <string name="settings_device_tier">AI सुरक्षा इंजिन</string>
     <string name="settings_telemetry">अनामिक फटवणूक सुरक्षा वांटप</string>
     <string name="settings_impact">सुरक्षा परिणाम सारांश</string>
+    <string name="modal_phishing_warning_title">फसवणूक वॅबसायट शिटकावणी</string>
+    <string name="modal_phishing_warning_body">ही एक फसवणूक करपी वॅबसायट आसा. ती तुमची वैयक्तिक म्हायती वा पयशे चोरूं शकता.</string>
+    <string name="tab_statistics">आकडेवारी</string>
+    <string name="stats_phishing_blocked">अडायिल्ल्यो फिशिंग सायटी</string>
+    <string name="engine_mode_auto">ऑटो मोड (शिफारस केल्लो)</string>
+    <string name="engine_tier2_manual_warning">टियर 2 थळावें AI मॉडेल चलयता आनी चड मेमरी वापरता. तुमच्याकडेन बळिश्ट फोन (6 GB+ RAM) आसल्यार, चडांत चड अचूकतायेखातीर ताचो वापर करात.</string>
 </resources>

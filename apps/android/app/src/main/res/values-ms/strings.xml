@@ -32,4 +32,10 @@
     <string name="settings_device_tier">Enjin Perlindungan AI</string>
     <string name="settings_telemetry">Perkongsian Perlindungan Penipuan Tanpa Nama</string>
     <string name="settings_impact">Ringkasan Kesan Perlindungan</string>
+    <string name="modal_phishing_warning_title">Amaran Laman Web Penipuan</string>
+    <string name="modal_phishing_warning_body">Ini ialah laman web penipuan. Ia mungkin mencuri maklumat peribadi atau wang anda.</string>
+    <string name="tab_statistics">Statistik</string>
+    <string name="stats_phishing_blocked">Laman Pancingan Data Disekat</string>
+    <string name="engine_mode_auto">Mod Auto (Disyorkan)</string>
+    <string name="engine_tier2_manual_warning">Tahap 2 menjalankan model AI tempatan dan menggunakan lebih banyak memori. Jika anda mempunyai telefon berkuasa tinggi (RAM 6 GB+), anda harus menggunakannya untuk ketepatan maksimum.</string>
 </resources>

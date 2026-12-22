@@ -5,11 +5,11 @@ Pure Python 3 stdlib — zero external dependencies, zero network access.
 
 Verifies:
   - >= 120 distinct BCP-47 languages (target: 125), starting with en, zh-HK, zh-TW, zh-CN
-  - Every language defines all 30 canonical keys from docs/CONTRACT.md, non-empty & localized
+  - Every language defines all 36 canonical keys from docs/CONTRACT.md, non-empty & localized
   - Valid RTL flags on all RTL languages (ar, he, ur, fa, ps, sd, ug, ku, yi, dv, etc.)
   - Every Android values*/strings.xml parses cleanly, uses valid AAPT2 qualifiers,
     has zero duplicate/colliding qualifiers, and properly escapes apostrophes/quotes/percents
-  - Apple Xcode Localizable.xcstrings matches String Catalog v1.0 schema for all 125 x 30 strings
+  - Apple Xcode Localizable.xcstrings matches String Catalog v1.0 schema for all 125 x 36 strings
   - Rust generated_catalog.rs has zero external dependencies, exports all 125 languages,
     and compiles cleanly with rustc -D warnings (when rustc is available)
   - Zero forbidden spoken-audio / speech-synthesis strings or references anywhere
@@ -75,6 +75,12 @@ EXPECTED_CANONICAL_KEYS = [
     "settings_device_tier",
     "settings_telemetry",
     "settings_impact",
+    "modal_phishing_warning_title",
+    "modal_phishing_warning_body",
+    "tab_statistics",
+    "stats_phishing_blocked",
+    "engine_mode_auto",
+    "engine_tier2_manual_warning",
 ]
 
 EXPECTED_ENGLISH = {
@@ -108,6 +114,12 @@ EXPECTED_ENGLISH = {
     "settings_device_tier": "AI Protection Engine",
     "settings_telemetry": "Anonymous Scam Protection Sharing",
     "settings_impact": "Protection Impact Summary",
+    "modal_phishing_warning_title": "Scam Website Warning",
+    "modal_phishing_warning_body": "This is a scam website. It might steal your personal information or money.",
+    "tab_statistics": "Statistics",
+    "stats_phishing_blocked": "Phishing Sites Blocked",
+    "engine_mode_auto": "Auto Mode (Recommended)",
+    "engine_tier2_manual_warning": "Tier 2 runs a local AI model and uses more memory. If you have a powerful phone (6 GB+ RAM), you should use it for maximum accuracy.",
 }
 
 REQUIRED_RTL_CODES = frozenset(
@@ -356,11 +368,12 @@ def validate_catalog(errors: list[str]) -> dict[str, Any] | None:
                 errors.append(f"Untranslated English placeholder in {code}.{k}: {val!r}")
 
         # Script sanity for RTL languages
-        modal_body = strings.get("modal_ai_warning_body", "")
-        if rtl and not contains_rtl_script(modal_body):
-            errors.append(f"RTL language {code} modal_ai_warning_body lacks RTL script characters")
-        if not rtl and contains_rtl_script(modal_body):
-            errors.append(f"LTR language {code} modal_ai_warning_body unexpectedly contains RTL script")
+        for modal_key in ("modal_ai_warning_body", "modal_phishing_warning_body"):
+            modal_body = strings.get(modal_key, "")
+            if rtl and not contains_rtl_script(modal_body):
+                errors.append(f"RTL language {code} {modal_key} lacks RTL script characters")
+            if not rtl and contains_rtl_script(modal_body):
+                errors.append(f"LTR language {code} {modal_key} unexpectedly contains RTL script")
 
     missing_rtl = sorted(REQUIRED_RTL_CODES - seen_codes)
     if missing_rtl:
@@ -485,7 +498,9 @@ def validate_ios_xcstrings(catalog: dict[str, Any], errors: list[str]) -> int:
         return 0
 
     if sorted(strings_obj.keys()) != sorted(EXPECTED_CANONICAL_KEYS):
-        errors.append("xcstrings keys do not match the 30 canonical keys")
+        errors.append(
+            f"xcstrings keys do not match the {len(EXPECTED_CANONICAL_KEYS)} canonical keys"
+        )
 
     languages: list[dict[str, Any]] = catalog["languages"]
     expected_codes = {lang["code"] for lang in languages}

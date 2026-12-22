@@ -32,4 +32,10 @@
     <string name="settings_device_tier">Peiriant Diogelu AI</string>
     <string name="settings_telemetry">Rhannu Diogelwch Sgam Dienw</string>
     <string name="settings_impact">Crynodeb Effaith Diogelwch</string>
+    <string name="modal_phishing_warning_title">Rhybudd Gwefan Sgam</string>
+    <string name="modal_phishing_warning_body">Gwefan sgam yw hon. Gallai ddwyn eich gwybodaeth bersonol neu\'ch arian.</string>
+    <string name="tab_statistics">Ystadegau</string>
+    <string name="stats_phishing_blocked">Gwefannau Gwe-rwydo wedi\'u Rhwystro</string>
+    <string name="engine_mode_auto">Modd Awtomatig (Argymhellir)</string>
+    <string name="engine_tier2_manual_warning">Mae Haen 2 yn rhedeg model AI lleol ac yn defnyddio mwy o gof. Os oes gennych ffôn pwerus (6 GB+ RAM), dylech ei ddefnyddio ar gyfer y cywirdeb mwyaf.</string>
 </resources>

@@ -32,4 +32,10 @@
     <string name="settings_device_tier">Silnik ochrony AI</string>
     <string name="settings_telemetry">Anonimowe udostępnianie danych antyoszustwowych</string>
     <string name="settings_impact">Podsumowanie skuteczności ochrony</string>
+    <string name="modal_phishing_warning_title">Ostrzeżenie o fałszywej stronie</string>
+    <string name="modal_phishing_warning_body">To jest strona wyłudzająca. Może ukraść Twoje dane osobowe lub pieniądze.</string>
+    <string name="tab_statistics">Statystyki</string>
+    <string name="stats_phishing_blocked">Zablokowane strony phishingowe</string>
+    <string name="engine_mode_auto">Tryb automatyczny (Zalecany)</string>
+    <string name="engine_tier2_manual_warning">Poziom 2 uruchamia lokalny model AI i zużywa więcej pamięci. Jeśli masz wydajny telefon (6 GB+ RAM), użyj go, aby uzyskać maksymalną dokładność.</string>
 </resources>

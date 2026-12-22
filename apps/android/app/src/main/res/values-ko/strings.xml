@@ -32,4 +32,10 @@
     <string name="settings_device_tier">AI 보호 엔진</string>
     <string name="settings_telemetry">익명 사기 방지 정보 공유</string>
     <string name="settings_impact">보호 효과 요약</string>
+    <string name="modal_phishing_warning_title">사기 웹사이트 경고</string>
+    <string name="modal_phishing_warning_body">이 사이트는 사기 웹사이트입니다. 개인정보나 금전을 탈취할 수 있습니다.</string>
+    <string name="tab_statistics">통계</string>
+    <string name="stats_phishing_blocked">차단된 피싱 사이트</string>
+    <string name="engine_mode_auto">자동 모드(권장)</string>
+    <string name="engine_tier2_manual_warning">2단계 엔진은 기기에서 로컬 AI 모델을 실행하므로 메모리를 더 많이 사용합니다. 고성능 스마트폰(6 GB 이상 RAM)을 사용 중이라면 최고의 정확도를 위해 사용하는 것이 좋습니다.</string>
 </resources>

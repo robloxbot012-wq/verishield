@@ -32,4 +32,10 @@
     <string name="settings_device_tier">Igwe Nchedo AI</string>
     <string name="settings_telemetry">Nkekọrịta Nchedo Wayo Na-enweghị Aha</string>
     <string name="settings_impact">Nchịkọta Mmetụta Nchedo</string>
+    <string name="modal_phishing_warning_title">Ịdọ Aka ná Ntị Webụsaịtị Aghụghọ</string>
+    <string name="modal_phishing_warning_body">Nke a bụ webụsaịtị aghụghọ. Ọ nwere ike izuru ozi nkeonwe gị ma ọ bụ ego gị.</string>
+    <string name="tab_statistics">Ọnụọgụgụ</string>
+    <string name="stats_phishing_blocked">Saịtị Phishing Egbochiri</string>
+    <string name="engine_mode_auto">Ụdị Akpaaka (Akwadoro)</string>
+    <string name="engine_tier2_manual_warning">Ọkwa 2 na-agba ụdị AI mpaghara ma na-eji ebe nchekwa karịa. Ọ bụrụ na ị nwere ekwentị siri ike (6 GB+ RAM), jiri ya maka izi ezi kachasị.</string>
 </resources>

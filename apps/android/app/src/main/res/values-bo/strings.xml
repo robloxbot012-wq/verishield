@@ -32,4 +32,10 @@
     <string name="settings_device_tier">AI སྲུང་སྐྱོབ་འཕྲུལ་ཆས།</string>
     <string name="settings_telemetry">མིང་མེད་མགོ་སྐོར་སྲུང་སྐྱོབ་མཉམ་སྤྱོད།</string>
     <string name="settings_impact">སྲུང་སྐྱོབ་ཕན་འབྲས་སྙིང་བསྡུས།</string>
+    <string name="modal_phishing_warning_title">མགོ་སྐོར་དྲ་ཚིགས་ཉེན་བརྡ།</string>
+    <string name="modal_phishing_warning_body">འདི་ནི་མགོ་སྐོར་དྲ་ཚིགས་ཤིག་རེད། དེས་ཁྱེད་ཀྱི་སྒེར་གྱི་གནས་ཚུལ་དང་དངུལ་བརྐུ་སྲིད།</string>
+    <string name="tab_statistics">སྡོམ་རྩིས།</string>
+    <string name="stats_phishing_blocked">བཀག་པའི་གཡོ་བསླུའི་དྲ་ཚིགས།</string>
+    <string name="engine_mode_auto">རང་འགུལ་རྣམ་པ། (འོས་སྦྱོར།)</string>
+    <string name="engine_tier2_manual_warning">རིམ་པ་ ༢ ཀྱིས་ས་གནས་ AI དཔེ་དབྱིབས་སྤྱོད་ཅིང་དྲན་ཚད་མང་བ་བེད་སྤྱོད་གཏོང་གི་ཡོད། གལ་ཏེ་ཁྱེད་ལ་ནུས་ཤུགས་ཆེ་བའི་ཁ་པར་ (6 GB+ RAM) ཡོད་ན་ཡང་དག་ཚད་མཐོ་ཤོས་ཆེད་སྤྱོད་དགོས།</string>
 </resources>

@@ -331,6 +331,29 @@ def embed_gan_checkerboard(base: bytes, w: int, h: int, strength: float) -> byte
     return bytes(out)
 
 
+def embed_vqvae_16x16_grid(base: bytes, w: int, h: int, strength: float) -> bytes:
+    out = bytearray(base)
+    two_pi_16 = 2.0 * math.pi / 16.0
+    for y in range(h):
+        hy = (
+            math.cos(3.0 * y * two_pi_16)
+            + 0.75 * math.cos(5.0 * y * two_pi_16)
+            + 0.55 * math.cos(7.0 * y * two_pi_16)
+        )
+        c3y = math.cos(3.0 * y * two_pi_16)
+        c5y = math.cos(5.0 * y * two_pi_16)
+        for x in range(w):
+            c3x = math.cos(3.0 * x * two_pi_16)
+            c5x = math.cos(5.0 * x * two_pi_16)
+            hx = c3x + 0.75 * c5x + 0.55 * math.cos(7.0 * x * two_pi_16)
+            diag = c3x * c3y + 0.75 * c5x * c5y
+            delta = strength * (0.45 * (hx + hy) + 0.55 * diag)
+            off = (y * w + x) * 4
+            for ch in range(3):
+                out[off + ch] = int(max(0.0, min(255.0, round(out[off + ch] + delta))))
+    return bytes(out)
+
+
 def make_synthetic_oversmoothed_diffusion(w: int, h: int, seed: int) -> bytes:
     clean = make_authentic_photo(w, h, seed, 0.0)
     b1 = box_blur_rgba(clean, w, h, 2)
@@ -567,6 +590,78 @@ def synth_cloned_voice(
         if digital_zero_gate:
             for i in range(pause_start, pause_end):
                 out[i] = 0.0
+
+    packed = struct.pack(f"<{n}f", *out)
+    return list(struct.unpack(f"<{n}f", packed))
+
+
+def synth_elevenlabs_breathy_clone(
+    seed: int,
+    duration_sec: float,
+    base_f0: float,
+    hop_rate_hz: float,
+    mod_depth: float,
+    breath_noise: float,
+    subtle_jitter: float,
+    telephony: bool,
+) -> list[float]:
+    sr = 16_000.0
+    n = int(duration_sec * sr)
+    rng = XorShift64(seed)
+    out = [0.0] * n
+    phase = 0.0
+    cycle_f0 = base_f0
+    pause_start = int(n * 0.44)
+    pause_end = int(n * 0.52)
+    two_pi = 2.0 * math.pi
+
+    for i in range(n):
+        t = i / sr
+        if pause_start <= i < pause_end:
+            env = 0.0
+        else:
+            if i < 200:
+                ramp = i / 200.0
+            elif i + 200 > n:
+                ramp = (n - i) / 200.0
+            elif i < pause_start and pause_start - i < 160:
+                ramp = (pause_start - i) / 160.0
+            elif i >= pause_end and i - pause_end < 160:
+                ramp = (i - pause_end) / 160.0
+            else:
+                ramp = 1.0
+            env = ramp * (0.72 + 0.28 * math.sin(two_pi * 3.2 * t))
+
+        intonation = 1.0 + 0.07 * math.sin(two_pi * 1.3 * t + float(seed) * 0.3)
+        phase += two_pi * (cycle_f0 * intonation) / sr
+        if phase >= two_pi:
+            phase -= two_pi
+            j = max(-0.04, min(0.04, rng.gaussian() * subtle_jitter))
+            cycle_f0 = max(75.0, min(380.0, base_f0 * (1.0 + j)))
+
+        codec_ripple = 1.0 + mod_depth * math.sin(two_pi * hop_rate_hz * t)
+        f1_shift = 1.0 + 0.18 * math.sin(two_pi * 2.1 * t)
+        voiced = 0.0
+        cur_f0 = cycle_f0 * intonation
+        for h in range(1, 19):
+            hf = h * cur_f0
+            if hf > 7200.0:
+                break
+            g1 = math.exp(-(((hf - 580.0 * f1_shift) / 260.0) ** 2))
+            g2 = math.exp(-(((hf - 1650.0) / 480.0) ** 2))
+            g_brill = math.exp(-(((hf - 3250.0) / 950.0) ** 2)) * 0.38
+            weight = (1.0 / (h**0.90)) * (0.22 + 0.85 * g1 + 0.55 * g2 + g_brill)
+            voiced += weight * math.sin(h * phase + 0.1 * h)
+
+        synth_breath = rng.gaussian() * breath_noise
+        synth_room = rng.gaussian() * 0.006
+        sample = env * codec_ripple * (0.21 * voiced + synth_breath) + synth_room
+        out[i] = max(-0.98, min(0.98, sample))
+
+    if telephony:
+        out = apply_telephony_bandpass(out, sr)
+        for i in range(n):
+            out[i] = max(-0.98, min(0.98, out[i] + rng.gaussian() * 0.004))
 
     packed = struct.pack(f"<{n}f", *out)
     return list(struct.unpack(f"<{n}f", packed))

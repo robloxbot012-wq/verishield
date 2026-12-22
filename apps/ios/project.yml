@@ -104,6 +104,7 @@ targets:
       - target: VeriShieldLiveCallerIDExtension
       - target: VeriShieldLiveActivityWidget
       - target: VeriShieldShareExtension
+      - target: VeriShieldMessageFilterExtension
 
   VeriShieldSafariExtension:
     type: app-extension
@@ -303,6 +304,36 @@ targets:
       - target: VeriShieldKit
       - sdk: UniformTypeIdentifiers.framework
       - sdk: AVFoundation.framework
+
+  VeriShieldMessageFilterExtension:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: Extensions/MessageFilterExtension/MessageFilterExtension.swift
+    info:
+      path: Extensions/MessageFilterExtension/Info.plist
+      properties:
+        CFBundleDisplayName: VeriShield SMS Phishing Filter
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.identitylookup.message-filter
+          NSExtensionPrincipalClass: "$(PRODUCT_MODULE_NAME).MessageFilterExtension"
+    entitlements:
+      path: Extensions/MessageFilterExtension/VeriShieldMessageFilterExtension.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.verishield.shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.verishield.ios.message-filter
+        PRODUCT_NAME: VeriShieldMessageFilterExtension
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+    dependencies:
+      - target: VeriShieldKit
+      - sdk: IdentityLookup.framework
 
 schemes:
   VeriShield:

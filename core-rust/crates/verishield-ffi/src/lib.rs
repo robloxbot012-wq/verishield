@@ -361,7 +361,18 @@ mod tests {
         };
         let link_parsed = parse_json(&link_json).expect("valid LinkInterceptDecision JSON");
         assert_eq!(link_parsed.get_bool("should_block"), Some(true));
-        assert_eq!(link_parsed.get_str("action"), Some("block_link_with_modal"));
+        assert_eq!(
+            link_parsed.get_str("action"),
+            Some("block_phishing_with_modal")
+        );
+        assert_eq!(
+            link_parsed.get_str("modal_title_key"),
+            Some("modal_phishing_warning_title")
+        );
+        assert_eq!(
+            link_parsed.get_str("modal_body_key"),
+            Some("modal_phishing_warning_body")
+        );
 
         // 4. Screen call (OFCA 00852 spoof)
         let caller = CString::new("00852 2888 1234").unwrap();

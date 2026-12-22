@@ -32,4 +32,10 @@
     <string name="settings_device_tier">KI-vernmotor</string>
     <string name="settings_telemetry">Anonym deling av svindelvern</string>
     <string name="settings_impact">Samandrag av vernverknad</string>
+    <string name="modal_phishing_warning_title">Åtvaring om svindelnettstad</string>
+    <string name="modal_phishing_warning_body">Dette er ein svindelnettstad. Han kan stele personopplysningane eller pengane dine.</string>
+    <string name="tab_statistics">Statistikk</string>
+    <string name="stats_phishing_blocked">Blokkerte phishing-nettstader</string>
+    <string name="engine_mode_auto">Automodus (Tilrådd)</string>
+    <string name="engine_tier2_manual_warning">Nivå 2 køyrer ein lokal AI-modell og brukar meir minne. Om du har ein kraftig telefon (6 GB+ RAM), bør du bruke han for høgaste nøyaktigheit.</string>
 </resources>

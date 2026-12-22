@@ -32,4 +32,10 @@
     <string name="settings_device_tier">AI ආරක්ෂණ එන්ජිම</string>
     <string name="settings_telemetry">නිර්නාමික වංචා ආරක්ෂණ බෙදාගැනීම</string>
     <string name="settings_impact">ආරක්ෂණ බලපෑම් සාරාංශය</string>
+    <string name="modal_phishing_warning_title">වංචනික වෙබ් අඩවි අනතුරු ඇඟවීම</string>
+    <string name="modal_phishing_warning_body">මෙය වංචනික වෙබ් අඩවියකි. එය ඔබගේ පුද්ගලික තොරතුරු හෝ මුදල් සොරකම් කළ හැකිය.</string>
+    <string name="tab_statistics">සංඛ්‍යාලේඛන</string>
+    <string name="stats_phishing_blocked">අවහිර කළ තතුබෑම් අඩවි</string>
+    <string name="engine_mode_auto">ස්වයංක්‍රීය ප්‍රකාරය (නිර්දේශිත)</string>
+    <string name="engine_tier2_manual_warning">2 වන මට්ටම දේශීය AI මාදිලියක් ක්‍රියාත්මක කරන අතර වැඩි මතකයක් භාවිතා කරයි. ඔබ සතුව ප්‍රබල දුරකථනයක් (6 GB+ RAM) තිබේ නම්, උපරිම නිරවද්‍යතාව සඳහා එය භාවිතා කරන්න.</string>
 </resources>

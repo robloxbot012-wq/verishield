@@ -32,4 +32,10 @@
     <string name="settings_device_tier">Motora Parastina AI</string>
     <string name="settings_telemetry">Parvekirina Bênav a Parastina Xapandinê</string>
     <string name="settings_impact">Kurteya Bandora Parastinê</string>
+    <string name="modal_phishing_warning_title">Hişyariya Malpera Xapandinê</string>
+    <string name="modal_phishing_warning_body">Ev malpereke xapandinê ye. Dibe ku agahiyên te yên kesane an pereyên te bidize.</string>
+    <string name="tab_statistics">Amar</string>
+    <string name="stats_phishing_blocked">Malperên Phishingê yên Astengkirî</string>
+    <string name="engine_mode_auto">Moda Xweser (Pêşniyarkirî)</string>
+    <string name="engine_tier2_manual_warning">Asta 2 modelek AI ya herêmî dixebitîne û bîra zêdetir bi kar tîne. Heke telefona te bihêz be (6 GB+ RAM), ji bo rastbûna herî bilind wê bi kar bîne.</string>
 </resources>

@@ -32,4 +32,10 @@
     <string name="settings_device_tier">KI-Beskermingsenjin</string>
     <string name="settings_telemetry">Anonieme Bedrogbeskerming-deling</string>
     <string name="settings_impact">Opsomming van Beskermingsimpak</string>
+    <string name="modal_phishing_warning_title">Waarskuwing oor Bedrogwebwerf</string>
+    <string name="modal_phishing_warning_body">Hierdie is \'n bedrogwebwerf. Dit kan jou persoonlike inligting of geld steel.</string>
+    <string name="tab_statistics">Statistieke</string>
+    <string name="stats_phishing_blocked">Uitvissingswerwe Geblokkeer</string>
+    <string name="engine_mode_auto">Outomodus (Aanbeveel)</string>
+    <string name="engine_tier2_manual_warning">Vlak 2 gebruik \'n plaaslike KI-model en verg meer geheue. As jy \'n kragtige foon (6 GB+ RAM) het, gebruik dit vir maksimum akkuraatheid.</string>
 </resources>

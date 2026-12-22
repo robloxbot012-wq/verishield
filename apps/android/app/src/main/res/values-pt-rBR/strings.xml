@@ -32,4 +32,10 @@
     <string name="settings_device_tier">Motor de proteção IA</string>
     <string name="settings_telemetry">Compartilhamento anônimo antigolpe</string>
     <string name="settings_impact">Resumo de impacto da proteção</string>
+    <string name="modal_phishing_warning_title">Aviso de site fraudulento</string>
+    <string name="modal_phishing_warning_body">Este é um site de golpe. Ele pode roubar suas informações pessoais ou seu dinheiro.</string>
+    <string name="tab_statistics">Estatísticas</string>
+    <string name="stats_phishing_blocked">Sites de phishing bloqueados</string>
+    <string name="engine_mode_auto">Modo automático (Recomendado)</string>
+    <string name="engine_tier2_manual_warning">O nível 2 executa um modelo de IA local e usa mais memória. Se você tiver um celular potente (6 GB+ de RAM), use-o para máxima precisão.</string>
 </resources>

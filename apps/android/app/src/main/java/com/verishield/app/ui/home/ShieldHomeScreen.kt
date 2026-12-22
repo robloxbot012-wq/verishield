@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -37,17 +36,13 @@ import androidx.compose.material.icons.rounded.LinkOff
 import androidx.compose.material.icons.rounded.OfflineBolt
 import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.rounded.ScreenSearchDesktop
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -78,7 +73,6 @@ import com.verishield.app.model.ProtectionActivityItem
 import com.verishield.app.ui.theme.HIG_MIN_TOUCH_TARGET
 import com.verishield.app.ui.theme.HigCard
 import com.verishield.app.ui.theme.HigPillBadge
-import com.verishield.app.ui.theme.HigPrimaryButton
 import com.verishield.app.ui.theme.HigSectionHeader
 import com.verishield.app.ui.theme.LocalHigColors
 import com.verishield.app.ui.theme.RiskLevelBadge
@@ -93,62 +87,43 @@ fun ShieldHomeScreen(
     authState: AuthUiState,
     onOpenSettings: () -> Unit,
     onToggleGuard: (GuardKind) -> Unit,
-    onCallTrustedFamily: () -> Unit,
-    onOpenQuickCheck: () -> Unit,
     onOpenPartnerSetup: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val colors = LocalHigColors.current
-    val haptic = LocalHapticFeedback.current
 
-    Scaffold(
-        containerColor = colors.groupedBackground,
-        topBar = {
-            CenterAlignedTopAppBar(
-                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                    containerColor = colors.groupedBackground,
-                    titleContentColor = colors.labelPrimary,
-                ),
-                title = {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.VerifiedUser,
-                            contentDescription = null,
-                            tint = colors.greenAccent,
-                            modifier = Modifier.size(26.dp),
-                        )
-                        Text(
-                            text = stringResource(R.string.app_name),
-                            style = MaterialTheme.typography.titleLarge,
-                            color = colors.labelPrimary,
-                        )
-                    }
-                },
-                actions = {
-                    IconButton(
-                        onClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            onOpenSettings()
-                        },
-                        modifier = Modifier.defaultMinSize(HIG_MIN_TOUCH_TARGET, HIG_MIN_TOUCH_TARGET),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Settings,
-                            contentDescription = stringResource(R.string.settings_title),
-                            tint = colors.blueAccent,
-                            modifier = Modifier.size(28.dp),
-                        )
-                    }
-                },
-            )
-        },
-    ) { innerPadding ->
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(colors.groupedBackground),
+    ) {
+        CenterAlignedTopAppBar(
+            colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                containerColor = colors.groupedBackground,
+                titleContentColor = colors.labelPrimary,
+            ),
+            title = {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.VerifiedUser,
+                        contentDescription = null,
+                        tint = colors.greenAccent,
+                        modifier = Modifier.size(26.dp),
+                    )
+                    Text(
+                        text = stringResource(R.string.app_name),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = colors.labelPrimary,
+                    )
+                }
+            },
+        )
+
         LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
+            modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
@@ -171,18 +146,16 @@ fun ShieldHomeScreen(
                     )
                     TodaySummaryRow(
                         aiFlagged = appState.todayStats.aiFlagged,
-                        linksBlocked = appState.todayStats.linksBlocked,
+                        linksBlocked = appState.todayStats.linksBlocked + appState.todayStats.phishingBlocked,
                         callsScreened = appState.todayStats.callsScreened,
                     )
                 }
             }
 
-            // 3. Quick Family & Partner Bar
-            item(key = "family_partner_bar") {
-                QuickFamilyAndPartnerBar(
+            // 3. Partner Protection Badge
+            item(key = "partner_bar") {
+                PartnerProtectionCard(
                     appState = appState,
-                    onCallTrustedFamily = onCallTrustedFamily,
-                    onOpenQuickCheck = onOpenQuickCheck,
                     onOpenPartnerSetup = onOpenPartnerSetup,
                 )
             }
@@ -530,113 +503,54 @@ private fun SummaryMetricTile(
 }
 
 @Composable
-private fun QuickFamilyAndPartnerBar(
+private fun PartnerProtectionCard(
     appState: VeriShieldAppState,
-    onCallTrustedFamily: () -> Unit,
-    onOpenQuickCheck: () -> Unit,
     onOpenPartnerSetup: () -> Unit,
 ) {
     val colors = LocalHigColors.current
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        // Oversized Call Trusted Family Button (>= 60dp)
-        HigPrimaryButton(
-            text = "${stringResource(R.string.action_call_family)} · ${appState.trustedFamilyContact.displayName}",
-            icon = Icons.Rounded.Call,
-            containerColor = colors.greenAccent,
-            contentColor = Color.White,
-            modifier = Modifier.defaultMinSize(minHeight = 62.dp),
-            onClick = onCallTrustedFamily,
-        )
-
-        // Quick Offline Check tactile card
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .defaultMinSize(minHeight = HIG_MIN_TOUCH_TARGET)
-                .clickable(onClick = onOpenQuickCheck),
-            shape = RoundedCornerShape(20.dp),
-            color = colors.cardBackground,
-            border = BorderStroke(1.dp, colors.blueAccent.copy(alpha = 0.35f)),
+    val partner = appState.partnerPass?.takeIf { it.verified }
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .defaultMinSize(minHeight = HIG_MIN_TOUCH_TARGET)
+            .clickable(onClick = onOpenPartnerSetup),
+        shape = RoundedCornerShape(20.dp),
+        color = if (partner != null) colors.greenContainer else colors.cardBackground,
+        border = BorderStroke(
+            1.dp,
+            if (partner != null) colors.greenAccent.copy(alpha = 0.5f) else colors.hairlineBorder,
+        ),
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Row(
-                modifier = Modifier.padding(18.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(colors.blueContainer),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Search,
-                        contentDescription = null,
-                        tint = colors.blueAccent,
-                        modifier = Modifier.size(26.dp),
-                    )
-                }
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.action_quick_check),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = colors.labelPrimary,
-                    )
-                    Text(
-                        text = "Inspect any link, photo, phone number, or voice sample 100% offline",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = colors.labelSecondary,
-                    )
-                }
-            }
-        }
-
-        // Partner Protection Badge (Offline Bank / Telco / Senior Center QR verification)
-        val partner = appState.partnerPass?.takeIf { it.verified }
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .defaultMinSize(minHeight = HIG_MIN_TOUCH_TARGET)
-                .clickable(onClick = onOpenPartnerSetup),
-            shape = RoundedCornerShape(20.dp),
-            color = if (partner != null) colors.greenContainer else colors.cardBackground,
-            border = BorderStroke(
-                1.dp,
-                if (partner != null) colors.greenAccent.copy(alpha = 0.5f) else colors.hairlineBorder,
-            ),
-        ) {
-            Row(
-                modifier = Modifier.padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
-            ) {
-                Icon(
-                    imageVector = if (partner != null) Icons.Rounded.CheckCircle else Icons.Rounded.QrCode2,
-                    contentDescription = null,
-                    tint = if (partner != null) colors.greenOnContainer else colors.blueAccent,
-                    modifier = Modifier.size(28.dp),
+            Icon(
+                imageVector = if (partner != null) Icons.Rounded.CheckCircle else Icons.Rounded.QrCode2,
+                contentDescription = null,
+                tint = if (partner != null) colors.greenOnContainer else colors.blueAccent,
+                modifier = Modifier.size(28.dp),
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = if (partner != null) {
+                        "${stringResource(R.string.partner_badge_prefix)}: ${partner.partnerName}"
+                    } else {
+                        stringResource(R.string.settings_partner_code)
+                    },
+                    style = MaterialTheme.typography.titleMedium,
+                    color = colors.labelPrimary,
                 )
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = if (partner != null) {
-                            "${stringResource(R.string.partner_badge_prefix)}: ${partner.partnerName}"
-                        } else {
-                            stringResource(R.string.settings_partner_code)
-                        },
-                        style = MaterialTheme.typography.titleMedium,
-                        color = colors.labelPrimary,
-                    )
-                    Text(
-                        text = if (partner != null) {
-                            "Offline Ed25519 verified · ${partner.region} (${partner.feedChannel})"
-                        } else {
-                            "Optional free Bank, Telco, or Senior Center QR badge · 100% offline"
-                        },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = if (partner != null) colors.greenOnContainer else colors.labelSecondary,
-                    )
-                }
+                Text(
+                    text = if (partner != null) {
+                        "Offline Ed25519 verified · ${partner.region} (${partner.feedChannel})"
+                    } else {
+                        "Optional free Bank, Telco, or Senior Center QR badge · 100% offline"
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (partner != null) colors.greenOnContainer else colors.labelSecondary,
+                )
             }
         }
     }

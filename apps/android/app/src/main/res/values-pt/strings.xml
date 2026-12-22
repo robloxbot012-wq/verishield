@@ -32,4 +32,10 @@
     <string name="settings_device_tier">Motor de proteção IA</string>
     <string name="settings_telemetry">Partilha anónima contra burlas</string>
     <string name="settings_impact">Resumo do impacto da proteção</string>
+    <string name="modal_phishing_warning_title">Aviso de site fraudulento</string>
+    <string name="modal_phishing_warning_body">Este é um site fraudulento. Pode roubar as suas informações pessoais ou o seu dinheiro.</string>
+    <string name="tab_statistics">Estatísticas</string>
+    <string name="stats_phishing_blocked">Sites de phishing bloqueados</string>
+    <string name="engine_mode_auto">Modo automático (Recomendado)</string>
+    <string name="engine_tier2_manual_warning">O nível 2 executa um modelo de IA local e utiliza mais memória. Se tiver um telemóvel potente (6 GB+ RAM), deve utilizá-lo para máxima precisão.</string>
 </resources>

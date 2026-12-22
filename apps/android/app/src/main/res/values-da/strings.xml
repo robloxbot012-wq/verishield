@@ -32,4 +32,10 @@
     <string name="settings_device_tier">AI-beskyttelsesmotor</string>
     <string name="settings_telemetry">Anonym deling af svindelbeskyttelse</string>
     <string name="settings_impact">Oversigt over beskyttelseseffekt</string>
+    <string name="modal_phishing_warning_title">Advarsel om svindelwebsted</string>
+    <string name="modal_phishing_warning_body">Dette er et svindelwebsted. Det kan stjæle dine personlige oplysninger eller penge.</string>
+    <string name="tab_statistics">Statistik</string>
+    <string name="stats_phishing_blocked">Blokerede phishing-sider</string>
+    <string name="engine_mode_auto">Autotilstand (Anbefales)</string>
+    <string name="engine_tier2_manual_warning">Niveau 2 kører en lokal AI-model og bruger mere hukommelse. Hvis du har en kraftfuld telefon (6 GB+ RAM), bør du bruge den for maksimal nøjagtighed.</string>
 </resources>

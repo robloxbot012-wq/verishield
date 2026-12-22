@@ -24,6 +24,8 @@ pub const MODAL_AND_ALERT_KEYS: &[&str] = &[
     "notif_voice_scam_body",
     "modal_ai_warning_title",
     "modal_ai_warning_body",
+    "modal_phishing_warning_title",
+    "modal_phishing_warning_body",
     "modal_take_me_back",
     "modal_acknowledge_continue",
 ];
@@ -166,7 +168,7 @@ pub fn localized_modal_json(lang: &str) -> String {
     obj.finish()
 }
 
-/// Returns deterministic RFC 8259 JSON containing metadata and all 30 canonical
+/// Returns deterministic RFC 8259 JSON containing metadata and all 36 canonical
 /// localized strings for `lang`.
 pub fn localized_strings_json(lang: &str) -> String {
     let entry = resolve_language(lang);
@@ -249,11 +251,11 @@ mod tests {
     use super::*;
 
     #[test]
-    fn bundles_all_125_unique_languages_with_all_30_non_empty_keys() {
+    fn bundles_all_125_unique_languages_with_all_36_non_empty_keys() {
         assert_eq!(LANGUAGE_COUNT, 125);
         assert_eq!(LANGUAGES.len(), 125);
-        assert_eq!(KEY_COUNT, 30);
-        assert_eq!(CANONICAL_KEYS.len(), 30);
+        assert_eq!(KEY_COUNT, 36);
+        assert_eq!(CANONICAL_KEYS.len(), 36);
 
         let mut seen_codes = BTreeSet::new();
         for entry in LANGUAGES {
@@ -351,6 +353,15 @@ mod tests {
         assert!(!hk_modal_body.is_empty());
         assert_ne!(hk_modal_body, en_modal_body);
 
+        let en_phishing_body = translate("en", "modal_phishing_warning_body").unwrap();
+        let hk_phishing_body = parsed.get_str("modal_phishing_warning_body").unwrap();
+        assert_eq!(
+            en_phishing_body,
+            "This is a scam website. It might steal your personal information or money."
+        );
+        assert!(!hk_phishing_body.is_empty());
+        assert_ne!(hk_phishing_body, en_phishing_body);
+
         for &key in MODAL_AND_ALERT_KEYS {
             let val = parsed
                 .get_str(key)
@@ -376,7 +387,7 @@ mod tests {
         assert_eq!(ar_parsed.get_str("code"), Some("ar"));
         assert_eq!(ar_parsed.get_bool("rtl"), Some(true));
         let ar_strings = ar_parsed.get("strings").expect("strings object");
-        assert_eq!(ar_strings.as_object().unwrap().len(), 30);
+        assert_eq!(ar_strings.as_object().unwrap().len(), 36);
 
         // Verify localized_modal_json produces valid JSON for EVERY bundled language.
         for entry in LANGUAGES {

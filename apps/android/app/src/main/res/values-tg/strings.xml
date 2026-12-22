@@ -32,4 +32,10 @@
     <string name="settings_device_tier">Муҳаррики ҳифзи AI</string>
     <string name="settings_telemetry">Мубодилаи беноми ҳифз аз қаллобӣ</string>
     <string name="settings_impact">Хулосаи таъсири ҳифз</string>
+    <string name="modal_phishing_warning_title">Огоҳии вебсайти қаллобӣ</string>
+    <string name="modal_phishing_warning_body">Ин вебсайти қаллобӣ аст. Он метавонад маълумоти шахсӣ ё пули шуморо дуздад.</string>
+    <string name="tab_statistics">Омор</string>
+    <string name="stats_phishing_blocked">Сомонаҳои фишингии басташуда</string>
+    <string name="engine_mode_auto">Ҳолати худкор (Тавсияшаванда)</string>
+    <string name="engine_tier2_manual_warning">Сатҳи 2 модели маҳаллии AI-ро иҷро мекунад ва хотираи бештар истифода мебарад. Агар телефони пуриқтидор (6 GB+ RAM) дошта бошед, барои дақиқии баландтарин онро истифода баред.</string>
 </resources>

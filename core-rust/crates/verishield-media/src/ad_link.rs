@@ -16,7 +16,7 @@ pub struct ZeroWidthReport {
     pub signal: DetectionSignal,
 }
 
-/// Structured result of URL / homograph / scam-ad analysis.
+/// Structured result of URL / homograph / scam-ad / phishing analysis.
 #[derive(Debug, Clone, PartialEq)]
 pub struct UrlAdReport {
     pub normalized_host: String,
@@ -24,6 +24,8 @@ pub struct UrlAdReport {
     pub has_explicit_url_spoof: bool,
     pub has_educational_advisory: bool,
     pub is_url_shortener: bool,
+    pub has_email_spoof: bool,
+    pub is_phishing_scam: bool,
     pub matched_url_indicators: Vec<String>,
     pub matched_text_indicators: Vec<String>,
     pub url_signal: DetectionSignal,
@@ -337,38 +339,81 @@ pub fn analyze_url_and_ad_text(url: &str, text: &str) -> UrlAdReport {
             url_indicators.push("punycode_suspicious_context".to_string());
         }
 
-        // Excessive subdomain depth (>= 4 labels) + phishing path tokens (`verify`, `login`, `kyc`, `otp`, `fps`).
+        // Excessive subdomain depth (>= 4 labels), phishing path tokens, & fake OAuth login pages.
         let path_lc = parsed.path_query.to_ascii_lowercase();
-        let has_phish_path = path_lc.contains("verify")
-            || path_lc.contains("login")
-            || path_lc.contains("kyc")
-            || path_lc.contains("otp")
-            || path_lc.contains("unlock")
-            || path_lc.contains("suspend")
-            || path_lc.contains("claim-reward")
-            || path_lc.contains("fps");
+        let has_phish_path = matches_any(&path_lc, PHISHING_URL_PATH_TOKENS);
+        let has_high_conf_phish_path = matches_any(&path_lc, HIGH_CONF_PHISHING_URL_PATHS);
+        let has_oauth_marker = path_lc.contains("oauth")
+            || path_lc.contains("authorize")
+            || path_lc.contains("openid")
+            || path_lc.contains("redirect_uri=")
+            || path_lc.contains("client_id=")
+            || path_lc.contains("servicelogin")
+            || path_lc.contains("sso/login");
+        let path_impersonates_official = path_lc.contains("accounts.google")
+            || path_lc.contains("appleid.apple")
+            || path_lc.contains("login.microsoftonline")
+            || path_lc.contains("gov.hk")
+            || path_lc.contains("hsbc.com.hk")
+            || contains_protected_brand(&path_lc);
+
+        if (has_oauth_marker && (path_impersonates_official || suspicious_tld || has_phish_path))
+            || (path_lc.contains("accounts.google")
+                || path_lc.contains("appleid.apple")
+                || path_lc.contains("login.microsoftonline"))
+        {
+            has_explicit_url_spoof = true;
+            url_score = url_score.max(0.95);
+            url_indicators.push("fake_oauth_login_url".to_string());
+        } else if has_high_conf_phish_path {
+            url_score = url_score.max(0.84);
+            url_indicators.push("credential_phishing_path".to_string());
+        }
+
         if labels.len() >= 4 && (suspicious_tld || has_phish_path) {
             url_score = url_score.max(0.76);
             url_indicators.push("deep_subdomain_phish_structure".to_string());
         } else if suspicious_tld && has_phish_path {
             url_score = url_score.max(0.78);
             url_indicators.push("suspicious_tld_with_phish_path".to_string());
+        } else if has_phish_path && path_impersonates_official {
+            has_explicit_url_spoof = true;
+            url_score = url_score.max(0.90);
+            url_indicators.push("brand_phishing_path".to_string());
         }
     }
 
-    // 7. Multilingual HK + Global Scam-Ad Text Analysis (run on de-obfuscated text!).
+    // 7. Multilingual HK + Global Scam-Ad, Credential Phishing, & Email Spoofing Analysis
+    //    (run on de-obfuscated text!).
     let clean_lc = zw_text.cleaned_text.to_lowercase();
     let has_educational_advisory = matches_any(&clean_lc, EDUCATIONAL_ADVISORY_PHRASES);
 
     let mut text_indicators: Vec<String> = Vec::new();
     let mut financial_hits = 0usize;
     let mut coercion_hits = 0usize;
+    let mut phishing_hits = 0usize;
     let mut celeb_hits = 0usize;
 
+    let email_spoof_indicators = detect_email_spoof_markers(&zw_text.cleaned_text);
+    let has_email_spoof = !email_spoof_indicators.is_empty();
+    for ind in email_spoof_indicators {
+        if text_indicators.len() < 10 {
+            text_indicators.push(ind);
+        }
+    }
+
+    for &kw in PHISHING_CREDENTIAL_PHRASES {
+        if clean_lc.contains(kw) {
+            phishing_hits += 1;
+            if text_indicators.len() < 10 {
+                text_indicators.push(format!("phishing_cred:{kw}"));
+            }
+        }
+    }
     for &kw in FINANCIAL_LURE_PHRASES {
         if clean_lc.contains(kw) {
             financial_hits += 1;
-            if text_indicators.len() < 8 {
+            if text_indicators.len() < 10 {
                 text_indicators.push(format!("financial_lure:{kw}"));
             }
         }
@@ -376,7 +421,7 @@ pub fn analyze_url_and_ad_text(url: &str, text: &str) -> UrlAdReport {
     for &kw in COERCION_IMPERSONATION_PHRASES {
         if clean_lc.contains(kw) {
             coercion_hits += 1;
-            if text_indicators.len() < 8 {
+            if text_indicators.len() < 10 {
                 text_indicators.push(format!("coercion:{kw}"));
             }
         }
@@ -384,7 +429,7 @@ pub fn analyze_url_and_ad_text(url: &str, text: &str) -> UrlAdReport {
     for &kw in CELEBRITY_DEEPFAKE_LURES {
         if clean_lc.contains(kw) {
             celeb_hits += 1;
-            if text_indicators.len() < 8 {
+            if text_indicators.len() < 10 {
                 text_indicators.push(format!("celeb_lure:{kw}"));
             }
         }
@@ -406,17 +451,25 @@ pub fn analyze_url_and_ad_text(url: &str, text: &str) -> UrlAdReport {
 
     let raw_text_score = {
         let mut s = 0.0_f64;
-        if financial_hits >= 2 || coercion_hits >= 2 || (financial_hits >= 1 && coercion_hits >= 1)
+        let combined_lure_hits = financial_hits + coercion_hits + phishing_hits;
+        if has_email_spoof {
+            s = s.max(0.92);
+        }
+        if phishing_hits >= 2
+            || financial_hits >= 2
+            || coercion_hits >= 2
+            || (phishing_hits >= 1 && (coercion_hits >= 1 || financial_hits >= 1))
+            || (financial_hits >= 1 && coercion_hits >= 1)
         {
             s = s.max(0.86);
-        } else if (financial_hits >= 1 || coercion_hits >= 1) && celeb_hits >= 1 {
+        } else if combined_lure_hits >= 1 && celeb_hits >= 1 {
             s = s.max(0.88);
-        } else if financial_hits == 1 || coercion_hits == 1 {
+        } else if phishing_hits == 1 || financial_hits == 1 || coercion_hits == 1 {
             s = s.max(0.56);
         } else if celeb_hits >= 1 {
             s = s.max(0.30);
         }
-        if financial_hits + coercion_hits + celeb_hits >= 3 {
+        if combined_lure_hits + celeb_hits >= 3 {
             s = s.max(0.94);
         }
         if text_homograph {
@@ -425,16 +478,31 @@ pub fn analyze_url_and_ad_text(url: &str, text: &str) -> UrlAdReport {
         s
     };
 
-    // URL Shortener + Coercion/Financial lure escalates URL risk sharply.
-    if is_url_shortener && !has_educational_advisory && (financial_hits >= 1 || coercion_hits >= 1)
+    // URL Shortener + Credential/Bank/Parcel/Tax/Coercion/Financial lure escalates URL risk sharply.
+    let shortener_phish = is_url_shortener
+        && !has_educational_advisory
+        && (phishing_hits >= 1 || financial_hits >= 1 || coercion_hits >= 1);
+    if shortener_phish {
+        url_score = url_score.max(0.90);
+        url_indicators.push("shortener_with_phishing_lure".to_string());
+    }
+
+    // Untrusted host with phishing path + any credential/coercion/financial lure escalates URL risk.
+    if !is_official_trusted
+        && !has_educational_advisory
+        && matches_any(&parsed.path_query.to_ascii_lowercase(), PHISHING_URL_PATH_TOKENS)
+        && (phishing_hits >= 1 || coercion_hits >= 1)
     {
-        url_score = url_score.max(0.88);
-        url_indicators.push("shortener_with_coercion_lure".to_string());
+        url_score = url_score.max(0.86);
+        if !url_indicators.iter().any(|s| s.contains("phish")) {
+            url_indicators.push("phishing_path_with_credential_lure".to_string());
+        }
     }
 
     // Hard-Negative Awareness: suppress text lure score when framed as an anti-scam advisory /
-    // official notice AND there is NO explicit URL spoof!
+    // official notice AND there is NO explicit URL spoof and NO email header/display-name spoof!
     let effective_text_score = if !has_explicit_url_spoof
+        && !has_email_spoof
         && (is_official_trusted || has_educational_advisory)
         && !text_homograph
         && combined_zw_anomalous == 0
@@ -451,6 +519,14 @@ pub fn analyze_url_and_ad_text(url: &str, text: &str) -> UrlAdReport {
         linear_ramp(url_score, 0.0, 1.0)
     };
 
+    let is_phishing_scam = has_explicit_url_spoof
+        || has_email_spoof
+        || shortener_phish
+        || effective_url_score >= 0.72
+        || (!is_official_trusted
+            && !has_educational_advisory
+            && (effective_text_score >= 0.75 || (phishing_hits >= 1 && effective_url_score >= 0.32)));
+
     let url_detail = if is_official_trusted {
         format!("Verified official trusted domain ({host})")
     } else if url_indicators.is_empty() {
@@ -459,12 +535,12 @@ pub fn analyze_url_and_ad_text(url: &str, text: &str) -> UrlAdReport {
         format!("URL indicators: {}", url_indicators.join(", "))
     };
 
-    let text_detail = if has_educational_advisory && !has_explicit_url_spoof {
+    let text_detail = if has_educational_advisory && !has_explicit_url_spoof && !has_email_spoof {
         "Educational anti-scam advisory phrasing detected (hard-negative guard active)".to_string()
     } else if text_indicators.is_empty() {
-        "No scam-ad lure phrases detected".to_string()
+        "No scam-ad or phishing lure phrases detected".to_string()
     } else {
-        format!("Scam-ad text indicators: {}", text_indicators.join(", "))
+        format!("Scam/phishing text indicators: {}", text_indicators.join(", "))
     };
 
     UrlAdReport {
@@ -473,6 +549,8 @@ pub fn analyze_url_and_ad_text(url: &str, text: &str) -> UrlAdReport {
         has_explicit_url_spoof,
         has_educational_advisory,
         is_url_shortener,
+        has_email_spoof,
+        is_phishing_scam,
         matched_url_indicators: url_indicators,
         matched_text_indicators: text_indicators,
         url_signal: DetectionSignal::new("url_homograph_spoof", "ad_link", effective_url_score, 0.45, url_detail),
@@ -984,6 +1062,96 @@ fn matches_any(haystack: &str, patterns: &[&str]) -> bool {
     patterns.iter().any(|&p| haystack.contains(p))
 }
 
+/// Detects email reply-to mismatch, display-name brand spoofing, and SPF/DKIM/DMARC auth failure markers.
+fn detect_email_spoof_markers(text: &str) -> Vec<String> {
+    let mut indicators = Vec::new();
+    let lc = text.to_lowercase();
+
+    // 1. Explicit email authentication failure headers.
+    if lc.contains("spf=fail") || lc.contains("dkim=fail") || lc.contains("dmarc=fail") {
+        indicators.push("email_auth_fail".to_string());
+    }
+
+    // 2. Reply-To domain mismatch against From domain (or Reply-To pointing to suspicious/freemail on brand mail).
+    let from_domain = extract_header_email_domain(&lc, "from:");
+    let reply_to_domain = extract_header_email_domain(&lc, "reply-to:");
+    if let Some(rt_dom) = &reply_to_domain {
+        if let Some(fr_dom) = &from_domain {
+            if registrable_domain(rt_dom) != registrable_domain(fr_dom) {
+                indicators.push(format!("email_reply_to_mismatch:{fr_dom}->{rt_dom}"));
+            }
+        } else {
+            let rt_tld = rt_dom.rsplit('.').next().unwrap_or("");
+            if (SUSPICIOUS_TLDS.contains(&rt_tld) || !is_trusted_official_host(rt_dom))
+                && (contains_protected_brand(&lc)
+                    || lc.contains("bank")
+                    || lc.contains("tax")
+                    || lc.contains("customs")
+                    || lc.contains("support"))
+            {
+                indicators.push(format!("email_reply_to_spoof:{rt_dom}"));
+            }
+        }
+    }
+
+    // 3. Display-name spoofing: `BrandName <attacker@non-official.tld>`
+    let mut search_from = 0usize;
+    while let Some(rel_lt) = text[search_from..].find('<') {
+        let lt = search_from + rel_lt;
+        if let Some(rel_gt) = text[lt + 1..].find('>') {
+            let gt = lt + 1 + rel_gt;
+            let inside = text[lt + 1..gt].trim();
+            if let Some(at_pos) = inside.rfind('@') {
+                let dom = inside[at_pos + 1..]
+                    .trim()
+                    .trim_end_matches('.')
+                    .to_ascii_lowercase();
+                if dom.contains('.') && !dom.contains(' ') {
+                    let prefix_start = text[..lt]
+                        .rfind('\n')
+                        .map(|p| p + 1)
+                        .unwrap_or_else(|| lt.saturating_sub(96));
+                    let display_lc = text[prefix_start..lt].to_ascii_lowercase();
+                    let claims_brand = contains_protected_brand(&display_lc)
+                        || display_lc.contains("security team")
+                        || display_lc.contains("bank alert")
+                        || display_lc.contains("tax office")
+                        || display_lc.contains("inland revenue")
+                        || display_lc.contains("customs");
+                    if claims_brand && !is_trusted_official_host(&dom) {
+                        indicators.push(format!("email_display_name_spoof:{dom}"));
+                        break;
+                    }
+                }
+            }
+            search_from = gt + 1;
+        } else {
+            break;
+        }
+    }
+
+    indicators
+}
+
+fn extract_header_email_domain(lc: &str, header_key: &str) -> Option<String> {
+    let pos = lc.find(header_key)?;
+    let rest = &lc[pos + header_key.len()..];
+    let line = rest.split('\n').next().unwrap_or(rest);
+    // Look for `user@domain` inside `<...>` or bare token on the header line.
+    let at_pos = line.find('@')?;
+    let after_at = &line[at_pos + 1..];
+    let dom: String = after_at
+        .chars()
+        .take_while(|c| c.is_ascii_alphanumeric() || *c == '.' || *c == '-')
+        .collect();
+    let dom = dom.trim_end_matches('.').to_string();
+    if dom.contains('.') {
+        Some(dom)
+    } else {
+        None
+    }
+}
+
 // -----------------------------------------------------------------------------
 // Canonical Domain, Brand, & Multilingual Scam Knowledge Bases (100% Offline)
 // -----------------------------------------------------------------------------
@@ -1006,6 +1174,16 @@ const OFFICIAL_TRUSTED_DOMAINS: &[&str] = &[
     "sfc.hk",
     "hongkongpost.hk",
     "sf-express.com",
+    // Major tech, platform, & payment official domains (prevents false positives on legitimate links)
+    "google.com",
+    "apple.com",
+    "icloud.com",
+    "microsoft.com",
+    "youtube.com",
+    "instagram.com",
+    "paypal.com",
+    "amazon.com",
+    "whatsapp.com",
     // Major news & public broadcasters (HK & global)
     "scmp.com",
     "bbc.com",
@@ -1052,6 +1230,11 @@ const URL_SHORTENERS: &[&str] = &[
     "v.gd",
     "url.cn",
     "dwz.cn",
+    "tiny.cc",
+    "short.gy",
+    "bit.do",
+    "clk.im",
+    "lnkd.in",
 ];
 
 const SUSPICIOUS_TLDS: &[&str] = &[
@@ -1063,24 +1246,41 @@ const PROTECTED_BRANDS: &[&str] = &[
     "hsbc",
     "bochk",
     "hangseng",
+    "stanchart",
+    "standardchartered",
     "hkma",
     "govhk",
+    "govuk",
+    "mygov",
     "police",
     "immd",
     "immigration",
     "customs",
+    "inlandrevenue",
     "octopus",
+    "payme",
+    "alipayhk",
     "sf-express",
     "sfexpress",
     "hongkongpost",
     "hkpost",
+    "dhl-express",
+    "dhlexpress",
+    "royalmail",
+    "singpost",
     "alipay",
     "wechat",
     "paypal",
     "apple",
+    "appleid",
     "icloud",
     "google",
+    "gmail",
+    "youtube",
+    "instagram",
+    "facebook",
     "microsoft",
+    "outlook",
     "amazon",
     "whatsapp",
     "citibank",
@@ -1091,6 +1291,117 @@ const PROTECTED_BRANDS: &[&str] = &[
     "hmrc",
     "usps",
     "fedex",
+];
+
+const PHISHING_URL_PATH_TOKENS: &[&str] = &[
+    "verify",
+    "login",
+    "signin",
+    "sign-in",
+    "kyc",
+    "otp",
+    "unlock",
+    "suspend",
+    "claim-reward",
+    "fps",
+    "oauth",
+    "authorize",
+    "billing",
+    "reconfirm",
+    "webscr",
+    "myaccount",
+    "appleid",
+    "password-reset",
+    "reset-password",
+    "update-card",
+    "bank-update",
+    "bank_update",
+    "parcel-customs",
+    "parcel_customs",
+    "tax-refund",
+    "tax_refund",
+    "account-suspended",
+    "account_suspended",
+    "copyright-appeal",
+    "blue-badge",
+    "studio-verify",
+];
+
+const HIGH_CONF_PHISHING_URL_PATHS: &[&str] = &[
+    "account-suspended",
+    "account_suspended",
+    "bank-update",
+    "bank_update",
+    "parcel-customs",
+    "parcel_customs",
+    "tax-refund",
+    "tax_refund",
+    "icloud-login",
+    "appleid-verify",
+    "password-reset",
+    "reset-password",
+    "update-card",
+    "confirm-identity",
+    "copyright-appeal",
+    "blue-badge",
+    "studio-verify",
+    "oauth2/authorize",
+    "servicelogin",
+];
+
+const PHISHING_CREDENTIAL_PHRASES: &[&str] = &[
+    // English (Browser, Email, SMS, YouTube, Instagram phishing)
+    "verify your login",
+    "confirm your password",
+    "reset your password",
+    "update your billing",
+    "update bank details",
+    "bank update",
+    "account will be closed",
+    "unusual sign-in",
+    "unauthorized login",
+    "sign in to verify",
+    "oauth consent",
+    "tax refund",
+    "claim your tax refund",
+    "hmrc refund",
+    "irs refund",
+    "ird tax refund",
+    "parcel customs",
+    "customs clearance fee",
+    "redelivery fee",
+    "package could not be delivered",
+    "incomplete address",
+    "blue badge verification",
+    "copyright violation appeal",
+    "channel will be terminated",
+    "youtube partner verification",
+    "apple id locked",
+    "icloud storage full",
+    "google security alert",
+    "enter your card details",
+    "verify credit card",
+    "re-verify your account",
+    // Traditional & Simplified Chinese
+    "稅務退款",
+    "退稅領取",
+    "海關清關費",
+    "快遞無法派送",
+    "地址不完整",
+    "重設密碼",
+    "更新銀行資料",
+    "帳號將被停用",
+    "異常登入",
+    "授權登入",
+    "版權違規申訴",
+    "藍剔認證",
+    "税务退款",
+    "退税领取",
+    "海关清关费",
+    "快递无法派送",
+    "重设密码",
+    "更新银行资料",
+    "异常登录",
 ];
 
 const FINANCIAL_LURE_PHRASES: &[&str] = &[

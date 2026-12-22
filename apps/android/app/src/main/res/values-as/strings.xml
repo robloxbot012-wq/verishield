@@ -32,4 +32,10 @@
     <string name="settings_device_tier">AI সুৰক্ষা ইঞ্জিন</string>
     <string name="settings_telemetry">বেনামী প্ৰৱঞ্চনা সুৰক্ষা ভাগ-বতৰা</string>
     <string name="settings_impact">সুৰক্ষা প্ৰভাৱৰ সাৰাংশ</string>
+    <string name="modal_phishing_warning_title">প্ৰতাৰণা ৱেবছাইট সতৰ্কবাণী</string>
+    <string name="modal_phishing_warning_body">এইটো এটা প্ৰতাৰণামূলক ৱেবছাইট। ই আপোনাৰ ব্যক্তিগত তথ্য বা ধন চুৰি কৰিব পাৰে।</string>
+    <string name="tab_statistics">পৰিসংখ্যা</string>
+    <string name="stats_phishing_blocked">ব্লক কৰা ফিশ্বিং ছাইট</string>
+    <string name="engine_mode_auto">অটো ম\'ড (পৰামৰ্শিত)</string>
+    <string name="engine_tier2_manual_warning">টিয়েৰ ২-এ স্থানীয় AI মডেল চলায় আৰু অধিক মেমৰি ব্যৱহাৰ কৰে। আপোনাৰ শক্তিশালী ফোন (6 GB+ RAM) থাকিলে সৰ্বাধিক সঠিকতাৰ বাবে ইয়াক ব্যৱহাৰ কৰক।</string>
 </resources>

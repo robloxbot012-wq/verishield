@@ -32,4 +32,10 @@
     <string name="settings_device_tier">Mesin Perlindungan AI</string>
     <string name="settings_telemetry">Berbagi Perlindungan Penipuan Anonim</string>
     <string name="settings_impact">Ringkasan Dampak Perlindungan</string>
+    <string name="modal_phishing_warning_title">Peringatan Situs Penipuan</string>
+    <string name="modal_phishing_warning_body">Ini adalah situs penipuan. Situs ini dapat mencuri informasi pribadi atau uang Anda.</string>
+    <string name="tab_statistics">Statistik</string>
+    <string name="stats_phishing_blocked">Situs Phishing Diblokir</string>
+    <string name="engine_mode_auto">Mode Otomatis (Disarankan)</string>
+    <string name="engine_tier2_manual_warning">Tingkat 2 menjalankan model AI lokal dan menggunakan lebih banyak memori. Jika Anda memiliki ponsel bertenaga (RAM 6 GB+), sebaiknya gunakan untuk akurasi maksimal.</string>
 </resources>

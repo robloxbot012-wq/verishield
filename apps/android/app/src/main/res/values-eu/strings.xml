@@ -32,4 +32,10 @@
     <string name="settings_device_tier">AA babes-motorra</string>
     <string name="settings_telemetry">Iruzurraren aurkako babes anonimoa partekatzea</string>
     <string name="settings_impact">Babesaren eraginaren laburpena</string>
+    <string name="modal_phishing_warning_title">Iruzurrezko webgunearen abisua</string>
+    <string name="modal_phishing_warning_body">Iruzurrezko webgunea da hau. Zure datu pertsonalak edo dirua lapur ditzake.</string>
+    <string name="tab_statistics">Estatistikak</string>
+    <string name="stats_phishing_blocked">Blokeatutako phishing guneak</string>
+    <string name="engine_mode_auto">Modu automatikoa (Gomendatua)</string>
+    <string name="engine_tier2_manual_warning">2. mailak AI eredu lokal bat exekutatzen du eta memoria gehiago erabiltzen du. Telefono indartsua baduzu (6 GB+ RAM), erabili zehaztasun handiena lortzeko.</string>
 </resources>

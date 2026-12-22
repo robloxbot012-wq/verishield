@@ -32,4 +32,10 @@
     <string name="settings_device_tier">מנוע הגנת AI</string>
     <string name="settings_telemetry">שיתוף אנונימי להגנה מפני הונאות</string>
     <string name="settings_impact">סיכום השפעת ההגנה</string>
+    <string name="modal_phishing_warning_title">אזהרת אתר הונאה</string>
+    <string name="modal_phishing_warning_body">זהו אתר הונאה. הוא עלול לגנוב את המידע האישי או הכסף שלך.</string>
+    <string name="tab_statistics">סטטיסטיקה</string>
+    <string name="stats_phishing_blocked">אתרי דיוג שנחסמו</string>
+    <string name="engine_mode_auto">מצב אוטומטי (מומלץ)</string>
+    <string name="engine_tier2_manual_warning">רמה 2 מריצה מודל AI מקומי וצורכת יותר זיכרון. אם יש לך טלפון חזק (6 GB RAM ומעלה), מומלץ להשתמש בה לדיוק מרבי.</string>
 </resources>

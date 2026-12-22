@@ -32,4 +32,10 @@
     <string name="settings_device_tier">AI பாதுகாப்பு இயந்திரம்</string>
     <string name="settings_telemetry">அநாமதேய மோசடி பாதுகாப்பு பகிர்வு</string>
     <string name="settings_impact">பாதுகாப்பு தாக்க சுருக்கம்</string>
+    <string name="modal_phishing_warning_title">மோசடி இணையதள எச்சரிக்கை</string>
+    <string name="modal_phishing_warning_body">இது ஒரு மோசடி இணையதளம். இது உங்கள் தனிப்பட்ட தகவல் அல்லது பணத்தைத் திருடக்கூடும்.</string>
+    <string name="tab_statistics">புள்ளிவிவரங்கள்</string>
+    <string name="stats_phishing_blocked">தடுக்கப்பட்ட பிஷிங் தளங்கள்</string>
+    <string name="engine_mode_auto">தானியங்கி பயன்முறை (பரிந்துரைக்கப்பட்டது)</string>
+    <string name="engine_tier2_manual_warning">நிலை 2 உள்ளூர் AI மாதிரியை இயக்குகிறது மற்றும் அதிக நினைவகத்தைப் பயன்படுத்துகிறது. உங்களிடம் சக்திவாய்ந்த தொலைபேசி (6 GB+ RAM) இருந்தால், அதிகபட்ச துல்லியத்திற்கு இதைப் பயன்படுத்தவும்.</string>
 </resources>

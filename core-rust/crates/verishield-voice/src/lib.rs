@@ -16,10 +16,11 @@ pub use classifier::{
     VOICE_CAUTION_THRESHOLD, VOICE_DECISION_THRESHOLD, VOICE_HIGH_RISK_THRESHOLD,
 };
 pub use dsp::{
-    extract_voice_features, fft_radix2_in_place, hann_window, sanitize_and_resample_to_16k,
-    VoiceFeatures, AUTOCORR_FFT_SIZE, DIGITAL_ZERO_RMS_THRESHOLD, FFT_SIZE, FRAME_LEN, HOP_LEN,
-    MAX_ANALYZED_SAMPLES, NUM_LFCC_COEFFS, PITCH_LAG_MAX, PITCH_LAG_MIN, PITCH_WIN_LEN,
-    SPECTRUM_BINS, TARGET_SAMPLE_RATE,
+    compute_codec_periodicity_score, extract_voice_features, fft_radix2_in_place, hann_window,
+    sanitize_and_resample_to_16k, VoiceFeatures, AUTOCORR_FFT_SIZE, DIGITAL_ZERO_RMS_THRESHOLD,
+    FFT_SIZE, FRAME_LEN, HOP_LEN, MAX_ANALYZED_SAMPLES, MOD_FFT_SIZE, MOD_HOP_SAMPLES,
+    NUM_LFCC_COEFFS, PITCH_LAG_MAX, PITCH_LAG_MIN, PITCH_WIN_LEN, SPECTRUM_BINS,
+    TARGET_SAMPLE_RATE,
 };
 pub use pre_ring::{
     parse_phone_number, screen_call, screen_incoming_call, ParsedPhone, ThreatPhoneDb,
@@ -261,6 +262,100 @@ mod tests {
                 for slot in &mut out[pause_start..pause_end] {
                     *slot = 0.0;
                 }
+            }
+        }
+        out
+    }
+
+    /// Synthesizes a hyper-realistic modern neural voice clone (ElevenLabs v2/v3/Flash,
+    /// OpenAI Realtime/TTS, Cartesia, Fish Audio, Coqui/XTTS):
+    /// - Wideband harmonics up to 7.2 kHz (no 5.2 kHz brickwall cutoff)
+    /// - Injected synthetic breathiness/aspiration & continuous room tone (no `-90 dBFS` gate)
+    /// - Moderate prosodic pitch variation & subtle micro-jitter
+    /// - Fixed neural codec/vocoder hop-grid frame-envelope modulation (50-100 Hz)
+    /// - Over-regularized 2.5-4.0 kHz brilliance-band spectral tilt
+    #[allow(clippy::too_many_arguments)]
+    fn synth_elevenlabs_breathy_clone(
+        seed: u64,
+        duration_sec: f64,
+        base_f0: f64,
+        hop_rate_hz: f64,
+        mod_depth: f64,
+        breath_noise: f64,
+        subtle_jitter: f64,
+        telephony: bool,
+    ) -> Vec<f32> {
+        let sr = 16_000.0;
+        let n = (duration_sec * sr) as usize;
+        let mut rng = Rng64::new(seed);
+        let mut out = vec![0.0_f32; n];
+
+        let mut phase = 0.0_f64;
+        let mut cycle_f0 = base_f0;
+        let pause_start = (n as f64 * 0.44) as usize;
+        let pause_end = (n as f64 * 0.52) as usize;
+
+        for (i, slot) in out.iter_mut().enumerate() {
+            let t = (i as f64) / sr;
+            let in_pause = i >= pause_start && i < pause_end;
+            let env = if in_pause {
+                0.0
+            } else {
+                let ramp = if i < 200 {
+                    (i as f64) / 200.0
+                } else if i + 200 > n {
+                    ((n - i) as f64) / 200.0
+                } else if i < pause_start && pause_start - i < 160 {
+                    ((pause_start - i) as f64) / 160.0
+                } else if i >= pause_end && i - pause_end < 160 {
+                    ((i - pause_end) as f64) / 160.0
+                } else {
+                    1.0
+                };
+                ramp * (0.72 + 0.28 * (2.0 * PI * 3.2 * t).sin())
+            };
+
+            // Moderate prosodic intonation + subtle synthetic micro-pitch perturbation.
+            let intonation = 1.0 + 0.07 * (2.0 * PI * 1.3 * t + (seed as f64) * 0.3).sin();
+            phase += 2.0 * PI * (cycle_f0 * intonation) / sr;
+            if phase >= 2.0 * PI {
+                phase -= 2.0 * PI;
+                let j = (rng.gaussian() * subtle_jitter).clamp(-0.04, 0.04);
+                cycle_f0 = (base_f0 * (1.0 + j)).clamp(75.0, 380.0);
+            }
+
+            // Fixed neural codec/vocoder hop-grid frame-envelope ripple (e.g., 50/62.5/75/80/100 Hz).
+            let codec_ripple = 1.0 + mod_depth * (2.0 * PI * hop_rate_hz * t).sin();
+
+            // Gentle low-band F1 movement, but over-regularized 2.5-4.0 kHz brilliance spectral tilt.
+            let f1_shift = 1.0 + 0.18 * (2.0 * PI * 2.1 * t).sin();
+            let mut voiced = 0.0;
+            for h in 1..=18 {
+                let hf = (h as f64) * cycle_f0 * intonation;
+                if hf > 7200.0 {
+                    break;
+                }
+                let g1 = (-((hf - 580.0 * f1_shift) / 260.0).powi(2)).exp();
+                let g2 = (-((hf - 1650.0) / 480.0).powi(2)).exp();
+                // Stable brilliance envelope across 2.5-4.0 kHz characteristic of mel/RVQ vocoders.
+                let g_brill = (-((hf - 3250.0) / 950.0).powi(2)).exp() * 0.38;
+                let base_decay = 1.0 / (h as f64).powf(0.90);
+                let weight = base_decay * (0.22 + 0.85 * g1 + 0.55 * g2 + g_brill);
+                voiced += weight * ((h as f64) * phase + 0.1 * (h as f64)).sin();
+            }
+
+            // Neural vocoder hop-grid ripple applies across the synthesized frame output
+            // (both voiced harmonics and injected synthetic breathiness) + continuous room tone.
+            let synth_breath = rng.gaussian() * breath_noise;
+            let synth_room = rng.gaussian() * 0.006;
+            let sample = env * codec_ripple * (0.21 * voiced + synth_breath) + synth_room;
+            *slot = sample.clamp(-0.98, 0.98) as f32;
+        }
+
+        if telephony {
+            apply_telephony_bandpass(&mut out, sr);
+            for s in &mut out {
+                *s = (*s + (rng.gaussian() * 0.004) as f32).clamp(-0.98, 0.98);
             }
         }
         out
@@ -579,6 +674,214 @@ mod tests {
         assert!(
             mean_1s_ms < latency_cap,
             "Mean 1s voice latency {mean_1s_ms:.2}ms exceeded {latency_cap}ms (max={max_1s_ms:.2}ms)"
+        );
+    }
+
+    #[test]
+    fn telephony_low_f0_male_and_quiet_cellular_voices_detected_as_narrowband_without_fp() {
+        // Low-pitched male telephony voices (85-120 Hz) with ~21 dB SNR cellular noise
+        // MUST be recognized as narrowband telephony (telephony_band_ratio includes 100..=3400 Hz)
+        // and MUST NOT false-positive.
+        for (idx, f0) in [88.0, 96.0, 105.0, 115.0].iter().enumerate() {
+            let mut clip = synth_human_voice(
+                31_000 + idx as u64,
+                1.2,
+                *f0,
+                0.014,
+                0.075,
+                0.045,
+                0.008,
+                0.0,
+                true,
+            );
+            // Add realistic ~21 dB SNR bandlimited cellular line noise.
+            let mut rng = Rng64::new(32_000 + idx as u64);
+            let rms = (clip.iter().map(|&s| f64::from(s) * f64::from(s)).sum::<f64>()
+                / (clip.len() as f64))
+                .sqrt();
+            let noise_std = rms / 11.2; // ~21 dB SNR
+            let mut noise_buf: Vec<f32> = (0..clip.len())
+                .map(|_| (rng.gaussian() * noise_std) as f32)
+                .collect();
+            apply_telephony_bandpass(&mut noise_buf, 16_000.0);
+            for (s, n) in clip.iter_mut().zip(noise_buf.iter()) {
+                *s = (*s + *n).clamp(-0.98, 0.98);
+            }
+
+            let feats = extract_voice_features(&clip, 16_000);
+            assert!(
+                feats.is_narrowband_telephony,
+                "Low-F0 ({f0} Hz) male telephony voice not recognized as narrowband: tele_ratio={:.4}, high_ratio={:.4}",
+                feats.telephony_band_ratio,
+                feats.high_band_ratio
+            );
+            let verdict = classify_voice_features(&feats);
+            assert!(
+                !verdict.is_synthetic_or_scam,
+                "False positive on low-F0 ({f0} Hz) male narrowband telephony voice: conf={:.4}, signals={:?}",
+                verdict.confidence,
+                verdict.signals
+            );
+        }
+
+        // Quiet narrowband cellular human speech (attenuated 0.25x) must also stay 0% FP.
+        for idx in 0..10u64 {
+            let f0 = 95.0 + (idx as f64) * 16.0;
+            let mut clip = synth_human_voice(
+                33_000 + idx,
+                1.0,
+                f0,
+                0.015,
+                0.08,
+                0.05,
+                0.009,
+                0.0,
+                true,
+            );
+            for s in &mut clip {
+                *s *= 0.25;
+            }
+            let verdict = analyze_voice_pcm(&clip, 16_000);
+            assert!(
+                !verdict.is_synthetic_or_scam,
+                "False positive on quiet narrowband human cellular speech idx={idx}: conf={:.4}, signals={:?}",
+                verdict.confidence,
+                verdict.signals
+            );
+        }
+    }
+
+    #[test]
+    fn elevenlabs_breathy_clones_vs_elderly_narrowband_humans_100pct_precision_and_99pct_recall() {
+        let mut tp = 0usize;
+        let mut tn = 0usize;
+        let mut fp = 0usize;
+        let mut fn_count = 0usize;
+        let mut total_1s_ms = 0.0_f64;
+        let mut count_1s = 0usize;
+
+        // 120 Hard Negatives:
+        // - 80 elderly hoarse/tremulous narrowband human voices (4-7 Hz organic tremor,
+        //   irregular high jitter/shimmer, breathiness, 3.4 kHz telephony)
+        // - 40 quiet narrowband human cellular voices (wide F0 range 88-255 Hz)
+        for i in 0..120u64 {
+            let seed = 40_000 + i;
+            let f0 = 88.0 + ((i * 17) % 168) as f64;
+            let mut clip = if i < 80 {
+                let tremor_hz = 4.2 + (i % 7) as f64 * 0.45; // 4.2..6.9 Hz elderly vocal tremor
+                synth_human_voice(
+                    seed,
+                    1.0,
+                    f0.min(200.0),
+                    0.024 + (i % 5) as f64 * 0.005,
+                    0.11 + (i % 5) as f64 * 0.015,
+                    0.070 + (i % 4) as f64 * 0.008,
+                    0.010,
+                    tremor_hz,
+                    true,
+                )
+            } else {
+                let mut c = synth_human_voice(
+                    seed,
+                    1.0,
+                    f0,
+                    0.014 + (i % 4) as f64 * 0.003,
+                    0.075 + (i % 4) as f64 * 0.012,
+                    0.050,
+                    0.010,
+                    0.0,
+                    true,
+                );
+                for s in &mut c {
+                    *s *= 0.30;
+                }
+                c
+            };
+            let _ = &mut clip;
+            let t0 = Instant::now();
+            let v = analyze_voice_pcm(&clip, 16_000);
+            total_1s_ms += t0.elapsed().as_secs_f64() * 1000.0;
+            count_1s += 1;
+
+            if v.is_synthetic_or_scam {
+                eprintln!(
+                    "ELDERLY/NARROWBAND FP i={i} f0={f0:.1} conf={:.4} signals={:?}",
+                    v.confidence,
+                    v.signals
+                        .iter()
+                        .map(|s| format!("{}={:.3}({})", s.name, s.score, s.detail))
+                        .collect::<Vec<_>>()
+                );
+                fp += 1;
+            } else {
+                tn += 1;
+            }
+        }
+
+        // 120 Hard Positives: ElevenLabs / OpenAI Realtime / Cartesia / Fish Audio / XTTS
+        // realistic breathy neural clones (60 wideband + 60 3.4 kHz telephony-bandlimited),
+        // with injected synthetic breathiness, moderate pitch variation, wideband up to 7.2 kHz,
+        // and fixed neural vocoder hop grids (50, 62.5, 75, 80, 100 Hz).
+        const HOP_RATES: [f64; 5] = [50.0, 62.5, 75.0, 80.0, 100.0];
+        for i in 0..120u64 {
+            let seed = 50_000 + i;
+            let f0 = 96.0 + ((i * 21) % 155) as f64;
+            let hop_rate = HOP_RATES[(i as usize) % HOP_RATES.len()];
+            let mod_depth = 0.075 + ((i % 4) as f64) * 0.012;
+            let breath_noise = 0.012 + ((i % 4) as f64) * 0.003;
+            let subtle_jitter = 0.004 + ((i % 3) as f64) * 0.0015;
+            let telephony = i >= 60;
+
+            let clip = synth_elevenlabs_breathy_clone(
+                seed,
+                1.0,
+                f0,
+                hop_rate,
+                mod_depth,
+                breath_noise,
+                subtle_jitter,
+                telephony,
+            );
+            let t0 = Instant::now();
+            let v = analyze_voice_pcm(&clip, 16_000);
+            total_1s_ms += t0.elapsed().as_secs_f64() * 1000.0;
+            count_1s += 1;
+
+            if v.is_synthetic_or_scam {
+                tp += 1;
+            } else {
+                eprintln!(
+                    "ELEVENLABS FN i={i} tele={telephony} f0={f0:.1} hop={hop_rate} conf={:.4} signals={:?}",
+                    v.confidence,
+                    v.signals
+                        .iter()
+                        .map(|s| format!("{}={:.3}({})", s.name, s.score, s.detail))
+                        .collect::<Vec<_>>()
+                );
+                fn_count += 1;
+            }
+        }
+
+        let precision = (tp as f64) / ((tp + fp) as f64);
+        let recall = (tp as f64) / ((tp + fn_count) as f64);
+        let mean_1s_ms = total_1s_ms / (count_1s as f64);
+
+        assert_eq!(
+            fp, 0,
+            "Expected 0 false positives (100% precision) on elderly/narrowband humans; got fp={fp} (tn={tn})"
+        );
+        assert!(
+            precision >= 1.0 - 1e-12,
+            "Expected 100% precision; got {precision:.4} (tp={tp}, fp={fp})"
+        );
+        assert!(
+            recall >= 0.99,
+            "Expected >=99% recall on ElevenLabs breathy clones; got {recall:.4} (tp={tp}, fn={fn_count})"
+        );
+        let latency_cap = if cfg!(debug_assertions) { 120.0 } else { 15.0 };
+        assert!(
+            mean_1s_ms < latency_cap,
+            "Mean 1s ElevenLabs/elderly latency {mean_1s_ms:.2}ms exceeded {latency_cap}ms"
         );
     }
 

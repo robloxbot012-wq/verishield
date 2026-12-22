@@ -32,4 +32,10 @@
     <string name="settings_device_tier">Moteri y\'Uburinzi ya AI</string>
     <string name="settings_telemetry">Gusangira Ibanga ry\'Uburinzi bw\'Uburiganya</string>
     <string name="settings_impact">Incamake y\'Umusaruro w\'Uburinzi</string>
+    <string name="modal_phishing_warning_title">Iburira ku rubuga rw\'uburiganya</string>
+    <string name="modal_phishing_warning_body">Uru ni urubuga rw\'uburiganya. Rushobora kwiba amakuru yawe bwite cyangwa amafaranga yawe.</string>
+    <string name="tab_statistics">Imibare</string>
+    <string name="stats_phishing_blocked">Imbuga z\'uburiganya zahagaritswe</string>
+    <string name="engine_mode_auto">Uburyo bw\'ikoranabuhanga (Byifuzwa)</string>
+    <string name="engine_tier2_manual_warning">Urwego rwa 2 rukoresha ubwenge buhangano bw\'imbere kandi rukoresha ububiko bwinshi. Niba ufite telefoni ikomeye (6 GB+ RAM), rukoreshe kugira ngo ugere ku kuri kwisumbuye.</string>
 </resources>

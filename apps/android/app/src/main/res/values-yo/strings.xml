@@ -32,4 +32,10 @@
     <string name="settings_device_tier">Ẹ̀rọ Ààbò AI</string>
     <string name="settings_telemetry">Pínpín Ààbò Jìbìtì Láìsí Orúkọ</string>
     <string name="settings_impact">Àkópọ̀ Ipa Ààbò</string>
+    <string name="modal_phishing_warning_title">Ìkìlọ̀ Ojú-òpó Wẹ́ẹ̀bù Jìbìtì</string>
+    <string name="modal_phishing_warning_body">Ojú-òpó wẹ́ẹ̀bù jìbìtì ni èyí. Ó lè jí ìsọfúnni rẹ tàbí owó rẹ.</string>
+    <string name="tab_statistics">Àwọn Ìṣirò</string>
+    <string name="stats_phishing_blocked">Àwọn Ojú-òpó Phishing Tí A Dènà</string>
+    <string name="engine_mode_auto">Ìpo Àdáṣe (Tí A Ṣedúró)</string>
+    <string name="engine_tier2_manual_warning">Ìpele 2 ń lo àwòṣe AI abẹ́lé ó sì ń lo ìrántí púpọ̀ sí i. Tí o bá ní fóònù alágbára (6 GB+ RAM), lo ó fún ìpéye gíga jùlọ.</string>
 </resources>

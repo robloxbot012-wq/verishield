@@ -32,4 +32,10 @@
     <string name="settings_device_tier">AI-सुरक्षा-यन्त्रम्</string>
     <string name="settings_telemetry">अनाम-वञ्चनसुरक्षा-सहभाजनम्</string>
     <string name="settings_impact">सुरक्षाप्रभाव-सारांशः</string>
+    <string name="modal_phishing_warning_title">कपटजालस्थलसचेतना</string>
+    <string name="modal_phishing_warning_body">एतत् कपटजालस्थलम् अस्ति। एतत् भवतः वैयक्तिकसूचनां धनं वा चोरयितुं शक्नोति।</string>
+    <string name="tab_statistics">सांख्यिकी</string>
+    <string name="stats_phishing_blocked">अवरुद्धानि कपटजालस्थलानि</string>
+    <string name="engine_mode_auto">स्वचालितप्रकारः (अनुशंसितः)</string>
+    <string name="engine_tier2_manual_warning">द्वितीयस्तरः स्थानीयम् AI प्रतिरूपं चालयति अधिकां स्मृतिं च उपयुङ्क्ते। यदि भवतः समीपे शक्तिशाली दूरवाणी (6 GB+ RAM) अस्ति, तर्हि परमायै सटीकतायै एतत् उपयुज्यताम्।</string>
 </resources>

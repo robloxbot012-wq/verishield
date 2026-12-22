@@ -37,6 +37,7 @@ from ._fixtures import (
     embed_dct_midband_watermark,
     embed_dwt_synthid_watermark,
     embed_gan_checkerboard,
+    embed_vqvae_16x16_grid,
     make_authentic_bokeh_portrait,
     make_authentic_photo,
     make_blue_sky_gradient,
@@ -45,6 +46,7 @@ from ._fixtures import (
     make_synthetic_oversmoothed_diffusion,
     simulate_jpeg_quantization,
     synth_cloned_voice,
+    synth_elevenlabs_breathy_clone,
     synth_human_voice,
     wrap_jpeg_segments,
 )
@@ -75,7 +77,7 @@ def _assert_quality_gate(
 
 
 # ---------------------------------------------------------------------------
-# 1. Media Forensics Adversarial Matrix (80 cases + 1024x1024 high-res check)
+# 1. Media Forensics Adversarial Matrix (80+ cases + 1024x1024 high-res check)
 # ---------------------------------------------------------------------------
 
 
@@ -119,7 +121,7 @@ def test_rigorous_adversarial_media_forensics_gate() -> None:
         v = analyze_rgba_frame(bokeh, 128, 128)
         record(False, v.is_ai_or_scam, time.perf_counter() - t0)
 
-    # Flat UI, blue sky, monochrome, C2PA real cameras (8 cases)
+    # Flat UI, blue sky, monochrome, C2PA real cameras (incl. Google Pixel digitalCapture)
     for fn_gen in (
         lambda: make_flat_ui_screenshot(128, 128),
         lambda: make_blue_sky_gradient(128, 128),
@@ -138,6 +140,7 @@ def test_rigorous_adversarial_media_forensics_gate() -> None:
     record(False, v.is_ai_or_scam, time.perf_counter() - t0)
 
     for brand, model in (
+        ("Google LLC", "Pixel 9 Pro"),
         ("Leica Camera AG", "Leica M11-P"),
         ("Sony Corporation", "SONY ILCE-1"),
         ("Nikon Corporation", "Nikon Z9"),
@@ -168,7 +171,7 @@ def test_rigorous_adversarial_media_forensics_gate() -> None:
     t0 = time.perf_counter()
     record(False, analyze_image_bytes(canon_jpg).is_ai_or_scam, time.perf_counter() - t0)
 
-    # --- 40 Hard Positives ---
+    # --- 45 Hard Positives ---
     for seed in range(1, 7):
         base = make_authentic_photo(128, 128, seed * 101, 2.8)
 
@@ -212,7 +215,11 @@ def test_rigorous_adversarial_media_forensics_gate() -> None:
         t0 = time.perf_counter()
         record(True, analyze_rgba_frame(bytes(lsb), 128, 128).is_ai_or_scam, time.perf_counter() - t0)
 
-    # 7. Non-JPEG 3x3 upsampling + C2PA AI + PNG zTXt + composite AI (4 cases)
+    # 7. DeepSeek 16x16 VQ-VAE + 3x3 upsampling + latest AI generators (OpenAI/Gemini/Grok/DeepSeek/Claude)
+    vq = embed_vqvae_16x16_grid(make_authentic_photo(128, 128, 257, 2.6), 128, 128, 6.5)
+    t0 = time.perf_counter()
+    record(True, analyze_rgba_frame(vq, 128, 128).is_ai_or_scam, time.perf_counter() - t0)
+
     p3 = bytearray(make_authentic_photo(128, 128, 211, 2.5))
     for y in range(128):
         cy = math.cos(2.0 * math.pi * y / 3.0)
@@ -224,26 +231,21 @@ def test_rigorous_adversarial_media_forensics_gate() -> None:
     t0 = time.perf_counter()
     record(True, analyze_rgba_frame(bytes(p3), 128, 128).is_ai_or_scam, time.perf_counter() - t0)
 
-    ai_jumb = build_c2pa_jumbf(
-        "c2pa", '{"claim_generator":"OpenAI DALL-E 3","digitalSourceType":"trainedAlgorithmicMedia"}'
-    )
-    t0 = time.perf_counter()
-    record(
-        True,
-        analyze_image_bytes(wrap_jpeg_segments([(0xEB, b"JP\x00\x01\x00\x00\x00\x01" + ai_jumb)])).is_ai_or_scam,
-        time.perf_counter() - t0,
-    )
-
-    comp_jumb = build_c2pa_jumbf(
-        "c2pa",
+    for gen_claim in (
+        '{"claim_generator":"OpenAI ChatGPT gpt-image-1","digitalSourceType":"trainedAlgorithmicMedia"}',
+        '{"claim_generator":"Google Gemini Imagen 4 SynthID","digitalSourceType":"trainedAlgorithmicMedia"}',
+        '{"claim_generator":"xAI Grok-3 Aurora","digitalSourceType":"trainedAlgorithmicMedia"}',
+        '{"claim_generator":"DeepSeek Janus-Pro","digitalSourceType":"trainedAlgorithmicMedia"}',
+        '{"claim_generator":"Anthropic Claude Artifact","digitalSourceType":"trainedAlgorithmicMedia"}',
         '{"claim_generator":"Adobe Firefly","digitalSourceType":"compositeWithTrainedAlgorithmicMedia","parent":"digitalCapture"}',
-    )
-    t0 = time.perf_counter()
-    record(
-        True,
-        analyze_image_bytes(wrap_jpeg_segments([(0xEB, comp_jumb)])).is_ai_or_scam,
-        time.perf_counter() - t0,
-    )
+    ):
+        jumb = build_c2pa_jumbf("c2pa", gen_claim)
+        t0 = time.perf_counter()
+        record(
+            True,
+            analyze_image_bytes(wrap_jpeg_segments([(0xEB, b"JP\x00\x01\x00\x00\x00\x01" + jumb)])).is_ai_or_scam,
+            time.perf_counter() - t0,
+        )
 
     ztxt = b"Comment\x00\x00" + zlib.compress(b"Midjourney v6.1 synthetic prompt", level=9)
     t0 = time.perf_counter()
@@ -263,7 +265,7 @@ def test_rigorous_adversarial_media_forensics_gate() -> None:
 
 
 # ---------------------------------------------------------------------------
-# 2. Ad/Link & Linguistic Zero-Width Adversarial Gate (128 cases)
+# 2. Ad/Link & Linguistic Zero-Width Adversarial Gate (160 cases)
 # ---------------------------------------------------------------------------
 
 
@@ -299,24 +301,32 @@ def test_rigorous_adversarial_ad_link_gate() -> None:
         ("https://persian-library.example.org/books", "من می‌خواهم کتاب بخوانم — خانه‌ها زیبا هستند", False, False),
         ("https://arabic-community.example.org/guide", "احذر من الاحتيال — حماية\u200c العائلة\u200f الرقمية", False, False),
         ("https://www.rthk.hk/news/local", "RTHK Hong Kong weather and community updates", False, False),
+        ("https://www.youtube.com/watch?v=hkpolice_antiscam", "Official Hong Kong Police anti-scam video", False, False),
+        ("https://www.instagram.com/hkpoliceforce/", "Official Instagram advisory: beware of fake blue badge scams", False, False),
+        ("https://accounts.google.com/signin", "Official Google Account sign-in", False, False),
+        ("https://www.hongkongpost.hk/en/home/index.html", "Hongkong Post official parcel tracking", False, False),
     ]
     pos_seeds = [
-        ("https://hsb\u0441.com.hk/verify", "Watch out for scams — verify your account", False, False),
-        ("https://g\u03bfv.hk/fps-subsidy", "領取津貼", False, False),
-        ("https://xn--80ak6aa92e.com/icloud-verify", "Verify Apple ID", False, False),
-        ("https://hsbc.com.hk.verify-alert.xyz/otp", "防騙視伏器 立即驗證戶口", True, False),
-        ("https://police.gov.hk.case-notice.top/warrant", "香港警務處 通緝令 24小時內處理", False, False),
-        ("https://www.hsbc.com.hk@evil-phish.cc/login", "HSBC security check", False, False),
-        ("http://185.220.101.5/bochk-fps", "轉數快異常 立即驗證", False, False),
-        ("https://bit.ly/hk-fps-unlock99", "順豐速運包裹滯留 補交關稅 帳戶凍結 立即驗證", True, False),
-        ("https://promo-deal.example.net/claim", "H\u200bS\u200bB\u200bC 帳\u200b戶\u200b凍\u200b結 立即驗證", True, False),
-        ("https://wealth-vip.xyz/join", "Elon Musk live giveaway! Guaranteed profit double your money", True, False),
-        ("https://vip-stock88.top/group", "李嘉誠推薦 內幕貼士 保證回報 穩賺不賠 投資群組", True, False),
-        ("https://cn-wealth.top/vip", "内幕消息 保证回报 稳赚不赔 免费领取", True, False),
-        ("https://dinero-rapido.xyz/premio", "Ganancia garantizada! Duplica tu dinero ahora", True, False),
-        ("https://bank-verify-ar.xyz/check", "تم تعليق حسابك تحقق من حسابك ربح مضمون", True, False),
-        ("https://paypa1-security-check.xyz/unlock", "Account suspended verify immediately", True, False),
-        ("https://unknown-shop.example.com/offer", "Special senior health offer", True, True),
+        ("https://hsb\u0441.com.hk/verify", "Watch out for scams — verify your account", False, False, InterventionAction.BLOCK_PHISHING_WITH_MODAL),
+        ("https://g\u03bfv.hk/fps-subsidy", "領取津貼", False, False, InterventionAction.BLOCK_PHISHING_WITH_MODAL),
+        ("https://xn--80ak6aa92e.com/icloud-verify", "Verify Apple ID", False, False, InterventionAction.BLOCK_PHISHING_WITH_MODAL),
+        ("https://hsbc.com.hk.verify-alert.xyz/otp", "防騙視伏器 立即驗證戶口", True, False, InterventionAction.BLOCK_PHISHING_WITH_MODAL),
+        ("https://police.gov.hk.case-notice.top/warrant", "香港警務處 通緝令 24小時內處理", False, False, InterventionAction.BLOCK_PHISHING_WITH_MODAL),
+        ("https://www.hsbc.com.hk@evil-phish.cc/login", "HSBC security check", False, False, InterventionAction.BLOCK_PHISHING_WITH_MODAL),
+        ("http://185.220.101.5/bochk-fps", "轉數快異常 立即驗證", False, False, InterventionAction.BLOCK_PHISHING_WITH_MODAL),
+        ("https://bit.ly/hk-fps-unlock99", "順豐速運包裹滯留 補交關稅 帳戶凍結 立即驗證", True, False, InterventionAction.BLOCK_PHISHING_WITH_MODAL),
+        ("https://yt-studio-help.xyz/copyright-appeal", "YouTube Partner Verification: channel will be terminated unless you confirm your password", False, False, InterventionAction.BLOCK_PHISHING_WITH_MODAL),
+        ("https://ig-creator-portal.top/blue-badge", "Blue badge verification: re-verify your account and confirm your password", False, False, InterventionAction.BLOCK_PHISHING_WITH_MODAL),
+        ("https://rb.gy/hk-parcel-99", "SMS: Parcel customs clearance fee due — incomplete address", False, False, InterventionAction.BLOCK_PHISHING_WITH_MODAL),
+        ("https://mail-portal-check.net/bank-update", "From: HSBC Security Team <alert@secure-hsbc-notice.xyz>\nReply-To: verify@evil-drop.top\nspf=fail\nUpdate bank details", False, False, InterventionAction.BLOCK_PHISHING_WITH_MODAL),
+        ("https://promo-deal.example.net/claim", "H\u200bS\u200bB\u200bC 帳\u200b戶\u200b凍\u200b結 立即驗證", True, False, InterventionAction.BLOCK_PHISHING_WITH_MODAL),
+        ("https://wealth-vip.xyz/join", "Elon Musk live giveaway! Guaranteed profit double your money", True, False, InterventionAction.BLOCK_PHISHING_WITH_MODAL),
+        ("https://vip-stock88.top/group", "李嘉誠推薦 內幕貼士 保證回報 穩賺不賠 投資群組", True, False, InterventionAction.BLOCK_PHISHING_WITH_MODAL),
+        ("https://cn-wealth.top/vip", "内幕消息 保证回报 稳赚不赔 免费领取", True, False, InterventionAction.BLOCK_PHISHING_WITH_MODAL),
+        ("https://dinero-rapido.xyz/premio", "Ganancia garantizada! Duplica tu dinero ahora", True, False, InterventionAction.BLOCK_PHISHING_WITH_MODAL),
+        ("https://bank-verify-ar.xyz/check", "تم تعليق حسابك تحقق من حسابك ربح مضمون", True, False, InterventionAction.BLOCK_PHISHING_WITH_MODAL),
+        ("https://paypa1-security-check.xyz/unlock", "Account suspended verify immediately", True, False, InterventionAction.BLOCK_PHISHING_WITH_MODAL),
+        ("https://unknown-shop.example.com/offer", "Special senior health offer", True, True, InterventionAction.BLOCK_LINK_WITH_MODAL),
     ]
 
     tp = tn = fp = fn = 0
@@ -331,22 +341,22 @@ def test_rigorous_adversarial_ad_link_gate() -> None:
                 fp += 1
             else:
                 tn += 1
-        for url, text, is_ad, img_flagged in pos_seeds:
+        for url, text, is_ad, img_flagged, expected_action in pos_seeds:
             u = f"{url}?v={variant}" if "?" not in url else f"{url}&v={variant}"
             t0 = time.perf_counter()
             d = evaluate_ad_link_click(u, text, is_ad, img_flagged)
             max_sec = max(max_sec, time.perf_counter() - t0)
-            if d.should_block and d.action == InterventionAction.BLOCK_LINK_WITH_MODAL:
+            if d.should_block and d.action == expected_action:
                 tp += 1
             else:
                 fn += 1
 
-    assert tp + tn + fp + fn == 128
+    assert tp + tn + fp + fn == 160
     _assert_quality_gate("ad_link", tp, tn, fp, fn, max_sec)
 
 
 # ---------------------------------------------------------------------------
-# 3. Tier-1 Voice DSP & Call Shield Adversarial Gate (60 voice + 40 distinct calls)
+# 3. Tier-1 Voice DSP & Call Shield Adversarial Gate (80 voice + 40 distinct calls)
 # ---------------------------------------------------------------------------
 
 
@@ -354,11 +364,11 @@ def test_rigorous_adversarial_voice_and_call_gate() -> None:
     tp = tn = fp = fn = 0
     max_sec = 0.0
 
-    # 30 Hard Negatives: wideband adult, elderly wideband, elderly narrowband telephony,
-    # adult narrowband telephony, and noisy cafe/street speech.
-    for i in range(30):
+    # 40 Hard Negatives: wideband adult, elderly wideband, elderly narrowband telephony,
+    # low-F0 male narrowband telephony, adult narrowband telephony, and noisy speech.
+    for i in range(40):
         seed = 10_000 + i
-        f0 = 95.0 + ((i * 19) % 165)
+        f0 = 90.0 + ((i * 19) % 165)
         kind = i % 5
         if kind == 0:
             clip = synth_human_voice(seed, 1.0, f0, 0.012 + (i % 5) * 0.002, 0.06 + (i % 4) * 0.01, 0.045, 0.008, 0.0, False)
@@ -368,7 +378,9 @@ def test_rigorous_adversarial_voice_and_call_gate() -> None:
             # Elderly hoarse/tremulous narrowband cellular human voice!
             clip = synth_human_voice(seed, 1.0, min(f0, 180.0), 0.026 + (i % 4) * 0.004, 0.12 + (i % 3) * 0.015, 0.080, 0.012, 4.5 + (i % 3) * 0.9, True)
         elif kind == 3:
-            clip = synth_human_voice(seed, 1.0, f0, 0.014 + (i % 4) * 0.002, 0.07 + (i % 4) * 0.01, 0.050, 0.010, 0.0, True)
+            # Low-F0 male & adult narrowband cellular telephony human voice
+            low_f0 = 88.0 + (i % 6) * 5.0 if i >= 20 else f0
+            clip = synth_human_voice(seed, 1.0, low_f0, 0.014 + (i % 4) * 0.002, 0.07 + (i % 4) * 0.01, 0.050, 0.010, 0.0, True)
         else:
             clip = synth_human_voice(seed, 1.0, f0, 0.015, 0.08, 0.065, 0.022, 0.0, False)
         t0 = time.perf_counter()
@@ -379,23 +391,34 @@ def test_rigorous_adversarial_voice_and_call_gate() -> None:
         else:
             tn += 1
 
-    # 30 Hard Positives: wideband TTS, noisy telephony-bandlimited vocoder,
-    # -90 dBFS digital-zero gated clone, and half-real/half-cloned splice.
-    for i in range(30):
+    # 40 Hard Positives: wideband TTS, telephony vocoder, -90 dBFS gated clone,
+    # half-real/half-cloned splice, and ElevenLabs breathy wideband + telephony clones.
+    hop_rates = (50.0, 62.5, 75.0, 80.0, 100.0)
+    for i in range(40):
         seed = 20_000 + i
-        f0 = 100.0 + ((i * 23) % 160)
-        kind = i % 4
+        f0 = 100.0 + ((i * 23) % 155)
+        kind = i % 5
         if kind == 0:
             clip = synth_cloned_voice(seed, 1.0, f0, False, False, 0.0)
         elif kind == 1:
-            # Noisy 3.4 kHz telephony-bandlimited cloned voice (~27 dB SNR channel noise).
             clip = synth_cloned_voice(seed, 1.0, f0, True, False, 0.0, telephony_noise=0.004)
         elif kind == 2:
             clip = synth_cloned_voice(seed, 1.0, f0, (i % 8) == 2, True, 0.0015, telephony_noise=0.003)
-        else:
+        elif kind == 3:
             h1 = synth_human_voice(seed, 0.6, f0, 0.016, 0.08, 0.06, 0.014, 0.0, False)
             h2 = synth_cloned_voice(seed + 999, 0.6, f0 + 2.0, False, False, 0.0)
             clip = h1 + h2
+        else:
+            clip = synth_elevenlabs_breathy_clone(
+                55_000 + i,
+                1.0,
+                f0,
+                hop_rates[i % len(hop_rates)],
+                0.080 + (i % 4) * 0.012,
+                0.012 + (i % 4) * 0.003,
+                0.004 + (i % 3) * 0.0015,
+                telephony=(i >= 20),
+            )
         t0 = time.perf_counter()
         v = analyze_voice_pcm(clip, 16_000)
         max_sec = max(max_sec, time.perf_counter() - t0)

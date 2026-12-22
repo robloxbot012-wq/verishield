@@ -32,4 +32,10 @@
     <string name="settings_device_tier">Mesin Pangreksa AI</string>
     <string name="settings_telemetry">Enggal-enggalan Data Anti-Penipuan Anonim</string>
     <string name="settings_impact">Ringkesan Dampak Pangreksa</string>
+    <string name="modal_phishing_warning_title">Pèngetan Situs Web Penipuan</string>
+    <string name="modal_phishing_warning_body">Iki situs web penipuan. Bisa uga nyolong informasi pribadhi utawa dhuwit sampeyan.</string>
+    <string name="tab_statistics">Statistik</string>
+    <string name="stats_phishing_blocked">Situs Phishing Diblokir</string>
+    <string name="engine_mode_auto">Mode Otomatis (Disaranaké)</string>
+    <string name="engine_tier2_manual_warning">Tingkat 2 nglakokaké modhèl AI lokal lan nggunakaké mémori luwih akèh. Yèn sampeyan duwé ponsel kuwat (RAM 6 GB+), beciké gunakaké kanggo akurasi maksimal.</string>
 </resources>

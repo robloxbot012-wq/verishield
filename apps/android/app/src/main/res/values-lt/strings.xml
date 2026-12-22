@@ -32,4 +32,10 @@
     <string name="settings_device_tier">DI apsaugos variklis</string>
     <string name="settings_telemetry">Anoniminis dalijimasis apsauga nuo sukčių</string>
     <string name="settings_impact">Apsaugos poveikio suvestinė</string>
+    <string name="modal_phishing_warning_title">Įspėjimas apie apgaulingą svetainę</string>
+    <string name="modal_phishing_warning_body">Tai apgaulinga svetainė. Ji gali pavogti jūsų asmeninę informaciją arba pinigus.</string>
+    <string name="tab_statistics">Statistika</string>
+    <string name="stats_phishing_blocked">Užblokuotos sukčiavimo svetainės</string>
+    <string name="engine_mode_auto">Automatinis režimas (Rekomenduojama)</string>
+    <string name="engine_tier2_manual_warning">2 lygis naudoja vietinį DI modelį ir daugiau atminties. Jei turite galingą telefoną (6 GB+ RAM), naudokite jį didžiausiam tikslumui.</string>
 </resources>

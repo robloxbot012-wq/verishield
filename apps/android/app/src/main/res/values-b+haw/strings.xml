@@ -32,4 +32,10 @@
     <string name="settings_device_tier">ʻEnekini Pale AI</string>
     <string name="settings_telemetry">Kaʻana Pale Hoʻopunipuni Inoa ʻOle</string>
     <string name="settings_impact">Hōʻuluʻulu Hopena Pale</string>
+    <string name="modal_phishing_warning_title">Aʻo Paʻa Pūnaewele Hoʻopunipuni</string>
+    <string name="modal_phishing_warning_body">He pūnaewele hoʻopunipuni kēia. Hiki ke ʻaihue i kāu ʻike pilikino a i ʻole kālā.</string>
+    <string name="tab_statistics">Heluhelu ʻIkepili</string>
+    <string name="stats_phishing_blocked">Nā Pūnaewele Hoʻopunipuni i Kāpae ʻia</string>
+    <string name="engine_mode_auto">ʻAno Aunoa (Manaʻo Paipai)</string>
+    <string name="engine_tier2_manual_warning">Hoʻohana ka Papa 2 i kahi kumu AI kūloko a hoʻohana i ka waihona nui aʻe. Inā he kelepona ikaika kāu (6 GB+ RAM), e hoʻohana no ka pololei loa.</string>
 </resources>

@@ -32,4 +32,10 @@
     <string name="settings_device_tier">AI ကာကွယ်ရေးအင်ဂျင်</string>
     <string name="settings_telemetry">အမည်မဖော်ဘဲ လိမ်လည်မှုကာကွယ်ရေးမျှဝေမှု</string>
     <string name="settings_impact">ကာကွယ်မှုအကျိုးသက်ရောက်မှုအကျဉ်းချုပ်</string>
+    <string name="modal_phishing_warning_title">လိမ်လည်ဝဘ်ဆိုက် သတိပေးချက်</string>
+    <string name="modal_phishing_warning_body">ဤဝဘ်ဆိုက်သည် လိမ်လည်ဝဘ်ဆိုက်ဖြစ်သည်။ သင့်ကိုယ်ရေးကိုယ်တာအချက်အလက် သို့မဟုတ် ငွေကြေးကို ခိုးယူနိုင်သည်။</string>
+    <string name="tab_statistics">စာရင်းအင်းများ</string>
+    <string name="stats_phishing_blocked">ပိတ်ဆို့ထားသော ဖစ်ရှင်းဆိုက်များ</string>
+    <string name="engine_mode_auto">အလိုအလျောက်မုဒ် (အကြံပြုထားသည်)</string>
+    <string name="engine_tier2_manual_warning">အဆင့် ၂ သည် စက်တွင်း AI မော်ဒယ်ကို အသုံးပြုပြီး မှတ်ဉာဏ်ပိုမိုသုံးစွဲသည်။ စွမ်းဆောင်ရည်မြင့်ဖုန်း (6 GB+ RAM) ရှိပါက အမြင့်ဆုံးတိကျမှုအတွက် အသုံးပြုသင့်သည်။</string>
 </resources>

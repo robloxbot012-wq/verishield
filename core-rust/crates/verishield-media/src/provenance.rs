@@ -145,6 +145,14 @@ pub fn analyze_provenance(bytes: &[u8]) -> ProvenanceReport {
                 push_unique(&mut matched_ai_markers, format!("generator:{label}"));
             }
         }
+        // Google LLC in XMP/metadata without Pixel hardware camera / digitalCapture context.
+        if (val_lc.contains("google llc") || key_lc.contains("google llc"))
+            && !val_lc.contains("digitalcapture")
+            && !val_lc.contains("pixel")
+        {
+            has_ai_metadata = true;
+            push_unique(&mut matched_ai_markers, "generator:Google AI".to_string());
+        }
 
         // Authentic hardware camera indicators in XMP/EXIF text.
         if val_lc.contains("digitalcapture") && !val_lc.contains("trainedalgorithmicmedia") {
@@ -172,6 +180,14 @@ pub fn analyze_provenance(bytes: &[u8]) -> ProvenanceReport {
                 has_ai_metadata = true;
                 push_unique(&mut matched_ai_markers, format!("exif_generator:{label}"));
             }
+        }
+        if lc.contains("google llc")
+            && !lc.contains("digitalcapture")
+            && !lc.contains("pixel")
+            && !has_camera_exposure_context(&lc)
+        {
+            has_ai_metadata = true;
+            push_unique(&mut matched_ai_markers, "exif_generator:Google AI".to_string());
         }
         if let Some(cam) = match_authentic_camera_make(&lc) {
             has_authentic_camera_exif = true;
@@ -848,6 +864,11 @@ fn inspect_c2pa_payload_bytes(
                 push_unique(ai_markers, format!("c2pa_generator:{label}"));
             }
         }
+        // Google LLC in C2PA without authentic Pixel / digitalCapture camera assertion.
+        if lc.contains("google llc") && !lc.contains("digitalcapture") && !lc.contains("pixel") {
+            *has_ai_c2pa = true;
+            push_unique(ai_markers, "c2pa_generator:Google AI".to_string());
+        }
     }
 
     // Authentic C2PA hardware camera capture assertions (must NOT be paired with AI assertions).
@@ -866,16 +887,47 @@ fn inspect_c2pa_payload_bytes(
 }
 
 const C2PA_AI_CLAIM_GENERATORS: &[(&str, &str)] = &[
+    // OpenAI
     ("openai", "OpenAI"),
+    ("chatgpt", "OpenAI ChatGPT"),
+    ("gpt-image-1", "OpenAI GPT-Image-1"),
+    ("gpt-image", "OpenAI GPT-Image"),
     ("dall-e", "DALL-E"),
     ("dall·e", "DALL-E"),
-    ("chatgpt", "OpenAI ChatGPT"),
+    ("dall e", "DALL-E"),
     ("sora", "OpenAI Sora"),
-    ("adobe firefly", "Adobe Firefly"),
-    ("firefly", "Adobe Firefly"),
+    // Google Gemini / Imagen / Veo / SynthID
+    ("made with google ai", "Google AI"),
+    ("gemini", "Google Gemini"),
+    ("imagen 4", "Google Imagen 4"),
+    ("imagen 3", "Google Imagen 3"),
     ("google imagen", "Google Imagen"),
     ("imagen", "Google Imagen"),
     ("google veo", "Google Veo"),
+    ("veo", "Google Veo"),
+    ("synthid", "Google SynthID"),
+    ("nano banana", "Google Nano Banana"),
+    // xAI Grok / Aurora / Flux
+    ("xai", "xAI Grok"),
+    ("grok-3", "xAI Grok-3"),
+    ("grok-2", "xAI Grok-2"),
+    ("grok", "xAI Grok"),
+    ("aurora", "xAI Aurora"),
+    ("flux.1", "Flux"),
+    ("flux", "Flux"),
+    ("black forest labs", "Black Forest Labs Flux"),
+    // DeepSeek
+    ("deepseek", "DeepSeek"),
+    ("janus-pro", "DeepSeek Janus-Pro"),
+    ("janus pro", "DeepSeek Janus-Pro"),
+    ("janus", "DeepSeek Janus"),
+    // Anthropic Claude
+    ("anthropic", "Anthropic Claude"),
+    ("claude artifact", "Anthropic Claude Artifact"),
+    ("claude", "Anthropic Claude"),
+    // Existing major generators
+    ("adobe firefly", "Adobe Firefly"),
+    ("firefly", "Adobe Firefly"),
     ("midjourney", "Midjourney"),
     ("runwayml", "Runway"),
     ("runway gen", "Runway"),
@@ -887,12 +939,50 @@ const C2PA_AI_CLAIM_GENERATORS: &[(&str, &str)] = &[
     ("heygen", "HeyGen"),
     ("synthesia", "Synthesia"),
     ("bing image creator", "Bing Image Creator"),
-    ("flux.1", "Flux"),
     ("ideogram", "Ideogram"),
     ("leonardo.ai", "Leonardo.Ai"),
 ];
 
 const AI_GENERATOR_SIGNATURES: &[(&str, &str)] = &[
+    // OpenAI
+    ("openai", "OpenAI"),
+    ("chatgpt", "OpenAI ChatGPT"),
+    ("gpt-image-1", "OpenAI GPT-Image-1"),
+    ("gpt-image", "OpenAI GPT-Image"),
+    ("dall-e", "DALL-E"),
+    ("dall·e", "DALL-E"),
+    ("dall e", "DALL-E"),
+    ("sora", "OpenAI Sora"),
+    // Google Gemini / Imagen / Veo / SynthID
+    ("made with google ai", "Google AI"),
+    ("gemini", "Google Gemini"),
+    ("imagen 4", "Google Imagen 4"),
+    ("imagen 3", "Google Imagen 3"),
+    ("google imagen", "Google Imagen"),
+    ("imagen", "Google Imagen"),
+    ("google veo", "Google Veo"),
+    ("veo", "Google Veo"),
+    ("synthid", "Google SynthID"),
+    ("nano banana", "Google Nano Banana"),
+    // xAI Grok / Aurora / Flux
+    ("xai", "xAI Grok"),
+    ("grok-3", "xAI Grok-3"),
+    ("grok-2", "xAI Grok-2"),
+    ("grok", "xAI Grok"),
+    ("aurora", "xAI Aurora"),
+    ("flux.1", "Flux"),
+    ("flux", "Flux"),
+    ("black forest labs", "Black Forest Labs Flux"),
+    // DeepSeek
+    ("deepseek", "DeepSeek"),
+    ("janus-pro", "DeepSeek Janus-Pro"),
+    ("janus pro", "DeepSeek Janus-Pro"),
+    ("janus", "DeepSeek Janus"),
+    // Anthropic Claude
+    ("anthropic", "Anthropic Claude"),
+    ("claude artifact", "Anthropic Claude Artifact"),
+    ("claude", "Anthropic Claude"),
+    // Existing major generators
     ("stable diffusion", "Stable Diffusion"),
     ("stability ai", "Stability AI"),
     ("automatic1111", "Stable Diffusion A1111"),
@@ -900,18 +990,12 @@ const AI_GENERATOR_SIGNATURES: &[(&str, &str)] = &[
     ("novelai", "NovelAI"),
     ("invokeai", "InvokeAI"),
     ("midjourney", "Midjourney"),
-    ("dall-e", "DALL-E"),
-    ("dall·e", "DALL-E"),
-    ("openai", "OpenAI"),
-    ("sora", "OpenAI Sora"),
     ("adobe firefly", "Adobe Firefly"),
-    ("google imagen", "Google Imagen"),
-    ("google veo", "Google Veo"),
     ("runwayml", "Runway"),
+    ("runway gen", "Runway"),
     ("heygen", "HeyGen"),
     ("synthesia", "Synthesia"),
     ("fooocus", "Fooocus"),
-    ("flux.1", "Flux"),
     ("ideogram", "Ideogram"),
     ("leonardo.ai", "Leonardo.Ai"),
     ("ai_generated", "AI Disclosure Tag"),

@@ -32,4 +32,10 @@
     <string name="settings_device_tier">موتور محافظت هوش مصنوعی</string>
     <string name="settings_telemetry">اشتراک‌گذاری ناشناس داده‌های ضدکلاهبرداری</string>
     <string name="settings_impact">خلاصه اثر محافظت</string>
+    <string name="modal_phishing_warning_title">هشدار وب‌سایت کلاهبرداری</string>
+    <string name="modal_phishing_warning_body">این یک وب‌سایت کلاهبرداری است. ممکن است اطلاعات شخصی یا پول شما را سرقت کند.</string>
+    <string name="tab_statistics">آمار</string>
+    <string name="stats_phishing_blocked">سایت‌های فیشینگ مسدودشده</string>
+    <string name="engine_mode_auto">حالت خودکار (توصیه‌شده)</string>
+    <string name="engine_tier2_manual_warning">سطح ۲ یک مدل هوش مصنوعی محلی اجرا می‌کند و حافظه بیشتری مصرف می‌کند. اگر گوشی قدرتمندی دارید (۶ گیگابایت رم یا بیشتر)، برای بیشترین دقت از آن استفاده کنید.</string>
 </resources>
