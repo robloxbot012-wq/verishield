@@ -23,7 +23,7 @@
           "date": "2026-12-26",
           "localizedDescription": "Initial iOS release with real Rust aarch64-apple-ios core linked (OpenAI, Gemini/SynthID, Grok, DeepSeek, Claude, ElevenLabs clones, phishing shield, Statistics dashboard, Auto/Manual Tier-2 settings, and 125 offline languages).",
           "downloadURL": "https://github.com/robloxbot012-wq/verishield/releases/download/v1.0.0/VeriShield-iOS-Sideload-FreeAppleID.ipa",
-          "size": 8500000,
+          "size": 3288690,
           "minOSVersion": "17.0"
         }
       ],
