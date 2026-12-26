@@ -144,4 +144,52 @@ class LanguageCatalogAndInvariantsTest {
             }
         }
     }
+
+    @Test
+    fun enforceV110RealDevicePolishInvariants() {
+        val appDir = resolveAppModuleDir()
+
+        // 1. Version bumped to 1.1.0 (versionCode = 2)
+        val buildGradle = File(appDir, "build.gradle.kts").readText(Charsets.UTF_8)
+        assertTrue(buildGradle.contains("versionCode = 2"))
+        assertTrue(buildGradle.contains("""versionName = "1.1.0""""))
+
+        // 2. Accessibility config omits restrictive android:packageNames for universal all-app monitoring
+        val accessibilityXml = File(appDir, "src/main/res/xml/link_guard_accessibility_config.xml")
+            .readText(Charsets.UTF_8)
+        assertFalse(
+            "link_guard_accessibility_config.xml must omit restrictive android:packageNames",
+            accessibilityXml.contains("android:packageNames"),
+        )
+
+        // 3. Home screen enforces uniform fixed heights (88.dp guard tiles, 116.dp summary boxes) & new 4 guards
+        val homeScreen = File(appDir, "src/main/java/com/verishield/app/ui/home/ShieldHomeScreen.kt")
+            .readText(Charsets.UTF_8)
+        assertTrue(homeScreen.contains("88.dp"))
+        assertTrue(homeScreen.contains("116.dp"))
+        assertTrue(homeScreen.contains("Web & Browsers"))
+        assertTrue(homeScreen.contains("Chrome, Edge, Bing, Safari"))
+        assertTrue(homeScreen.contains("Email & Apps"))
+        assertTrue(homeScreen.contains("Gmail, Mail & All Apps"))
+
+        // 4. Statistics screen enforces uniform 136.dp stat boxes, zero Estimated Money Saved (HK$), dynamic sources
+        val statsScreen = File(appDir, "src/main/java/com/verishield/app/ui/stats/StatisticsScreen.kt")
+            .readText(Charsets.UTF_8)
+        assertTrue(statsScreen.contains("136.dp"))
+        assertTrue(statsScreen.contains("Protection by Source"))
+        assertFalse(statsScreen.contains("Estimated Money Saved"))
+        assertFalse(statsScreen.contains("HK$"))
+        assertFalse(statsScreen.contains("estimatedHkdSaved"))
+        assertFalse(statsScreen.contains("SMS Messages"))
+
+        // 5. Settings screen uses single auto-loaded Llama 3.2 1B integrated model (no Qwen/Whisper/Sideload/HK$)
+        val settingsScreen = File(appDir, "src/main/java/com/verishield/app/ui/settings/SettingsScreen.kt")
+            .readText(Charsets.UTF_8)
+        assertTrue(settingsScreen.contains("Auto-Loaded"))
+        assertFalse(settingsScreen.contains("Qwen"))
+        assertFalse(settingsScreen.contains("Whisper"))
+        assertFalse(settingsScreen.contains("Sideload"))
+        assertFalse(settingsScreen.contains("HK$"))
+        assertFalse(settingsScreen.contains("Estimated Money Saved"))
+    }
 }

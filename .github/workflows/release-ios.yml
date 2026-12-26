@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: "Release tag to publish (e.g. v1.0.0)"
+        description: "Release tag to publish (e.g. v1.1.0)"
         required: true
-        default: "v1.0.0"
+        default: "v1.1.0"
 
 permissions:
   contents: write
@@ -37,6 +37,9 @@ jobs:
 
       - name: Build Rust VeriShieldCore.xcframework & Package Both iOS IPAs
         working-directory: apps/ios
+        env:
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_REVERSED_CLIENT_ID: ${{ secrets.GOOGLE_REVERSED_CLIENT_ID }}
         run: |
           chmod +x scripts/build-xcframework.sh scripts/package-ipa.sh
           ./scripts/build-xcframework.sh
@@ -83,7 +86,7 @@ jobs:
           chmod +x ./gradlew
           ./gradlew assembleDebug --stacktrace
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk dist/VeriShield-Android-v1.0.0.apk
+          cp app/build/outputs/apk/debug/app-debug.apk dist/VeriShield-Android-v1.1.0.apk
           ls -lh dist/
 
       - name: Upload Android APK artifact
@@ -128,16 +131,16 @@ jobs:
             TAG="${{ github.event.inputs.release_tag }}"
           fi
           cat > /tmp/release-notes.md <<'EOF'
-          ## VeriShield — Ready-to-Install Mobile Builds (100% Offline Rust Core)
+          ## VeriShield — Ready-to-Install Mobile Builds (100% Offline Proprietary Rust Core)
 
-          Every iOS `.ipa` below is compiled for physical **arm64 iPhones** (`iOS 17+`) with the real **zero-dependency Rust detection engine** (`VeriShieldCore.xcframework`, `VERISHIELD_FFI_LINKED`) statically linked — covering OpenAI, Google Gemini/SynthID, xAI Grok, DeepSeek Janus-Pro, Anthropic Claude, ElevenLabs voice clones, cross-app phishing websites, and all **125 offline languages**.
+          Every iOS `.ipa` below is compiled for physical **arm64 iPhones** (`iOS 17+`) with the real **zero-dependency proprietary Rust detection engine** (`VeriShieldCore.xcframework`, `VERISHIELD_FFI_LINKED`) and auto-loaded **Llama 3.2 1B (Q4_K_M)** — covering OpenAI, Google Gemini/SynthID, xAI Grok, DeepSeek Janus-Pro, Anthropic Claude, ElevenLabs voice clones, cross-app phishing websites across Chrome/Edge/Bing/Safari/Gmail/Apple Mail/Outlook/social apps, always-on Voice Guard, and all **125 offline languages**.
 
-          ### Which iOS file should I download?
+          ### Which mobile file should I download?
           | File | Best For | What's Included |
           |---|---|---|
           | **`VeriShield-iOS-Sideload-FreeAppleID.ipa`** | **Fastest install with a FREE Apple ID** (Sideloadly, AltStore, SideStore) | Main iOS SwiftUI app + real compiled Rust arm64 engine (1 single App ID, zero paid-only entitlements) |
-          | **`VeriShield-iOS-Full-AllExtensions.ipa`** | **Paid Apple Developer / Xcode / TrollStore** | Main app + **all 7 native iOS extensions** (Safari Web Extension, ReplayKit Screen Shield, CallKit Call Directory, iOS 18 Live Caller ID, Dynamic Island Live Activity, Share Extension, SMS Phishing Filter) |
-          | **`VeriShield-Android-v1.0.0.apk`** | **Android 8.0+ phones** | Full native Kotlin/Compose app with MediaProjection, Accessibility Link Guard, full-screen system blocking overlay, CallScreeningService, and VoiceGuardService |
+          | **`VeriShield-iOS-Full-AllExtensions.ipa`** | **Paid Apple Developer / Xcode / TrollStore** | Main app + **all 7 native iOS extensions** (Passive Cross-App Network Shield, Safari Web Extension, ReplayKit Screen Shield, CallKit Call Directory, iOS 18 Live Caller ID, Dynamic Island Live Activity, Share Extension) |
+          | **`VeriShield-Android-v1.1.0.apk`** | **Android 8.0+ phones** | Full native Kotlin/Compose app with universal all-app Accessibility Link Guard, full-screen system blocking overlay, CallScreeningService, and default-ON VoiceGuardService |
 
           ### How to install on your iPhone (2 minutes — Free Apple ID)
           > Apple requires every iPhone app to be signed with an Apple ID before iOS will open it.
@@ -150,7 +153,7 @@ jobs:
           3. **With Xcode on Mac (Full 7 Extensions)**:
              - Clone the repo, run `cd apps/ios && ./scripts/build-xcframework.sh && xcodegen generate --spec project-device-full.yml && open VeriShieldFull.xcodeproj`, select your Team under **Signing & Capabilities**, and press **Run (⌘R)**.
 
-          See `docs/INSTALL_IOS.md` for full troubleshooting and Google Sign-In setup.
+          See `docs/INSTALL_IOS.md` for full troubleshooting and optional Google Sign-In setup (`GOOGLE_CLIENT_ID` / `GOOGLE_REVERSED_CLIENT_ID`).
           EOF
 
           if gh release view "${TAG}" >/dev/null 2>&1; then

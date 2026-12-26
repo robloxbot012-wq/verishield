@@ -164,13 +164,15 @@ class ScreenMonitorService : Service() {
         when (val stage1 = TwoStageInterventionCoordinator.Shared.onMediaVerdict(verdict)) {
             is Stage1EvaluationResult.EmitVisualHapticAlert -> {
                 NotificationHelper.postStage1AiContentAlert(this, stage1.verdict.plainReason)
+                val activeApp = VeriShieldStateStore.lastForegroundAppName ?: "Visual Shield"
                 VeriShieldStateStore.recordAiMediaFlagged(
                     headline = getString(R.string.notif_ai_detected_title),
                     plainSummary = stage1.verdict.plainReason,
-                    sourceLabel = "Screen Shield · Live Offline",
+                    sourceLabel = "Email & Apps · $activeApp",
                     riskLevel = stage1.verdict.riskLevel,
                     confidence = stage1.verdict.confidence,
                     signals = stage1.verdict.signals,
+                    sourceAppName = activeApp,
                 )
             }
             Stage1EvaluationResult.NoAlert -> Unit

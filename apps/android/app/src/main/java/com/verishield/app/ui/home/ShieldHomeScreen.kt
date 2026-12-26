@@ -29,13 +29,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.LinkOff
 import androidx.compose.material.icons.rounded.OfflineBolt
 import androidx.compose.material.icons.rounded.QrCode2
-import androidx.compose.material.icons.rounded.ScreenSearchDesktop
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material.icons.rounded.Warning
@@ -65,6 +66,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.verishield.app.R
 import com.verishield.app.auth.AuthUiState
 import com.verishield.app.data.VeriShieldAppState
@@ -79,6 +81,9 @@ import com.verishield.app.ui.theme.RiskLevelBadge
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+
+private val LIVE_GUARD_TILE_HEIGHT = 88.dp
+private val TODAY_SUMMARY_TILE_HEIGHT = 116.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -137,7 +142,7 @@ fun ShieldHomeScreen(
                 )
             }
 
-            // 2. Today's Protection Summary (3-card tactile row)
+            // 2. Today's Protection Summary (3 uniform fixed-height boxes)
             item(key = "today_summary") {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     HigSectionHeader(
@@ -200,6 +205,10 @@ private fun HeroLiveProtectionCard(
     )
 
     val isProtected = appState.isAllCoreProtectionActive
+    val webGuardActive = appState.guards[GuardKind.LINK_GUARD]?.isActive == true
+    val emailAppsActive = appState.guards[GuardKind.SCREEN_SHIELD]?.isActive == true
+    val callShieldActive = appState.guards[GuardKind.CALL_SHIELD]?.isActive == true
+    val voiceGuardActive = appState.voiceGuardEnabled && (appState.guards[GuardKind.VOICE_GUARD]?.isActive != false)
 
     HigCard(
         borderColor = if (isProtected) colors.greenAccent.copy(alpha = 0.45f) else colors.amberAccent,
@@ -317,25 +326,31 @@ private fun HeroLiveProtectionCard(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // 4 Glanceable Live Guard Status Pills (Screen Shield, Link Guard, Call Shield, Voice Guard)
+        // 4 Uniform Fixed-Size Live Guard Tiles (2×2 grid, exact 88.dp height & equal weight(1f) width)
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 LiveGuardPill(
-                    label = stringResource(R.string.guard_screen_shield),
-                    icon = Icons.Rounded.ScreenSearchDesktop,
-                    active = appState.guards[GuardKind.SCREEN_SHIELD]?.isActive == true,
-                    onClick = { onToggleGuard(GuardKind.SCREEN_SHIELD) },
-                    modifier = Modifier.weight(1f),
+                    title = "Web & Browsers",
+                    subtitle = "Chrome, Edge, Bing, Safari",
+                    icon = Icons.Rounded.Language,
+                    active = webGuardActive,
+                    onClick = { onToggleGuard(GuardKind.LINK_GUARD) },
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(LIVE_GUARD_TILE_HEIGHT),
                 )
                 LiveGuardPill(
-                    label = stringResource(R.string.guard_link_guard),
-                    icon = Icons.Rounded.LinkOff,
-                    active = appState.guards[GuardKind.LINK_GUARD]?.isActive == true,
-                    onClick = { onToggleGuard(GuardKind.LINK_GUARD) },
-                    modifier = Modifier.weight(1f),
+                    title = "Email & Apps",
+                    subtitle = "Gmail, Mail & All Apps",
+                    icon = Icons.Rounded.Email,
+                    active = emailAppsActive,
+                    onClick = { onToggleGuard(GuardKind.SCREEN_SHIELD) },
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(LIVE_GUARD_TILE_HEIGHT),
                 )
             }
             Row(
@@ -343,18 +358,24 @@ private fun HeroLiveProtectionCard(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 LiveGuardPill(
-                    label = stringResource(R.string.guard_call_shield),
+                    title = stringResource(R.string.guard_call_shield),
+                    subtitle = "Pre-Ring Offline",
                     icon = Icons.Rounded.Call,
-                    active = appState.guards[GuardKind.CALL_SHIELD]?.isActive == true,
+                    active = callShieldActive,
                     onClick = { onToggleGuard(GuardKind.CALL_SHIELD) },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(LIVE_GUARD_TILE_HEIGHT),
                 )
                 LiveGuardPill(
-                    label = stringResource(R.string.guard_voice_guard),
+                    title = stringResource(R.string.guard_voice_guard),
+                    subtitle = if (voiceGuardActive) "Active Offline" else "Paused",
                     icon = Icons.Rounded.GraphicEq,
-                    active = appState.guards[GuardKind.VOICE_GUARD]?.isActive == true,
+                    active = voiceGuardActive,
                     onClick = { onToggleGuard(GuardKind.VOICE_GUARD) },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(LIVE_GUARD_TILE_HEIGHT),
                 )
             }
         }
@@ -363,7 +384,8 @@ private fun HeroLiveProtectionCard(
 
 @Composable
 private fun LiveGuardPill(
-    label: String,
+    title: String,
+    subtitle: String,
     icon: ImageVector,
     active: Boolean,
     onClick: () -> Unit,
@@ -373,7 +395,7 @@ private fun LiveGuardPill(
     val haptic = LocalHapticFeedback.current
     Surface(
         modifier = modifier
-            .defaultMinSize(minHeight = HIG_MIN_TOUCH_TARGET)
+            .height(LIVE_GUARD_TILE_HEIGHT)
             .clickable {
                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                 onClick()
@@ -385,29 +407,56 @@ private fun LiveGuardPill(
             color = if (active) colors.greenAccent.copy(alpha = 0.5f) else colors.hairlineBorder,
         ),
     ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 12.dp, vertical = 9.dp),
+            verticalArrangement = Arrangement.SpaceBetween,
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = if (active) colors.greenOnContainer else colors.labelSecondary,
-                modifier = Modifier.size(20.dp),
-            )
-            Column(modifier = Modifier.weight(1f)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = if (active) colors.greenOnContainer else colors.labelSecondary,
+                    modifier = Modifier.size(18.dp),
+                )
                 Text(
-                    text = label,
-                    style = MaterialTheme.typography.labelLarge,
+                    text = if (active) "Active" else "Paused",
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        fontSize = 11.sp,
+                        lineHeight = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    ),
+                    color = if (active) colors.greenOnContainer else colors.labelSecondary,
+                    maxLines = 1,
+                )
+            }
+
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.labelLarge.copy(
+                        fontSize = 14.sp,
+                        lineHeight = 17.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    ),
                     color = colors.labelPrimary,
-                    maxLines = 2,
+                    maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = if (active) "On" else "Paused",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = if (active) colors.greenOnContainer else colors.labelSecondary,
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        fontSize = 11.sp,
+                        lineHeight = 14.sp,
+                    ),
+                    color = if (active) colors.greenOnContainer.copy(alpha = 0.9f) else colors.labelSecondary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }
@@ -431,7 +480,9 @@ private fun TodaySummaryRow(
             icon = Icons.Rounded.Warning,
             accentColor = colors.amberAccent,
             badgeBg = colors.amberContainer,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier
+                .weight(1f)
+                .height(TODAY_SUMMARY_TILE_HEIGHT),
         )
         SummaryMetricTile(
             count = linksBlocked,
@@ -439,7 +490,9 @@ private fun TodaySummaryRow(
             icon = Icons.Rounded.LinkOff,
             accentColor = colors.redAccent,
             badgeBg = colors.redContainer,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier
+                .weight(1f)
+                .height(TODAY_SUMMARY_TILE_HEIGHT),
         )
         SummaryMetricTile(
             count = callsScreened,
@@ -447,7 +500,9 @@ private fun TodaySummaryRow(
             icon = Icons.Rounded.Call,
             accentColor = colors.blueAccent,
             badgeBg = colors.blueContainer,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier
+                .weight(1f)
+                .height(TODAY_SUMMARY_TILE_HEIGHT),
         )
     }
 }
@@ -463,18 +518,20 @@ private fun SummaryMetricTile(
 ) {
     val colors = LocalHigColors.current
     Surface(
-        modifier = modifier,
+        modifier = modifier.height(TODAY_SUMMARY_TILE_HEIGHT),
         shape = RoundedCornerShape(20.dp),
         color = colors.cardBackground,
         border = BorderStroke(1.dp, colors.hairlineBorder),
     ) {
         Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.SpaceBetween,
         ) {
             Box(
                 modifier = Modifier
-                    .size(38.dp)
+                    .size(32.dp)
                     .clip(CircleShape)
                     .background(badgeBg),
                 contentAlignment = Alignment.Center,
@@ -483,21 +540,31 @@ private fun SummaryMetricTile(
                     imageVector = icon,
                     contentDescription = null,
                     tint = accentColor,
-                    modifier = Modifier.size(20.dp),
+                    modifier = Modifier.size(18.dp),
                 )
             }
-            Text(
-                text = count.toString(),
-                style = MaterialTheme.typography.headlineLarge,
-                color = colors.labelPrimary,
-            )
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium,
-                color = colors.labelSecondary,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = count.toString(),
+                    style = MaterialTheme.typography.headlineLarge.copy(
+                        fontSize = 24.sp,
+                        lineHeight = 28.sp,
+                    ),
+                    color = colors.labelPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        fontSize = 12.sp,
+                        lineHeight = 15.sp,
+                    ),
+                    color = colors.labelSecondary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }

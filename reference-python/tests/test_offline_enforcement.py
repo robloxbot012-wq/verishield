@@ -18,8 +18,11 @@ from pathlib import Path
 import pytest
 
 from verishield_py import (
+    DEFAULT_CATALOG,
     DEFAULT_PARTNER_ROOT_PUBKEY,
     HK_PARTNER_PRESETS,
+    INTEGRATED_TIER2_MODEL_FILENAME,
+    INTEGRATED_TIER2_MODEL_ID,
     AnonymizedThreatSignal,
     DeviceCapabilities,
     DeviceTier,
@@ -33,6 +36,7 @@ from verishield_py import (
     ThreatCategory,
     ThreatFeedDelta,
     ThreatFeedStore,
+    TierOrchestrator,
     VeriShieldReferenceEngine,
     analyze_image_bytes,
     analyze_rgba_frame,
@@ -133,12 +137,26 @@ def test_all_verishield_subsystems_run_100_percent_offline(
     )
     assert not v_human.is_synthetic_or_scam
 
-    # 6. Tier-2 Semantic Coercion Engine & GGUF ModelManager Sideload
+    # 6. Tier-2 Semantic Coercion Engine & Single Integrated Llama-3.2-1B ModelManager
+    assert len(DEFAULT_CATALOG) == 1
+    assert DEFAULT_CATALOG[0].id == "Llama-3.2-1B-Instruct-Q4_K_M"
+    assert DEFAULT_CATALOG[0].filename == "llama-3.2-1b-instruct-q4_k_m.gguf"
+    assert DEFAULT_CATALOG[0].min_ram_mb == 6144
+    assert not any("Qwen" in m.id or "Whisper" in m.id for m in DEFAULT_CATALOG)
+
     flagship = DeviceCapabilities(
         ram_mb=8192,
         cpu_cores=8,
         has_npu_or_fp16=True,
         battery_percent=85,
+        low_power_mode=False,
+        user_opted_in_tier2=True,
+    )
+    budget = DeviceCapabilities(
+        ram_mb=4096,
+        cpu_cores=4,
+        has_npu_or_fp16=False,
+        battery_percent=90,
         low_power_mode=False,
         user_opted_in_tier2=True,
     )
@@ -156,14 +174,17 @@ def test_all_verishield_subsystems_run_100_percent_offline(
 
     with tempfile.TemporaryDirectory() as tmp:
         models_dir = Path(tmp) / "models"
-        src = Path(tmp) / "mock.gguf"
+        src = Path(tmp) / INTEGRATED_TIER2_MODEL_FILENAME
         payload = b"GGUF" + (3).to_bytes(4, "little") + b"\xab" * 512
         src.write_bytes(payload)
         mgr = ModelManager(models_dir, safety_margin_bytes=1024)
+        catalog = mgr.list_catalog()
+        assert len(catalog) == 1 and catalog[0].id == INTEGRATED_TIER2_MODEL_ID
+        assert mgr.auto_load_integrated_model().state == "not_installed"
         mgr.register_model(
             GgufModelSpec(
-                id="Offline-Test-GGUF",
-                filename="mock.gguf",
+                id=INTEGRATED_TIER2_MODEL_ID,
+                filename=INTEGRATED_TIER2_MODEL_FILENAME,
                 role=ModelRole.SEMANTIC_LLM,
                 quantization="Q4_K_M",
                 size_bytes=len(payload),
@@ -171,8 +192,13 @@ def test_all_verishield_subsystems_run_100_percent_offline(
                 expected_sha256=sha256_hex(payload),
             )
         )
-        st = mgr.import_sideloaded_file("Offline-Test-GGUF", src, 100_000)
+        st = mgr.import_sideloaded_file(INTEGRATED_TIER2_MODEL_ID, src, 100_000)
         assert st.is_ready() and mgr.has_ready_semantic_llm()
+        auto_st = mgr.auto_load_integrated_model()
+        assert auto_st.is_ready()
+        orch = TierOrchestrator()
+        assert orch.evaluate(flagship, mgr.has_ready_semantic_llm()).selected_tier == DeviceTier.ENHANCED
+        assert orch.evaluate(budget, mgr.has_ready_semantic_llm()).selected_tier == DeviceTier.STANDARD
 
     # 7. Enterprise: Ed25519, Partner QR, .vsfeed Threat Feed, Zero-PII Telemetry, Impact
     kp = demo_partner_root_keypair()

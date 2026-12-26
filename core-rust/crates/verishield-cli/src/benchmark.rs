@@ -1036,11 +1036,11 @@ fn run_rigorous_media(metrics: &mut SystemMetrics) {
 }
 
 // ============================================================================
-// 2. AD_LINK RIGOROUS ADVERSARIAL BENCHMARK (384 Cases: 192 HN + 192 HP)
+// 2. AD_LINK RIGOROUS ADVERSARIAL BENCHMARK (480 Cases: 240 HN + 240 HP)
 // ============================================================================
 
 fn run_rigorous_ad_link(metrics: &mut SystemMetrics) {
-    // --- 192 HARD NEGATIVES (24 distinct adversarial families * 8 variants) ---
+    // --- 240 HARD NEGATIVES (30 distinct adversarial families * 8 variants) ---
     let hn_seeds: &[(&str, &str)] = &[
         (
             "https://www.police.gov.hk/ppp_en/04_crime_matters/adcc/",
@@ -1138,6 +1138,30 @@ fn run_rigorous_ad_link(metrics: &mut SystemMetrics) {
             "https://www.hongkongpost.hk/en/home/index.html",
             "Hongkong Post official parcel tracking — beware of fake customs SMS",
         ),
+        (
+            "https://mail.google.com/mail/u/0/#inbox",
+            "From: Alice Chan <alice@gmail.com>\nSunday dim sum invitation with family",
+        ),
+        (
+            "https://outlook.live.com/mail/0/inbox",
+            "Outlook Mail inbox — community center calendar reminder",
+        ),
+        (
+            "https://www.bing.com/search?q=hsbc+branch+hours",
+            "Bing Search results for HSBC Hong Kong branches",
+        ),
+        (
+            "https://www.icloud.com/mail/",
+            "Apple iCloud Mail inbox — doctor clinic confirmation",
+        ),
+        (
+            "https://chrome.google.com/webstore",
+            "Official Chrome Web Store extensions directory",
+        ),
+        (
+            "https://edge-computing.org/docs",
+            "Technical documentation for edge computing developers",
+        ),
     ];
 
     for (idx, &(base_url, base_text)) in hn_seeds.iter().enumerate() {
@@ -1159,7 +1183,7 @@ fn run_rigorous_ad_link(metrics: &mut SystemMetrics) {
         }
     }
 
-    // --- 192 HARD POSITIVES (24 distinct adversarial attack classes * 8 variants) ---
+    // --- 240 HARD POSITIVES (30 distinct adversarial attack classes * 8 variants) ---
     // Explicitly verifies `InterventionAction::BlockPhishingWithModal` for phishing/scam links
     // vs `InterventionAction::BlockLinkWithModal` for flagged AI-generated ad containers.
     let hp_seeds: &[(&str, &str, bool, bool, InterventionAction)] = &[
@@ -1259,6 +1283,50 @@ fn run_rigorous_ad_link(metrics: &mut SystemMetrics) {
         (
             "https://mail-portal-check.net/bank-update",
             "From: HSBC Security Team <alert@secure-hsbc-notice.xyz>\nReply-To: verify@evil-drop.top\nspf=fail dkim=fail\nUpdate bank details immediately",
+            false,
+            false,
+            InterventionAction::BlockPhishingWithModal,
+        ),
+        // Safe RFC 2606 `.invalid` phishing test URLs (HSBC OAuth, SF Express pay-card, Punycode)
+        (
+            "https://hsbc.com.hk.verify-login-security.invalid/oauth",
+            "HSBC security alert — verify your login",
+            false,
+            false,
+            InterventionAction::BlockPhishingWithModal,
+        ),
+        (
+            "https://sf-express-hk-customs.invalid/pay-card",
+            "SF Express customs clearance fee due",
+            false,
+            false,
+            InterventionAction::BlockPhishingWithModal,
+        ),
+        (
+            "https://xn--hsb-8na.verify-account.invalid/login",
+            "Verify your login immediately",
+            false,
+            false,
+            InterventionAction::BlockPhishingWithModal,
+        ),
+        // Gmail/Outlook/Apple Mail & Chrome/Edge/Bing phishing coverage
+        (
+            "https://mail.google.com/mail/u/0/#inbox",
+            "From: HSBC Security Team <hsbc.alert.hk@gmail.com>\nVerify your login immediately",
+            false,
+            false,
+            InterventionAction::BlockPhishingWithModal,
+        ),
+        (
+            "https://chrome-update-critical.xyz/download",
+            "Chrome critical update required immediately",
+            false,
+            false,
+            InterventionAction::BlockPhishingWithModal,
+        ),
+        (
+            "https://bing-rewards-bonus.xyz/claim",
+            "Bing rewards claim — exclusive prize",
             false,
             false,
             InterventionAction::BlockPhishingWithModal,

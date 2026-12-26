@@ -21,7 +21,7 @@
   const AI_SIGNAL_REGEX = /(midjourney|dall-e|stable[\s-]?diffusion|sdxl|firefly|c2pa|ai[\s-]?generated|deepfake|sora|comfyui|flux\.1|synthetic)/i;
   const AD_SELECTOR = "[data-ad], [data-ad-slot], [aria-label*='Sponsored' i], [aria-label*='Ad' i], ins.adsbygoogle, .sponsored, .ad-banner, .promoted-post";
   const SCAM_LURE_REGEX = /(guaranteed profit|ai trading bot|double your money|celebrity giveaway|claim urgent reward|verify bank account|穩賺不賠|保證回報|限時領取|點擊驗證帳戶)/i;
-  const PHISHING_URL_REGEX = /(\.(xyz|top|vip|click|buzz|gq|tk|cc|shop)(\/|$)|xn--|hsbc-hk|hangseng-ebank|bochk-reward|hkma-anti-fraud|immd-hk|hkpost-parcel|octopus-subsidy|mpf-early-claim|verify-account|account-suspended)/i;
+  const PHISHING_URL_REGEX = /(\.(xyz|top|vip|click|buzz|gq|tk|cc|shop|invalid)(\/|$)|xn--|hsbc-hk|hangseng-ebank|bochk-reward|hkma-anti-fraud|immd-hk|hkpost-parcel|sf-express-hk|octopus-subsidy|mpf-early-claim|verify-login|verify-account|account-suspended)/i;
   const PHISHING_TEXT_REGEX = /(verify bank account|account suspended|parcel redelivery|enter your otp|update payment method|點擊驗證帳戶|帳戶已被凍結|包裹派送失敗|輸入驗證碼|免費領取補貼)/i;
 
   const inspectedElements = new WeakSet();

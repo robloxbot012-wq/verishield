@@ -239,7 +239,6 @@ private fun VeriShieldRoot(
                         onVerifySamplePartnerQr = viewModel::verifySampleHkPartnerQr,
                         onClearPartnerPass = viewModel::clearPartnerPass,
                         onSelectEngineMode = viewModel::setEngineMode,
-                        onVerifyOfflineModel = viewModel::verifyOfflineModelPack,
                         onToggleTelemetryOptIn = viewModel::setTelemetryOptIn,
                         onRequestScreenShieldPermission = onRequestScreenShield,
                         modifier = Modifier.padding(innerPadding),

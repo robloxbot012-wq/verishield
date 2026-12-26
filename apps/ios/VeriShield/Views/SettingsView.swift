@@ -173,6 +173,13 @@ public struct SettingsView: View {
         }
     }
 
+    private var totalProtectionsCount: UInt64 {
+        appState.impactSnapshot.aiItemsFlagged
+            &+ appState.impactSnapshot.phishingSitesBlocked
+            &+ appState.impactSnapshot.aiLinksBlocked
+            &+ appState.impactSnapshot.scamCallsBlocked
+    }
+
     // MARK: - 4. Opt-In Telemetry (Default OFF) & Gerontech Impact Summary
 
     private var privacyAndImpactSection: some View {
@@ -192,14 +199,14 @@ public struct SettingsView: View {
                 HStack {
                     Label(appState.t(.settingsImpact), systemImage: "chart.bar.doc.horizontal.fill")
                     Spacer()
-                    Text("HK$\(appState.impactSnapshot.estimatedHKDSaved)")
+                    Text("\(totalProtectionsCount) stopped")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(HIGPalette.safe)
                 }
                 .frame(minHeight: 44)
             }
         } header: {
-            Text("Privacy & Gerontech Impact")
+            Text("Privacy & Protection Summary")
         }
     }
 
@@ -217,7 +224,7 @@ public struct SettingsView: View {
     }
 }
 
-/// Gerontech & B2B2C Impact Summary view with zero-PII JSON grant export.
+/// Zero-PII Protection Impact Summary view with anonymized JSON grant export.
 public struct ImpactSummaryView: View {
     @EnvironmentObject private var appState: AppState
 
@@ -231,7 +238,6 @@ public struct ImpactSummaryView: View {
                 LabeledContent(appState.t(.summaryLinksBlocked), value: "\(appState.impactSnapshot.aiLinksBlocked)")
                 LabeledContent(appState.t(.summaryCallsScreened), value: "\(appState.impactSnapshot.callsScreened)")
                 LabeledContent("Scam Calls Blocked", value: "\(appState.impactSnapshot.scamCallsBlocked)")
-                LabeledContent("Estimated Loss Avoided", value: "HK$\(appState.impactSnapshot.estimatedHKDSaved)")
             }
 
             Section {

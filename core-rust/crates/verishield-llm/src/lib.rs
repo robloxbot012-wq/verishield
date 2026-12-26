@@ -13,7 +13,8 @@ pub mod tier;
 pub use model_manager::{
     preflight_disk_space, verify_local_model_file, BuiltinModelEntry, GgufModelSpec, ModelError,
     ModelManager, ModelRole, ModelStatus, DEFAULT_CATALOG, DEFAULT_DISK_SAFETY_MARGIN_BYTES,
-    GGUF_MAGIC, SUPPORTED_GGUF_VERSIONS,
+    GGUF_MAGIC, INTEGRATED_TIER2_MODEL_FILENAME, INTEGRATED_TIER2_MODEL_ID,
+    SUPPORTED_GGUF_VERSIONS,
 };
 pub use semantic::{
     analyze_semantic_transcript, analyze_semantic_with_backend,
@@ -110,7 +111,7 @@ mod tests {
     }
 
     // -------------------------------------------------------------------------
-    // 2. Offline GGUF Model Catalog, SHA-256 Sideload, & Preflight Tests
+    // 2. Single Integrated Llama-3.2-1B Catalog, Auto-Load, SHA-256 & Preflight
     // -------------------------------------------------------------------------
 
     #[test]
@@ -121,31 +122,42 @@ mod tests {
             .as_nanos();
         let base_dir = std::env::temp_dir().join(format!("verishield_llm_test_{unique}"));
         let models_dir = base_dir.join("models");
-        let sideload_dir = base_dir.join("usb_sideload");
+        let sideload_dir = base_dir.join("staging");
         fs::create_dir_all(&sideload_dir).unwrap();
 
         let mgr = ModelManager::new(&models_dir).with_safety_margin_bytes(4096);
 
-        // Default catalog contains all 3 canonical offline GGUF models.
+        // Default catalog contains ONLY the single integrated Llama-3.2-1B Tier-2 model
+        // (no multi-model user choice; zero Qwen/Whisper entries).
+        assert_eq!(DEFAULT_CATALOG.len(), 1);
         let catalog = mgr.list_catalog();
-        assert!(catalog.iter().any(|m| m.id == "Qwen2.5-1.5B-Instruct-Q4_K_M"));
-        assert!(catalog.iter().any(|m| m.id == "Llama-3.2-1B-Instruct-Q4_K_M"));
-        assert!(catalog.iter().any(|m| m.id == "Whisper-Tiny-Q5"));
+        assert_eq!(catalog.len(), 1);
+        assert_eq!(catalog[0].id, INTEGRATED_TIER2_MODEL_ID);
+        assert_eq!(catalog[0].id, "Llama-3.2-1B-Instruct-Q4_K_M");
+        assert_eq!(catalog[0].filename, "llama-3.2-1b-instruct-q4_k_m.gguf");
+        assert_eq!(catalog[0].role, ModelRole::SemanticLlm);
+        assert_eq!(catalog[0].min_ram_mb, 6144);
+        assert!(!catalog.iter().any(|m| m.id.contains("Qwen") || m.id.contains("Whisper")));
         assert!(!mgr.has_ready_semantic_llm());
 
-        // Create a valid mock GGUF v3 file on disk for offline sideload verification.
+        // Auto-load before GGUF artifact exists stays NotInstalled -> clean Tier-1 fallback.
+        let initial_auto = mgr.auto_load_integrated_model().unwrap();
+        assert_eq!(initial_auto, ModelStatus::NotInstalled);
+        assert!(!mgr.has_ready_semantic_llm());
+
+        // Create a valid mock GGUF v3 file on disk for integrated auto-load & sideload checks.
         let mut mock_gguf = Vec::new();
         mock_gguf.extend_from_slice(b"GGUF");
         mock_gguf.extend_from_slice(&3u32.to_le_bytes());
         mock_gguf.extend_from_slice(&[0xAB; 2048]);
         let expected_hash = sha256_hex(&mock_gguf);
 
-        let src_path = sideload_dir.join("mock-qwen.gguf");
+        let src_path = sideload_dir.join("llama-3.2-1b-instruct-q4_k_m.gguf");
         fs::write(&src_path, &mock_gguf).unwrap();
 
         mgr.register_model(GgufModelSpec {
-            id: String::from("Mock-Qwen-Test"),
-            filename: String::from("mock-qwen.gguf"),
+            id: String::from(INTEGRATED_TIER2_MODEL_ID),
+            filename: String::from(INTEGRATED_TIER2_MODEL_FILENAME),
             role: ModelRole::SemanticLlm,
             quantization: String::from("Q4_K_M"),
             size_bytes: mock_gguf.len() as u64,
@@ -155,40 +167,55 @@ mod tests {
         });
 
         // Disk-space preflight rejects insufficient space cleanly before touching disk.
-        let space_err = mgr.import_sideloaded_file("Mock-Qwen-Test", &src_path, 1024);
+        let space_err = mgr.import_sideloaded_file(INTEGRATED_TIER2_MODEL_ID, &src_path, 1024);
         assert!(matches!(
             space_err,
             Err(ModelError::InsufficientDiskSpace { .. })
         ));
         assert!(matches!(
-            mgr.status("Mock-Qwen-Test"),
+            mgr.status(INTEGRATED_TIER2_MODEL_ID),
             Some(ModelStatus::InsufficientSpace { .. })
         ));
 
-        // Valid sideload passes SHA-256 + GGUF header check and atomically moves to Ready.
+        // Valid import passes SHA-256 + GGUF header check and atomically moves to Ready.
         let ok_status = mgr
-            .import_sideloaded_file("Mock-Qwen-Test", &src_path, 100_000)
-            .expect("valid GGUF sideload should pass");
+            .import_sideloaded_file(INTEGRATED_TIER2_MODEL_ID, &src_path, 100_000)
+            .expect("valid integrated Llama-3.2-1B GGUF import should pass");
         assert!(ok_status.is_ready());
-        assert!(mgr.is_model_ready("Mock-Qwen-Test"));
+        assert!(mgr.is_model_ready(INTEGRATED_TIER2_MODEL_ID));
         assert!(mgr.has_ready_semantic_llm());
+
+        // Auto-load on subsequent startup verifies cached integrated model automatically!
+        let auto_ready = mgr
+            .auto_load_integrated_model()
+            .expect("cached integrated Llama-3.2-1B GGUF should auto-load cleanly");
+        assert!(auto_ready.is_ready());
+        let orch = TierOrchestrator::new();
+        assert_eq!(
+            orch.evaluate(&flagship_caps(), mgr.has_ready_semantic_llm()).selected_tier,
+            DeviceTier::Enhanced
+        );
+        assert_eq!(
+            orch.evaluate(&budget_caps(), mgr.has_ready_semantic_llm()).selected_tier,
+            DeviceTier::Standard
+        );
 
         // Tampered file fails SHA-256 check and sets status to Corrupted.
         let mut tampered = mock_gguf.clone();
         tampered[20] ^= 0xFF;
         let bad_path = sideload_dir.join("tampered.gguf");
         fs::write(&bad_path, &tampered).unwrap();
-        let tamper_err = mgr.import_sideloaded_file("Mock-Qwen-Test", &bad_path, 100_000);
+        let tamper_err = mgr.import_sideloaded_file(INTEGRATED_TIER2_MODEL_ID, &bad_path, 100_000);
         assert!(matches!(tamper_err, Err(ModelError::Sha256Mismatch { .. })));
         assert!(matches!(
-            mgr.status("Mock-Qwen-Test"),
+            mgr.status(INTEGRATED_TIER2_MODEL_ID),
             Some(ModelStatus::Corrupted { .. })
         ));
 
         // Non-GGUF file fails header check.
         let non_gguf_path = sideload_dir.join("not_gguf.bin");
         fs::write(&non_gguf_path, b"NOT_GGUF_PAYLOAD_123456789").unwrap();
-        let hdr_err = mgr.import_sideloaded_file("Mock-Qwen-Test", &non_gguf_path, 100_000);
+        let hdr_err = mgr.import_sideloaded_file(INTEGRATED_TIER2_MODEL_ID, &non_gguf_path, 100_000);
         assert!(matches!(hdr_err, Err(ModelError::InvalidGgufHeader(_))));
 
         let _ = fs::remove_dir_all(&base_dir);
@@ -214,7 +241,7 @@ mod tests {
     struct StubAsr;
     impl LocalAsrBackend for StubAsr {
         fn backend_name(&self) -> &str {
-            "whisper-tiny-q5-mock"
+            "offline-asr-mock"
         }
         fn transcribe_pcm_16k(
             &self,
@@ -232,9 +259,13 @@ mod tests {
 
     #[test]
     fn adapter_config_prompt_builder_and_backend_fallback() {
-        let cfg = LlamaCppAdapterConfig::for_flagship_model("/data/local/models/qwen2.5.gguf");
+        let cfg = LlamaCppAdapterConfig::for_flagship_model(
+            "/data/local/models/llama-3.2-1b-instruct-q4_k_m.gguf",
+        );
         assert!(cfg.validate().is_ok());
-        assert!(cfg.to_json().contains("\"model_path\":\"/data/local/models/qwen2.5.gguf\""));
+        assert!(cfg
+            .to_json()
+            .contains("\"model_path\":\"/data/local/models/llama-3.2-1b-instruct-q4_k_m.gguf\""));
 
         // Remote URLs in adapter config must be rejected (100% offline invariant).
         let remote_cfg = LlamaCppAdapterConfig::for_flagship_model("https://example.com/model.gguf");

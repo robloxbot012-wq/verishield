@@ -1,9 +1,9 @@
 package com.verishield.app.services
 
+import com.verishield.app.model.AppSourceResolver
 import com.verishield.app.model.InterventionAction
 import com.verishield.app.model.LinkInterceptDecision
 import com.verishield.app.model.MediaVerdict
-import com.verishield.app.model.MonitoredAppSource
 import com.verishield.app.model.RiskLevel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -23,7 +23,7 @@ data class BlockingModalState(
     val modalBodyKey: String = "modal_ai_warning_body",
     val plainReason: String,
     val triggeredAtEpochMs: Long,
-    val sourceApp: MonitoredAppSource = MonitoredAppSource.WEB_BROWSER,
+    val sourceAppName: String = "Chrome",
 ) {
     val isPhishingWarning: Boolean
         get() = action == InterventionAction.BLOCK_PHISHING_WITH_MODAL ||
@@ -51,10 +51,10 @@ sealed interface Stage2EvaluationResult {
  * - Stage 1: When AI-generated content appears on screen, records recent flagged screen context
  *   and requests a calm visual + haptic alert (`NOTIFY_AI_DETECTED`, rate-limited to avoid spam).
  * - Stage 2: When the user taps a flagged AI ad (`BLOCK_LINK_WITH_MODAL`) or phishing/scam website
- *   (`BLOCK_PHISHING_WITH_MODAL`) across YouTube, Instagram, SMS, Email, WhatsApp, or browsers,
- *   intercepts navigation with a full-screen high-contrast Apple HIG modal offering oversized
- *   `"Take Me Back"` (safe default) and explicit `"Acknowledge & Continue"` (grants a brief
- *   user-acknowledged pass so the user is never trapped in a loop).
+ *   (`BLOCK_PHISHING_WITH_MODAL`) across Chrome, Edge, Bing, Gmail, Outlook, YouTube, Instagram,
+ *   or any other installed app, intercepts navigation with a full-screen high-contrast Apple HIG
+ *   modal offering oversized `"Take Me Back"` (safe default) and explicit `"Acknowledge & Continue"`
+ *   (grants a brief user-acknowledged pass so the user is never trapped in a loop).
  */
 class TwoStageInterventionCoordinator(
     private val clockMs: () -> Long = { System.currentTimeMillis() },
@@ -100,7 +100,7 @@ class TwoStageInterventionCoordinator(
     fun onLinkTapEvaluated(
         targetUrl: String,
         decision: LinkInterceptDecision,
-        sourceApp: MonitoredAppSource = MonitoredAppSource.WEB_BROWSER,
+        sourceAppName: String = AppSourceResolver.UNKNOWN_APP,
     ): Stage2EvaluationResult {
         val normalizedUrl = targetUrl.trim().lowercase()
         val now = clockMs()
@@ -128,7 +128,7 @@ class TwoStageInterventionCoordinator(
             modalBodyKey = decision.modalBodyKey,
             plainReason = decision.plainReason,
             triggeredAtEpochMs = now,
-            sourceApp = sourceApp,
+            sourceAppName = sourceAppName.trim().ifEmpty { AppSourceResolver.UNKNOWN_APP },
         )
         _activeModal.value = modal
         return Stage2EvaluationResult.BlockWithModal(modal)

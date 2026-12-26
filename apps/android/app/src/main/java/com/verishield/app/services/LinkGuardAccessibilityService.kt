@@ -5,16 +5,19 @@ import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import com.verishield.app.bridge.VeriShieldNativeBridge
 import com.verishield.app.data.VeriShieldStateStore
+import com.verishield.app.model.AppSourceResolver
 import com.verishield.app.model.GuardKind
 import com.verishield.app.model.InterventionAction
-import com.verishield.app.model.MonitoredAppSource
 import java.util.regex.Pattern
 
 /**
- * Stage-2 Offline Link, AI Ad & Phishing Website Guard (`AccessibilityService`).
+ * Stage-2 Universal Offline Link, AI Ad & Phishing Website Guard (`AccessibilityService`).
  *
- * Explicitly monitors YouTube, Instagram, SMS/Messages, Gmail/Email clients, WhatsApp, and
- * web browsers locally with zero network calls:
+ * Passively monitors ALL installed browsers (Chrome, Microsoft Edge, Bing, Firefox, Brave,
+ * Samsung Internet, Opera, etc.), email clients (Gmail, Outlook, Yahoo Mail, Proton Mail),
+ * social/video apps (YouTube, Instagram, WhatsApp, Telegram, Facebook), and every other user app
+ * locally with zero network calls and dynamically resolves each foreground app's real label for
+ * [com.verishield.app.ui.stats.StatisticsScreen]:
  * - For **AI-Generated Content / Ads** (`BLOCK_LINK_WITH_MODAL`): displays
  *   `"This is AI-generated. This might be a scam."`
  * - For **Phishing / Scam Websites** (`BLOCK_PHISHING_WITH_MODAL`): displays
@@ -37,25 +40,30 @@ class LinkGuardAccessibilityService : AccessibilityService() {
     @Volatile
     private var lastObservedPackage: String = ""
 
+    @Volatile
+    private var lastObservedAppLabel: String = AppSourceResolver.UNKNOWN_APP
+
     override fun onServiceConnected() {
         super.onServiceConnected()
         overlayController = BlockingOverlayController(this, coordinator)
         VeriShieldStateStore.setGuardActive(
             kind = GuardKind.LINK_GUARD,
             active = true,
-            detail = "Monitoring YouTube, Instagram, SMS, Email, WhatsApp & Browsers offline",
+            detail = "Monitoring Chrome, Edge, Bing, Gmail, Outlook, YouTube, Instagram & all apps offline",
         )
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event == null) return
         val pkg = event.packageName?.toString().orEmpty()
-        // Never block interactions inside VeriShield itself
+        // Never block interactions inside VeriShield itself or core Android system chrome/IME
         if (pkg == packageName) return
         if (pkg.isNotEmpty() && !isMonitoredPackage(pkg)) return
 
-        if (pkg.isNotEmpty()) {
+        if (pkg.isNotEmpty() && pkg != lastObservedPackage) {
             lastObservedPackage = pkg
+            lastObservedAppLabel = resolveForegroundAppLabel(pkg)
+            VeriShieldStateStore.updateForegroundAppName(lastObservedAppLabel)
         }
 
         when (event.eventType) {
@@ -63,8 +71,27 @@ class LinkGuardAccessibilityService : AccessibilityService() {
             AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED,
             -> inspectVisibleWindow(event)
 
-            AccessibilityEvent.TYPE_VIEW_CLICKED -> handleLinkOrAdClick(event, pkg.ifEmpty { lastObservedPackage })
+            AccessibilityEvent.TYPE_VIEW_CLICKED -> {
+                val activePkg = pkg.ifEmpty { lastObservedPackage }
+                val activeAppLabel = if (pkg.isNotEmpty()) {
+                    resolveForegroundAppLabel(pkg)
+                } else {
+                    lastObservedAppLabel
+                }
+                handleLinkOrAdClick(event, activePkg, activeAppLabel)
+            }
         }
+    }
+
+    private fun resolveForegroundAppLabel(targetPackage: String): String {
+        val systemLabel = runCatching {
+            val appInfo = packageManager.getApplicationInfo(targetPackage, 0)
+            packageManager.getApplicationLabel(appInfo)?.toString()?.trim()
+        }.getOrNull()
+        return AppSourceResolver.resolveDisplayName(
+            packageName = targetPackage,
+            systemAppLabel = systemLabel,
+        )
     }
 
     private fun inspectVisibleWindow(event: AccessibilityEvent) {
@@ -83,7 +110,11 @@ class LinkGuardAccessibilityService : AccessibilityService() {
         }
     }
 
-    private fun handleLinkOrAdClick(event: AccessibilityEvent, activePackage: String) {
+    private fun handleLinkOrAdClick(
+        event: AccessibilityEvent,
+        activePackage: String,
+        activeAppLabel: String,
+    ) {
         val clickedText = buildString {
             event.text?.forEach { append(it).append(' ') }
             event.contentDescription?.let { append(it).append(' ') }
@@ -96,7 +127,7 @@ class LinkGuardAccessibilityService : AccessibilityService() {
 
         if (candidateUrl.isEmpty() && !isAd && !imageFlagged) return
 
-        val sourceApp = MonitoredAppSource.fromPackageName(activePackage)
+        val appLabel = activeAppLabel.ifBlank { AppSourceResolver.resolveDisplayName(activePackage) }
         val decision = VeriShieldNativeBridge.evaluateAdLink(
             url = candidateUrl.ifEmpty { "https://ad-container.local/sponsored" },
             text = clickedText,
@@ -104,27 +135,27 @@ class LinkGuardAccessibilityService : AccessibilityService() {
             imageFlagged = imageFlagged,
         )
 
-        when (val result = coordinator.onLinkTapEvaluated(candidateUrl.ifEmpty { clickedText }, decision, sourceApp)) {
+        when (val result = coordinator.onLinkTapEvaluated(candidateUrl.ifEmpty { clickedText }, decision, appLabel)) {
             is Stage2EvaluationResult.BlockWithModal -> {
                 if (decision.action == InterventionAction.BLOCK_PHISHING_WITH_MODAL) {
                     VeriShieldStateStore.recordPhishingBlocked(
-                        headline = "Scam website blocked in ${sourceApp.displayName}",
+                        headline = "Scam website blocked in $appLabel",
                         plainSummary = decision.plainReason,
-                        sourceLabel = "Link Guard · ${sourceApp.displayName}",
+                        sourceLabel = "Link Guard · $appLabel",
                         riskLevel = decision.riskLevel,
                         confidence = decision.confidence,
                         signals = decision.signals,
-                        sourceApp = sourceApp,
+                        sourceAppName = appLabel,
                     )
                 } else {
                     VeriShieldStateStore.recordLinkBlocked(
-                        headline = "Suspicious AI ad link blocked in ${sourceApp.displayName}",
+                        headline = "Suspicious AI ad link blocked in $appLabel",
                         plainSummary = decision.plainReason,
-                        sourceLabel = "Link Guard · ${sourceApp.displayName}",
+                        sourceLabel = "Link Guard · $appLabel",
                         riskLevel = decision.riskLevel,
                         confidence = decision.confidence,
                         signals = decision.signals,
-                        sourceApp = sourceApp,
+                        sourceAppName = appLabel,
                     )
                 }
                 if (::overlayController.isInitialized) {
@@ -198,29 +229,26 @@ class LinkGuardAccessibilityService : AccessibilityService() {
     }
 
     companion object {
-        val MONITORED_PACKAGES: Set<String> = setOf(
-            // YouTube & Instagram
-            "com.google.android.youtube",
-            "com.instagram.android",
-            // SMS & Messaging (including WhatsApp)
-            "com.google.android.apps.messaging",
-            "com.samsung.android.messaging",
-            "com.android.mms",
-            "com.whatsapp",
-            "com.whatsapp.w4b",
-            // Gmail & Email clients
-            "com.google.android.gm",
-            "com.microsoft.office.outlook",
-            "com.yahoo.mobile.client.android.mail",
-            "com.samsung.android.email.provider",
-            // Web Browsers
-            "com.android.chrome",
-            "org.mozilla.firefox",
-            "com.microsoft.emmx",
-            "com.sec.android.app.sbrowser",
-            "com.opera.browser",
-            "com.brave.browser",
-            "com.duckduckgo.mobile.android",
+        private const val SELF_PACKAGE = "com.verishield.app"
+
+        /**
+         * Non-content system UI, launcher, and IME keyboard packages excluded from passive link
+         * interception. Every other installed Android app (Chrome, Edge, Bing, Gmail, Outlook,
+         * YouTube, Instagram, WhatsApp, or any third-party browser/email/social app) is monitored
+         * dynamically.
+         */
+        private val EXCLUDED_SYSTEM_PACKAGES: Set<String> = setOf(
+            SELF_PACKAGE,
+            "android",
+            "com.android.systemui",
+            "com.android.launcher",
+            "com.android.launcher3",
+            "com.google.android.apps.nexuslauncher",
+            "com.sec.android.app.launcher",
+            "com.miui.home",
+            "com.google.android.inputmethod.latin",
+            "com.samsung.android.honeyboard",
+            "com.touchtype.swiftkey",
         )
 
         private val AD_CONTAINER_MARKERS = listOf(
@@ -239,7 +267,11 @@ class LinkGuardAccessibilityService : AccessibilityService() {
             "(https?://[\\w\\-._~:/?#\\[\\]@!$&'()*+,;=%]+|(?:www\\.)?[a-zA-Z0-9-]+\\.[a-zA-Z]{2,}(?:/[^\\s]*)?)",
         )
 
-        fun isMonitoredPackage(packageName: String): Boolean = packageName in MONITORED_PACKAGES
+        fun isMonitoredPackage(packageName: String): Boolean {
+            val trimmed = packageName.trim()
+            if (trimmed.isEmpty()) return false
+            return trimmed !in EXCLUDED_SYSTEM_PACKAGES
+        }
 
         internal fun containsAdMarker(text: String): Boolean {
             val lower = text.lowercase()

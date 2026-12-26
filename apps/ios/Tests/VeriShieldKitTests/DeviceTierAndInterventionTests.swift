@@ -195,4 +195,173 @@ final class DeviceTierAndInterventionTests: XCTestCase {
         let nanVerdict = OfflineProtectionCore.analyzeVoicePCM(samples: nanSamples, sampleRate: 16_000)
         XCTAssertFalse(nanVerdict.isSyntheticOrScam)
     }
+
+    func testSingleAutoLoadedLlamaModelCatalog() throws {
+        let catalog = OfflineModelDescriptor.defaultCatalog
+        XCTAssertEqual(catalog.count, 1)
+
+        let model = try XCTUnwrap(catalog.first)
+        XCTAssertEqual(model, OfflineModelDescriptor.integratedLlamaModel)
+        XCTAssertEqual(model.id, "llama-3.2-1b-instruct-q4_k_m")
+        XCTAssertTrue(model.displayName.contains("Llama 3.2 1B"))
+        XCTAssertTrue(model.isInstalledLocally)
+        XCTAssertTrue(model.sha256Verified)
+        XCTAssertFalse(catalog.contains { $0.displayName.lowercased().contains("qwen") })
+        XCTAssertFalse(catalog.contains { $0.displayName.lowercased().contains("whisper") })
+    }
+
+    func testDynamicProtectionBySourceGroupingAndEmptyState() {
+        let safeOnly = [
+            ActivityRecord(
+                source: .networkShield,
+                appName: "Web & Browsers",
+                title: "Ready",
+                summary: "Safe status entry",
+                riskLevel: .safe,
+                action: .none,
+                confidence: 0.99
+            )
+        ]
+        XCTAssertTrue(ActivityRecord.summarizeBySource(safeOnly).isEmpty)
+
+        let mixedRecords = [
+            ActivityRecord(
+                source: .networkShield,
+                appName: "Chrome",
+                title: "Scam Website Warning",
+                summary: "Blocked phishing URL",
+                riskLevel: .highRiskScam,
+                action: .blockPhishingWithModal,
+                confidence: 0.96,
+                targetPreview: "https://hsbc.com.hk.verify-login-security.invalid/oauth"
+            ),
+            ActivityRecord(
+                source: .networkShield,
+                appName: "Chrome",
+                title: "Scam Website Warning",
+                summary: "Blocked punycode phishing URL",
+                riskLevel: .highRiskScam,
+                action: .blockPhishingWithModal,
+                confidence: 0.94,
+                targetPreview: "https://xn--hsb-8na.verify-account.invalid/login"
+            ),
+            ActivityRecord(
+                source: .emailGuard,
+                appName: "Gmail",
+                title: "Scam Website Warning",
+                summary: "Fake parcel customs link",
+                riskLevel: .highRiskScam,
+                action: .blockPhishingWithModal,
+                confidence: 0.92,
+                targetPreview: "https://sf-express-hk-customs.invalid/pay-card"
+            ),
+            ActivityRecord(
+                source: .networkShield,
+                appName: nil,
+                title: "AI-Generated Content Warning",
+                summary: "Flagged YouTube ad link",
+                riskLevel: .verifiedAI,
+                action: .blockLinkWithModal,
+                confidence: 0.91,
+                targetPreview: "https://youtube.com/redirect?q=scam"
+            ),
+            ActivityRecord(
+                source: .callShield,
+                appName: "Phone Calls",
+                title: "Scam Call Blocked",
+                summary: "Known scam caller",
+                riskLevel: .highRiskScam,
+                action: .notifyAIDetected,
+                confidence: 0.98
+            ),
+            ActivityRecord(
+                source: .networkShield,
+                appName: "Edge",
+                title: "Scam Website Warning",
+                summary: "Phishing link blocked in Edge",
+                riskLevel: .highRiskScam,
+                action: .blockPhishingWithModal,
+                confidence: 0.95
+            )
+        ]
+
+        let breakdown = ActivityRecord.summarizeBySource(mixedRecords)
+        XCTAssertEqual(breakdown.count, 5)
+        XCTAssertEqual(breakdown.first?.sourceName, "Chrome")
+        XCTAssertEqual(breakdown.first?.blockedCount, 2)
+        XCTAssertTrue(breakdown.contains { $0.sourceName == "Gmail" && $0.blockedCount == 1 })
+        XCTAssertTrue(breakdown.contains { $0.sourceName == "Edge" && $0.blockedCount == 1 })
+        XCTAssertTrue(breakdown.contains { $0.sourceName == "YouTube" && $0.blockedCount == 1 })
+        XCTAssertTrue(breakdown.contains { $0.sourceName == "Phone Calls" && $0.blockedCount == 1 })
+    }
+
+    func testVoiceGuardEnabledByDefaultInSharedStore() throws {
+        let suiteName = "com.verishield.tests.voiceguard.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let store = SharedProtectionStore(userDefaults: defaults)
+        XCTAssertTrue(store.voiceGuardEnabled)
+
+        store.voiceGuardEnabled = false
+        XCTAssertFalse(store.voiceGuardEnabled)
+
+        store.voiceGuardEnabled = true
+        XCTAssertTrue(store.voiceGuardEnabled)
+    }
+
+    func testOfflineDNSFilterPacketCodecAndSafePhishingTestDomains() throws {
+        let phishingDomains = [
+            "hsbc.com.hk.verify-login-security.invalid",
+            "sf-express-hk-customs.invalid",
+            "xn--hsb-8na.verify-account.invalid"
+        ]
+        for domain in phishingDomains {
+            let packet = OfflineDNSFilterPacket.buildTestDNSQueryPacket(domain: domain)
+            XCTAssertEqual(OfflineDNSFilterPacket.extractQueryDomain(from: packet), domain)
+
+            let decision = OfflineProtectionCore.evaluateAdLink(
+                url: "https://\(domain)/login",
+                text: domain,
+                isAdContainer: false,
+                imageFlagged: false
+            )
+            XCTAssertTrue(decision.shouldBlock, "Expected phishing domain \(domain) to be blocked")
+            XCTAssertEqual(decision.action, .blockPhishingWithModal)
+
+            let nxPacket = try XCTUnwrap(OfflineDNSFilterPacket.buildNXDomainResponse(for: packet))
+            let nxBytes = [UInt8](nxPacket)
+            XCTAssertGreaterThanOrEqual(nxBytes.count, 40)
+            // Source port swapped to 53, QR=1, RCODE=3 (NXDOMAIN).
+            let srcPort = (UInt16(nxBytes[20]) << 8) | UInt16(nxBytes[21])
+            XCTAssertEqual(srcPort, 53)
+            XCTAssertNotEqual(nxBytes[30] & 0x80, 0)
+            XCTAssertEqual(nxBytes[31] & 0x0F, 3)
+        }
+
+        let officialDomains = [
+            "mail.google.com",
+            "outlook.live.com",
+            "www.hsbc.com.hk",
+            "www.police.gov.hk",
+            "www.bing.com"
+        ]
+        for safeDomain in officialDomains {
+            let packet = OfflineDNSFilterPacket.buildTestDNSQueryPacket(domain: safeDomain)
+            XCTAssertEqual(OfflineDNSFilterPacket.extractQueryDomain(from: packet), safeDomain)
+
+            let decision = OfflineProtectionCore.evaluateAdLink(
+                url: "https://\(safeDomain)/",
+                text: safeDomain,
+                isAdContainer: false,
+                imageFlagged: false
+            )
+            XCTAssertFalse(decision.shouldBlock, "Official domain \(safeDomain) must not false-positive")
+        }
+
+        // Malformed / truncated packets must fail safely with nil.
+        XCTAssertNil(OfflineDNSFilterPacket.parseDNSQuery(from: Data()))
+        XCTAssertNil(OfflineDNSFilterPacket.parseDNSQuery(from: Data([0x45, 0x00, 0x00, 0x10])))
+        XCTAssertNil(OfflineDNSFilterPacket.buildNXDomainResponse(from: Data(repeating: 0xFF, count: 64)))
+    }
 }

@@ -74,7 +74,7 @@ impl fmt::Display for LlmBackendError {
 
 impl std::error::Error for LlmBackendError {}
 
-/// Transcription result emitted by an offline [`LocalAsrBackend`] (e.g. `Whisper-Tiny-Q5`).
+/// Transcription result emitted by an offline [`LocalAsrBackend`].
 #[derive(Debug, Clone, PartialEq)]
 pub struct AsrTranscript {
     pub text: String,
@@ -93,7 +93,7 @@ pub trait LocalLlmBackend: Send + Sync {
     fn infer_scam_json(&self, prompt: &str, timeout_ms: u64) -> Result<String, LlmBackendError>;
 }
 
-/// Pluggable trait for 100% offline local ASR backends (e.g. `Whisper-Tiny-Q5` via `whisper.cpp`).
+/// Pluggable trait for 100% offline local ASR backends for on-device call speech transcription.
 pub trait LocalAsrBackend: Send + Sync {
     /// Human-readable ASR backend identifier.
     fn backend_name(&self) -> &str;

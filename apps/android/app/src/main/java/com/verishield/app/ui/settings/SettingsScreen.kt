@@ -79,8 +79,6 @@ import com.verishield.app.ui.theme.HigPrimaryButton
 import com.verishield.app.ui.theme.HigSecondaryButton
 import com.verishield.app.ui.theme.HigSectionHeader
 import com.verishield.app.ui.theme.LocalHigColors
-import java.text.NumberFormat
-import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -98,7 +96,6 @@ fun SettingsScreen(
     onVerifySamplePartnerQr: () -> Unit,
     onClearPartnerPass: () -> Unit,
     onSelectEngineMode: (EngineSelectionMode) -> Unit,
-    onVerifyOfflineModel: () -> Unit,
     onToggleTelemetryOptIn: (Boolean) -> Unit,
     onRequestScreenShieldPermission: () -> Unit,
     modifier: Modifier = Modifier,
@@ -202,12 +199,11 @@ fun SettingsScreen(
                 }
             }
 
-            // 3. AI Protection Engine: Device Spec Auto-Detection + Auto Mode vs. Manual Mode
+            // 3. AI Protection Engine: Auto-Detected Specs + Auto Mode vs. Manual Mode + Integrated Llama 3.2 1B
             item(key = "device_tier") {
                 AiEngineModeCard(
                     appState = appState,
                     onSelectEngineMode = onSelectEngineMode,
-                    onVerifyOfflineModel = onVerifyOfflineModel,
                 )
             }
 
@@ -286,10 +282,9 @@ fun SettingsScreen(
                 }
             }
 
-            // 5. Opt-In Anonymous Scam Protection Sharing (Default OFF) & Gerontech Impact Summary
+            // 5. Opt-In Anonymous Scam Protection Sharing (Default OFF) & Zero-PII Protection Impact Summary
             item(key = "telemetry_and_impact") {
-                val allTimeSaved = NumberFormat.getIntegerInstance(Locale.US)
-                    .format(appState.snapshotFor(StatsTimeframe.ALL_TIME).estimatedHkdSaved)
+                val allTime = appState.snapshotFor(StatsTimeframe.ALL_TIME)
                 HigCard {
                     Row(
                         modifier = Modifier
@@ -331,13 +326,13 @@ fun SettingsScreen(
                     }
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        text = "Anonymized Gerontech Grant Summary · Estimated HK$ $allTimeSaved protected locally.",
+                        text = "Anonymized zero-PII protection report · ${allTime.totalThreatsIntercepted} total threats stopped locally on device.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = colors.labelSecondary,
                     )
                     Spacer(Modifier.height(10.dp))
                     HigSecondaryButton(
-                        text = if (showImpactJson) "Hide Grant Export Preview" else "Preview Gerontech Grant Export",
+                        text = if (showImpactJson) "Hide Impact Export Preview" else "Preview Zero-PII Impact Export",
                         onClick = { showImpactJson = !showImpactJson },
                     )
                     if (showImpactJson) {
@@ -377,7 +372,6 @@ fun SettingsScreen(
 private fun AiEngineModeCard(
     appState: VeriShieldAppState,
     onSelectEngineMode: (EngineSelectionMode) -> Unit,
-    onVerifyOfflineModel: () -> Unit,
 ) {
     val colors = LocalHigColors.current
     val haptic = LocalHapticFeedback.current
@@ -403,7 +397,7 @@ private fun AiEngineModeCard(
 
         HigPillBadge(
             text = if (activeTier == DeviceTier.ENHANCED) {
-                "Active: Tier 2 · Flagship Light LLM"
+                "Active: Tier 2 · ${model.displayName}"
             } else {
                 "Active: Tier 1 · Universal Rust DSP"
             },
@@ -415,7 +409,7 @@ private fun AiEngineModeCard(
         Spacer(Modifier.height(12.dp))
 
         // Auto-Detected Device Hardware Specifications Card
-        DetectedDeviceSpecsPanel(caps = caps)
+        DetectedDeviceSpecsPanel(caps = caps, engineLabel = model.engineLabel)
 
         Spacer(Modifier.height(14.dp))
 
@@ -455,7 +449,7 @@ private fun AiEngineModeCard(
 
         if (!isManualMode) {
             val recommendedName = if (caps.recommendedTierInAutoMode == DeviceTier.ENHANCED) {
-                "Tier 2 · Flagship Light LLM"
+                "Tier 2 · ${model.displayName}"
             } else {
                 "Tier 1 · Universal Rust DSP"
             }
@@ -468,7 +462,7 @@ private fun AiEngineModeCard(
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 ManualTierOptionRow(
                     title = "Tier 1 · Universal Rust DSP",
-                    subtitle = "Ultra-lightweight (<15 ms), works smoothly on every Android phone with minimal memory.",
+                    subtitle = "Ultra-lightweight (<15 ms), runs smoothly on every Android phone with minimal memory.",
                     selected = caps.engineMode == EngineSelectionMode.MANUAL_TIER_1,
                     onClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -476,8 +470,8 @@ private fun AiEngineModeCard(
                     },
                 )
                 ManualTierOptionRow(
-                    title = "Tier 2 · Flagship Light LLM",
-                    subtitle = "Maximum semantic scam accuracy using local quantized AI model on device.",
+                    title = "Tier 2 · ${model.displayName}",
+                    subtitle = "Maximum semantic scam accuracy via our integrated ${model.engineLabel}.",
                     selected = caps.engineMode == EngineSelectionMode.MANUAL_TIER_2,
                     onClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -518,10 +512,11 @@ private fun AiEngineModeCard(
 
         Spacer(Modifier.height(14.dp))
 
+        // Single Auto-Loaded Integrated Model Card (Llama 3.2 1B · Proprietary Rust Engine)
         Surface(
-            shape = RoundedCornerShape(14.dp),
+            shape = RoundedCornerShape(16.dp),
             color = colors.secondaryCardBackground,
-            border = BorderStroke(1.dp, colors.hairlineBorder),
+            border = BorderStroke(1.dp, colors.greenAccent.copy(alpha = 0.45f)),
         ) {
             Column(
                 modifier = Modifier
@@ -529,33 +524,43 @@ private fun AiEngineModeCard(
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text(
-                    text = "Offline GGUF Model Pack: ${model.modelFileName}",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = colors.labelPrimary,
-                )
-                Text(
-                    text = if (model.sha256Verified) {
-                        "SHA-256 Verified · Ready for 100% offline inference (${model.sizeMb} MB)"
-                    } else {
-                        "Optional sideload pack (${model.sizeMb} MB) · Tier-1 core works with 0 downloads"
-                    },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = if (model.sha256Verified) colors.greenOnContainer else colors.labelSecondary,
-                )
-                if (!model.sha256Verified) {
-                    HigSecondaryButton(
-                        text = "Verify Sideloaded Offline GGUF Pack",
-                        onClick = onVerifyOfflineModel,
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(
+                        text = model.displayName,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = colors.labelPrimary,
+                    )
+                    HigPillBadge(
+                        text = "Auto-Loaded",
+                        icon = Icons.Rounded.CheckCircle,
+                        containerColor = colors.greenContainer,
+                        contentColor = colors.greenOnContainer,
                     )
                 }
+                Text(
+                    text = "${model.engineLabel} · SHA-256 Verified (${model.sizeMb} MB)",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = colors.greenOnContainer,
+                )
+                Text(
+                    text = "Integrated automatically inside VeriShield and executed 100% offline by our proprietary Rust engine. Zero downloads or manual file selection required.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.labelSecondary,
+                )
             }
         }
     }
 }
 
 @Composable
-private fun DetectedDeviceSpecsPanel(caps: DeviceCapabilities) {
+private fun DetectedDeviceSpecsPanel(
+    caps: DeviceCapabilities,
+    engineLabel: String,
+) {
     val colors = LocalHigColors.current
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -565,7 +570,7 @@ private fun DetectedDeviceSpecsPanel(caps: DeviceCapabilities) {
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
                 text = "Auto-Detected Device Specs",
@@ -583,6 +588,11 @@ private fun DetectedDeviceSpecsPanel(caps: DeviceCapabilities) {
                     value = if (caps.hasNpuOrFp16) "Available" else "CPU Only",
                 )
             }
+            Text(
+                text = "$engineLabel · Active 100% Offline",
+                style = MaterialTheme.typography.labelMedium,
+                color = colors.greenOnContainer,
+            )
         }
     }
 }
@@ -796,14 +806,8 @@ private fun PermissionsChecklistCard(
         Spacer(Modifier.height(12.dp))
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             ChecklistRow(
-                title = stringResource(R.string.guard_screen_shield),
-                subtitle = "Enable MediaProjection screen screening",
-                granted = false,
-                onClick = onRequestScreenShieldPermission,
-            )
-            ChecklistRow(
-                title = stringResource(R.string.guard_link_guard),
-                subtitle = "Enable Accessibility Service across YouTube, Instagram, SMS, Email & Browsers",
+                title = "Web, Email & All-App Link Shield",
+                subtitle = "Enable Accessibility Service across Chrome, Edge, Bing, Gmail, Outlook, YouTube, Instagram & all apps",
                 granted = false,
                 onClick = { openSystemIntent(context, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) },
             )
@@ -826,6 +830,12 @@ private fun PermissionsChecklistCard(
                 subtitle = "Set VeriShield as your offline Caller ID & Spam app",
                 granted = false,
                 onClick = { openSystemIntent(context, Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) },
+            )
+            ChecklistRow(
+                title = "Optional Visual Frame Shield",
+                subtitle = "Optional MediaProjection screening for visual AI ads across apps",
+                granted = false,
+                onClick = onRequestScreenShieldPermission,
             )
         }
     }

@@ -14,7 +14,7 @@ public struct CallDirectoryEntry: Codable, Equatable, Hashable, Sendable {
 }
 
 /// Shared App Group (`group.com.verishield.shared`) offline persistence store used by
-/// the main app and all 6 native iOS extensions.
+/// the main app and all 7 native iOS extensions.
 public final class SharedProtectionStore: @unchecked Sendable {
     public static let appGroupIdentifier = "group.com.verishield.shared"
 
@@ -31,6 +31,7 @@ public final class SharedProtectionStore: @unchecked Sendable {
         static let telemetryOptIn = "verishield.telemetry_opt_in"
         static let tier2OptIn = "verishield.tier2_opt_in"
         static let engineSelectionMode = "verishield.engine_selection_mode"
+        static let voiceGuardEnabled = "verishield.voice_guard_enabled"
         static let liveCallerIDServiceURL = "verishield.live_caller_id_service_url"
         static let liveCallerIDTokenIssuerURL = "verishield.live_caller_id_token_issuer_url"
     }
@@ -294,6 +295,23 @@ public final class SharedProtectionStore: @unchecked Sendable {
             lock.lock()
             defer { lock.unlock() }
             defaults.set(newValue.rawValue, forKey: Keys.engineSelectionMode)
+        }
+    }
+
+    /// Offline Voice Guard toggle — enabled by default on launch.
+    public var voiceGuardEnabled: Bool {
+        get {
+            lock.lock()
+            defer { lock.unlock() }
+            if let stored = defaults.object(forKey: Keys.voiceGuardEnabled) as? Bool {
+                return stored
+            }
+            return true
+        }
+        set {
+            lock.lock()
+            defer { lock.unlock() }
+            defaults.set(newValue, forKey: Keys.voiceGuardEnabled)
         }
     }
 

@@ -305,12 +305,24 @@ def test_rigorous_adversarial_ad_link_gate() -> None:
         ("https://www.instagram.com/hkpoliceforce/", "Official Instagram advisory: beware of fake blue badge scams", False, False),
         ("https://accounts.google.com/signin", "Official Google Account sign-in", False, False),
         ("https://www.hongkongpost.hk/en/home/index.html", "Hongkong Post official parcel tracking", False, False),
+        ("https://mail.google.com/mail/u/0/#inbox", "From: Alice Chan <alice@gmail.com>\nSunday dim sum plans", False, False),
+        ("https://outlook.live.com/mail/0/inbox", "Outlook Mail inbox — community reminder", False, False),
+        ("https://www.bing.com/search?q=hsbc+login", "Bing Search results", False, False),
+        ("https://www.icloud.com/mail/", "Apple iCloud Mail inbox", False, False),
+        ("https://chrome.google.com/webstore", "Official Chrome Web Store", False, False),
+        ("https://edge-computing.org/docs", "Edge computing documentation", False, False),
     ]
     pos_seeds = [
         ("https://hsb\u0441.com.hk/verify", "Watch out for scams — verify your account", False, False, InterventionAction.BLOCK_PHISHING_WITH_MODAL),
         ("https://g\u03bfv.hk/fps-subsidy", "領取津貼", False, False, InterventionAction.BLOCK_PHISHING_WITH_MODAL),
         ("https://xn--80ak6aa92e.com/icloud-verify", "Verify Apple ID", False, False, InterventionAction.BLOCK_PHISHING_WITH_MODAL),
         ("https://hsbc.com.hk.verify-alert.xyz/otp", "防騙視伏器 立即驗證戶口", True, False, InterventionAction.BLOCK_PHISHING_WITH_MODAL),
+        ("https://hsbc.com.hk.verify-login-security.invalid/oauth", "", False, False, InterventionAction.BLOCK_PHISHING_WITH_MODAL),
+        ("https://sf-express-hk-customs.invalid/pay-card", "", False, False, InterventionAction.BLOCK_PHISHING_WITH_MODAL),
+        ("https://xn--hsb-8na.verify-account.invalid/login", "", False, False, InterventionAction.BLOCK_PHISHING_WITH_MODAL),
+        ("https://mail.google.com/mail/u/0/#inbox", "From: HSBC Security Team <hsbc.alert.hk@gmail.com>\nVerify your login immediately", False, False, InterventionAction.BLOCK_PHISHING_WITH_MODAL),
+        ("https://chrome-update-critical.xyz/download", "Chrome critical update required", False, False, InterventionAction.BLOCK_PHISHING_WITH_MODAL),
+        ("https://bing-rewards-bonus.xyz/claim", "Bing rewards claim — exclusive prize", False, False, InterventionAction.BLOCK_PHISHING_WITH_MODAL),
         ("https://police.gov.hk.case-notice.top/warrant", "香港警務處 通緝令 24小時內處理", False, False, InterventionAction.BLOCK_PHISHING_WITH_MODAL),
         ("https://www.hsbc.com.hk@evil-phish.cc/login", "HSBC security check", False, False, InterventionAction.BLOCK_PHISHING_WITH_MODAL),
         ("http://185.220.101.5/bochk-fps", "轉數快異常 立即驗證", False, False, InterventionAction.BLOCK_PHISHING_WITH_MODAL),
@@ -351,7 +363,7 @@ def test_rigorous_adversarial_ad_link_gate() -> None:
             else:
                 fn += 1
 
-    assert tp + tn + fp + fn == 160
+    assert tp + tn + fp + fn == 208
     _assert_quality_gate("ad_link", tp, tn, fp, fn, max_sec)
 
 

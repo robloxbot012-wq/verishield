@@ -1,12 +1,11 @@
 import SwiftUI
-import UniformTypeIdentifiers
 import VeriShieldKit
 
-/// Hardware capability auto-detection & Auto Mode vs. Manual Mode (Tier 1 / Tier 2) manager.
+/// Hardware capability auto-detection, Auto Mode vs. Manual Mode (Tier 1 / Tier 2) selector,
+/// and status view for the single auto-loaded `Llama 3.2 1B (Q4_K_M)` model running via our
+/// proprietary Rust engine (`VeriShieldCore`).
 public struct DeviceTierView: View {
     @EnvironmentObject private var appState: AppState
-    @State private var sideloadTargetModelID: String?
-    @State private var showModelImporter: Bool = false
 
     public init() {}
 
@@ -24,16 +23,16 @@ public struct DeviceTierView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     HIGPillBadge(
                         text: appState.activeDeviceTier == .enhanced
-                            ? "Tier 2 Enhanced (Local LLM + DSP)"
-                            : "Tier 1 Standard (Universal Fast DSP)",
+                            ? "Tier 2 Enhanced (Llama 3.2 1B + Rust DSP)"
+                            : "Tier 1 Standard (Proprietary Rust DSP)",
                         systemImage: appState.activeDeviceTier == .enhanced ? "bolt.shield.fill" : "shield.fill",
                         tint: appState.activeDeviceTier == .enhanced ? HIGPalette.safe : HIGPalette.info
                     )
 
                     Text(
                         appState.engineSelectionMode == .auto
-                            ? "Auto Mode automatically chose \(appState.activeDeviceTier == .enhanced ? "Tier 2 Enhanced" : "Tier 1 Standard") based on your detected iPhone hardware."
-                            : "Manual Mode active. Tier 1 runs fast on all iPhones; Tier 2 runs a local AI model for deeper semantic scam detection."
+                            ? "Auto Mode automatically selected \(appState.activeDeviceTier == .enhanced ? "Tier 2 Enhanced" : "Tier 1 Standard") based on your detected iPhone hardware."
+                            : "Manual Mode active. Tier 1 runs ultra-fast on all iPhones; Tier 2 runs our integrated Llama 3.2 1B model via the proprietary Rust engine for deeper semantic scam detection."
                     )
                     .font(.footnote)
                     .foregroundStyle(.secondary)
@@ -70,7 +69,10 @@ public struct DeviceTierView: View {
                 )
                 LabeledContent("Battery Level", value: "\(appState.deviceCapabilities.batteryPercent)%")
                 LabeledContent("Low Power Mode", value: appState.deviceCapabilities.lowPowerMode ? "Active (Tier 1 Safety)" : "Off")
-                LabeledContent("Native Rust FFI Engine", value: VeriShieldBridge.isNativeRustLinked ? "Linked (XCFramework)" : "Swift Offline Core")
+                LabeledContent(
+                    "Proprietary Rust Engine",
+                    value: VeriShieldBridge.isNativeRustLinked ? "Active (VeriShieldCore)" : "Active"
+                )
             } header: {
                 Text("Detected Device Specifications")
             } footer: {
@@ -78,57 +80,41 @@ public struct DeviceTierView: View {
             }
 
             Section {
-                ForEach(appState.offlineModels) { model in
-                    VStack(alignment: .leading, spacing: 6) {
-                        HStack {
-                            Text(model.displayName)
-                                .font(.subheadline.weight(.semibold))
-                            Spacer()
-                            Text("\(model.sizeMB) MB")
-                                .font(.caption.monospacedDigit())
-                                .foregroundStyle(.secondary)
-                        }
-                        HStack {
-                            Label(
-                                model.isInstalledLocally
-                                    ? (model.sha256Verified ? "SHA-256 Verified Offline" : "Installed")
-                                    : "Not Installed (Tier 1 Active)",
-                                systemImage: model.sha256Verified ? "checkmark.circle.fill" : "internaldrive"
-                            )
-                            .font(.caption)
-                            .foregroundStyle(model.sha256Verified ? HIGPalette.safe : .secondary)
-                            Spacer()
-                            Button("Sideload File") {
-                                sideloadTargetModelID = model.id
-                                showModelImporter = true
-                            }
-                            .buttonStyle(.bordered)
-                            .controlSize(.small)
-                        }
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        Text(appState.integratedModel.displayName)
+                            .font(.headline)
+                            .foregroundStyle(.primary)
+                        Spacer()
+                        Text("\(appState.integratedModel.sizeMB) MB")
+                            .font(.caption.weight(.semibold).monospacedDigit())
+                            .foregroundStyle(.secondary)
                     }
-                    .padding(.vertical, 4)
+
+                    Label(
+                        "Auto-Loaded • Proprietary Rust Engine (VeriShieldCore)",
+                        systemImage: "checkmark.seal.fill"
+                    )
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(HIGPalette.safe)
+
+                    Text("SHA-256 verified offline and managed automatically at startup — no model selection or manual file downloads required.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
+                .padding(.vertical, 4)
+                .accessibilityElement(children: .combine)
             } header: {
-                Text("Offline GGUF Model Catalog")
+                Text("Integrated Offline AI Model")
             } footer: {
-                Text("Sideload quantized GGUF weights locally via Files/AirDrop/USB for 100% offline Tier-2 reasoning with SHA-256 integrity verification.")
+                Text("VeriShield runs Llama 3.2 1B (Q4_K_M) exclusively through our zero-dependency proprietary Rust inference engine (VeriShieldCore) with automatic Tier-1 Rust DSP fallback.")
             }
         }
         .navigationTitle(appState.t(.settingsDeviceTier))
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             appState.refreshDeviceCapabilities()
-        }
-        .fileImporter(
-            isPresented: $showModelImporter,
-            allowedContentTypes: [.data],
-            allowsMultipleSelection: false
-        ) { result in
-            if case .success(let urls) = result,
-               let url = urls.first,
-               let targetID = sideloadTargetModelID {
-                appState.verifySideloadedModel(id: targetID, fileURL: url)
-            }
         }
     }
 

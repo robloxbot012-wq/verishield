@@ -194,7 +194,12 @@ class BlockingOverlayController(
         )
 
         val reasonBadge = TextView(context).apply {
-            text = modalState.plainReason.ifBlank { context.getString(R.string.shield_offline_badge) }
+            val reason = modalState.plainReason.ifBlank { context.getString(R.string.shield_offline_badge) }
+            text = if (modalState.sourceAppName.isNotBlank()) {
+                "${modalState.sourceAppName} · $reason"
+            } else {
+                reason
+            }
             setTextColor(Color.parseColor("#8A4B00"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
             gravity = Gravity.CENTER

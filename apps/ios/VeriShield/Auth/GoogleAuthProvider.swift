@@ -42,7 +42,7 @@ public final class GoogleAuthProvider: NSObject, SocialAuthProvider, ASWebAuthen
         }
         guard configuration.isConfigured else {
             throw AuthError.notConfigured(
-                "Add local GoogleService-Info.plist or GOOGLE_CLIENT_ID in Info.plist (see docs/AUTH_SETUP.md)."
+                "Configure a Google OAuth Client ID in GoogleService-Info.plist or GitHub Release Secrets (GOOGLE_CLIENT_ID / GOOGLE_REVERSED_CLIENT_ID). Offline Guest Mode remains 100% active."
             )
         }
 

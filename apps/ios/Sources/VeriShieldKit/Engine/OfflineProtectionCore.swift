@@ -352,10 +352,11 @@ public enum OfflineProtectionCore {
             ))
         }
 
-        let suspiciousTLDs = [".xyz", ".top", ".vip", ".click", ".buzz", ".gq", ".tk", ".cc", ".shop"]
+        let suspiciousTLDs = [".xyz", ".top", ".vip", ".click", ".buzz", ".gq", ".tk", ".cc", ".shop", ".invalid"]
         let phishingURLTokens = [
             "verify", "login", "signin", "security", "suspend", "parcel", "redelivery",
-            "refund", "ebank", "wallet", "account", "password", "otp", "claim", "subsidy", "profit"
+            "refund", "ebank", "wallet", "account", "password", "otp", "claim", "subsidy", "profit",
+            "customs", "pay-card", "oauth"
         ]
         if suspiciousTLDs.contains(where: { host.hasSuffix($0) }) &&
             (isAdContainer || phishingURLTokens.contains(where: { lowerURL.contains($0) || lowerText.contains($0) })) {
@@ -371,16 +372,20 @@ public enum OfflineProtectionCore {
             ))
         }
 
-        // Brand-impersonation & credential-harvesting phishing URL heuristics (Safari, SMS, Email, YouTube, Instagram).
+        // Brand-impersonation & credential-harvesting phishing URL heuristics across all browsers, email, and social apps.
         let brandImpersonationTokens = [
             "hsbc", "hangseng", "bochk", "hkma", "immd", "hkpost", "octopus", "mpf",
-            "smartone", "csl", "hkt", "paypal", "icloud", "apple-id", "whatsapp-verify"
+            "smartone", "csl", "hkt", "paypal", "icloud", "apple-id", "whatsapp-verify",
+            "sf-express", "sfexpress", "gmail-verify", "outlook-verify", "google-verify", "microsoft-verify"
         ]
         let trustedOfficialHosts: Set<String> = [
             "www.hsbc.com.hk", "hsbc.com.hk", "www.hangseng.com", "hangseng.com",
             "www.bochk.com", "bochk.com", "www.hkma.gov.hk", "www.immd.gov.hk",
             "www.hongkongpost.hk", "www.octopus.com.hk", "www.apple.com", "icloud.com",
-            "www.paypal.com", "www.hko.gov.hk"
+            "www.paypal.com", "www.hko.gov.hk", "www.police.gov.hk", "police.gov.hk",
+            "mail.google.com", "accounts.google.com", "www.google.com", "google.com",
+            "outlook.live.com", "outlook.office.com", "www.bing.com", "bing.com",
+            "www.sf-express.com", "sf-express.com"
         ]
         let isTrustedOfficial = trustedOfficialHosts.contains(where: { host == $0 || host.hasSuffix(".\($0)") })
         if !host.isEmpty && !isTrustedOfficial {

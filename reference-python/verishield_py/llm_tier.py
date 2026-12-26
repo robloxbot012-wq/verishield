@@ -4,10 +4,11 @@
   - `tier.rs`          -> `ThermalState`, `RuntimeHealth`, `TierDecision`, `TierOrchestrator`
                           (RAM >= 6144 MB, NPU/FP16, battery >= 15%, thermal nominal/fair,
                            free RAM >= 1536 MB, model ready -> Enhanced; instant Tier-1 fallback).
-  - `model_manager.rs` -> `ModelRole`, `GgufModelSpec`, `DEFAULT_CATALOG`
-                          (`Qwen2.5-1.5B-Instruct-Q4_K_M`, `Llama-3.2-1B-Instruct-Q4_K_M`,
-                           `Whisper-Tiny-Q5`), `ModelStatus`, `ModelError`,
-                          `preflight_disk_space`, `verify_local_model_file`, `ModelManager`.
+  - `model_manager.rs` -> `ModelRole`, `GgufModelSpec`, `INTEGRATED_TIER2_MODEL_ID`,
+                          `DEFAULT_CATALOG` (`Llama-3.2-1B-Instruct-Q4_K_M` — sole
+                          integrated Tier-2 model auto-loaded on 6 GB+ RAM devices),
+                          `ModelStatus`, `ModelError`, `preflight_disk_space`,
+                          `verify_local_model_file`, `ModelManager`.
   - `semantic.rs`      -> `LlamaCppAdapterConfig`, `SCAM_INTENT_GBNF_GRAMMAR`,
                           `build_scam_intent_prompt`, `parse_llm_verdict_json`,
                           `normalize_transcript` (exact HK/TW Trad->Simp + zero-width strip),
@@ -180,6 +181,8 @@ class TierOrchestrator:
 DEFAULT_DISK_SAFETY_MARGIN_BYTES: int = 256 * 1024 * 1024
 GGUF_MAGIC: bytes = b"GGUF"
 SUPPORTED_GGUF_VERSIONS: tuple[int, int] = (2, 3)
+INTEGRATED_TIER2_MODEL_ID: str = "Llama-3.2-1B-Instruct-Q4_K_M"
+INTEGRATED_TIER2_MODEL_FILENAME: str = "llama-3.2-1b-instruct-q4_k_m.gguf"
 
 
 class ModelRole(str, Enum):
@@ -206,33 +209,13 @@ class GgufModelSpec:
 
 DEFAULT_CATALOG: tuple[GgufModelSpec, ...] = (
     GgufModelSpec(
-        id="Qwen2.5-1.5B-Instruct-Q4_K_M",
-        filename="qwen2.5-1.5b-instruct-q4_k_m.gguf",
-        role=ModelRole.SEMANTIC_LLM,
-        quantization="Q4_K_M",
-        size_bytes=1_034_000_000,
-        min_ram_mb=6144,
-        expected_sha256="7a1d8b5c4e2f9031a6b8c4d2e0f1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3",
-        require_gguf_header=True,
-    ),
-    GgufModelSpec(
-        id="Llama-3.2-1B-Instruct-Q4_K_M",
-        filename="llama-3.2-1b-instruct-q4_k_m.gguf",
+        id=INTEGRATED_TIER2_MODEL_ID,
+        filename=INTEGRATED_TIER2_MODEL_FILENAME,
         role=ModelRole.SEMANTIC_LLM,
         quantization="Q4_K_M",
         size_bytes=808_000_000,
         min_ram_mb=6144,
         expected_sha256="3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f",
-        require_gguf_header=True,
-    ),
-    GgufModelSpec(
-        id="Whisper-Tiny-Q5",
-        filename="whisper-tiny-q5_1.gguf",
-        role=ModelRole.LOCAL_ASR,
-        quantization="Q5_1",
-        size_bytes=32_500_000,
-        min_ram_mb=4096,
-        expected_sha256="9c8b7a6f5e4d3c2b1a0f9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f1e0d9c8b",
         require_gguf_header=True,
     ),
 )
@@ -458,6 +441,21 @@ class ModelManager:
         self._set_status(model_id, ready)
         return ready
 
+    def integrated_model_spec(self) -> GgufModelSpec:
+        """Returns the spec for VeriShield's single integrated Tier-2 model (`Llama-3.2-1B-Instruct-Q4_K_M`)."""
+        spec = self.get_spec(INTEGRATED_TIER2_MODEL_ID)
+        return spec if spec is not None else DEFAULT_CATALOG[0]
+
+    def auto_load_integrated_model(self) -> ModelStatus:
+        """Auto-loads and verifies `llama-3.2-1b-instruct-q4_k_m.gguf` from `models_dir` if present."""
+        spec = self.integrated_model_spec()
+        cached_path = self.models_dir / spec.filename
+        if not cached_path.exists():
+            status = ModelStatus(state="not_installed")
+            self._set_status(spec.id, status)
+            return status
+        return self.verify_cached_model(spec.id, cached_path)
+
     def _set_status(self, model_id: str, status: ModelStatus) -> None:
         with self._lock:
             self._statuses[model_id] = status
@@ -509,7 +507,7 @@ class LocalLlmBackend(ABC):
 
 
 class LocalAsrBackend(ABC):
-    """Pluggable interface for 100% offline local ASR backends (e.g. Whisper-Tiny-Q5)."""
+    """Pluggable interface for 100% offline local ASR backends for on-device speech transcription."""
 
     @abstractmethod
     def backend_name(self) -> str: ...

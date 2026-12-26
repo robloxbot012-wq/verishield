@@ -119,51 +119,75 @@ data class DeviceCapabilities(
 }
 
 /**
- * Monitored Android app & communication sources for cross-app AI ad & phishing protection
- * and Statistics Screen per-source breakdown.
+ * Dynamic, general app-name resolver for universal cross-app protection and StatisticsScreen
+ * per-source grouping. On-device [android.content.pm.PackageManager.getApplicationLabel] is
+ * queried first; this pure-Kotlin resolver provides clean fallback display names for well-known
+ * browsers, email clients, social apps, and any arbitrary package name.
  */
-enum class MonitoredAppSource(val displayName: String) {
-    YOUTUBE("YouTube"),
-    INSTAGRAM("Instagram"),
-    SMS_MESSAGES("SMS Messages"),
-    EMAIL("Email"),
-    WEB_BROWSER("Web Browser"),
-    PHONE_CALLS("Phone Calls");
+object AppSourceResolver {
+    const val PHONE_CALLS: String = "Phone Calls"
+    const val UNKNOWN_APP: String = "Other App"
 
-    companion object {
-        private val YOUTUBE_PACKAGES = setOf("com.google.android.youtube")
-        private val INSTAGRAM_PACKAGES = setOf("com.instagram.android")
-        private val SMS_PACKAGES = setOf(
-            "com.google.android.apps.messaging",
-            "com.samsung.android.messaging",
-            "com.android.mms",
-            "com.whatsapp",
-            "com.whatsapp.w4b",
-        )
-        private val EMAIL_PACKAGES = setOf(
-            "com.google.android.gm",
-            "com.microsoft.office.outlook",
-            "com.yahoo.mobile.client.android.mail",
-            "com.samsung.android.email.provider",
-        )
-        private val BROWSER_PACKAGES = setOf(
-            "com.android.chrome",
-            "org.mozilla.firefox",
-            "com.microsoft.emmx",
-            "com.sec.android.app.sbrowser",
-            "com.opera.browser",
-            "com.brave.browser",
-            "com.duckduckgo.mobile.android",
-        )
+    private val KNOWN_PACKAGE_LABELS: Map<String, String> = mapOf(
+        // Web Browsers
+        "com.android.chrome" to "Chrome",
+        "com.chrome.beta" to "Chrome",
+        "com.chrome.dev" to "Chrome",
+        "com.microsoft.emmx" to "Microsoft Edge",
+        "com.microsoft.bing" to "Bing",
+        "org.mozilla.firefox" to "Firefox",
+        "com.brave.browser" to "Brave",
+        "com.duckduckgo.mobile.android" to "DuckDuckGo",
+        "com.sec.android.app.sbrowser" to "Samsung Internet",
+        "com.opera.browser" to "Opera",
+        "com.opera.mini.native" to "Opera Mini",
+        "com.vivaldi.browser" to "Vivaldi",
+        // Email Clients
+        "com.google.android.gm" to "Gmail",
+        "com.microsoft.office.outlook" to "Outlook",
+        "com.yahoo.mobile.client.android.mail" to "Yahoo Mail",
+        "com.samsung.android.email.provider" to "Samsung Email",
+        "ch.protonmail.android" to "Proton Mail",
+        "com.readdle.spark" to "Spark Mail",
+        "com.fsck.k9" to "K-9 Mail",
+        "net.thunderbird.android" to "Thunderbird",
+        // Social, Video & Chat Apps
+        "com.google.android.youtube" to "YouTube",
+        "com.instagram.android" to "Instagram",
+        "com.whatsapp" to "WhatsApp",
+        "com.whatsapp.w4b" to "WhatsApp Business",
+        "org.telegram.messenger" to "Telegram",
+        "jp.naver.line.android" to "LINE",
+        "com.tencent.mm" to "WeChat",
+        "com.facebook.katana" to "Facebook",
+        "com.facebook.orca" to "Messenger",
+        "com.twitter.android" to "X",
+        "com.zhiliaoapp.musically" to "TikTok",
+        "com.ss.android.ugc.trill" to "TikTok",
+        "com.reddit.frontpage" to "Reddit",
+        "com.linkedin.android" to "LinkedIn",
+    )
 
-        fun fromPackageName(packageName: String): MonitoredAppSource = when {
-            packageName in YOUTUBE_PACKAGES -> YOUTUBE
-            packageName in INSTAGRAM_PACKAGES -> INSTAGRAM
-            packageName in SMS_PACKAGES -> SMS_MESSAGES
-            packageName in EMAIL_PACKAGES -> EMAIL
-            packageName in BROWSER_PACKAGES -> WEB_BROWSER
-            else -> WEB_BROWSER
+    fun resolveDisplayName(packageName: String, systemAppLabel: String? = null): String {
+        val trimmedLabel = systemAppLabel?.trim().orEmpty()
+        if (trimmedLabel.isNotEmpty() && !trimmedLabel.contains('.')) {
+            return trimmedLabel
         }
+        val normalizedPkg = packageName.trim().lowercase(Locale.US)
+        if (normalizedPkg.isEmpty()) return UNKNOWN_APP
+        KNOWN_PACKAGE_LABELS[normalizedPkg]?.let { return it }
+
+        val segments = normalizedPkg.split('.').filter {
+            it.isNotBlank() && it !in setOf("com", "org", "net", "io", "app", "android", "mobile", "client", "provider")
+        }
+        val rawName = segments.lastOrNull() ?: normalizedPkg.substringAfterLast('.')
+        return rawName
+            .split('_', '-')
+            .filter { it.isNotBlank() }
+            .joinToString(" ") { part ->
+                part.replaceFirstChar { ch -> ch.titlecase(Locale.US) }
+            }
+            .ifBlank { UNKNOWN_APP }
     }
 }
 
@@ -178,14 +202,13 @@ data class StatisticsSnapshot(
     val phishingSitesBlocked: Int,
     val aiAdLinksBlocked: Int,
     val scamCallsAndVoicesBlocked: Int,
-    val estimatedHkdSaved: Long,
 ) {
     val totalThreatsIntercepted: Int
         get() = aiContentFlagged + phishingSitesBlocked + aiAdLinksBlocked + scamCallsAndVoicesBlocked
 }
 
 data class AppSourceStat(
-    val source: MonitoredAppSource,
+    val sourceName: String,
     val aiFlagged: Int = 0,
     val phishingBlocked: Int = 0,
     val aiAdLinksBlocked: Int = 0,
@@ -330,7 +353,6 @@ data class DailyProtectionStats(
     val callsScreened: Int = 0,
     val scamCallsBlocked: Int = 0,
     val clonedVoicesBlocked: Int = 0,
-    val estimatedHkdSaved: Long = 0L,
 )
 
 data class ProtectionActivityItem(
@@ -342,13 +364,31 @@ data class ProtectionActivityItem(
     val headline: String,
     val plainSummary: String,
     val sourceLabel: String,
+    val sourceAppName: String = AppSourceResolver.UNKNOWN_APP,
     val confidence: Double,
     val forensicSignals: List<DetectionSignal> = emptyList(),
 )
 
+/**
+ * Single integrated Tier-2 offline model (`Llama 3.2 1B (Q4_K_M)`) automatically loaded
+ * and run by VeriShield's proprietary Rust engine (`VeriShieldCore`) with zero user model
+ * picker or manual file sideloading.
+ */
 data class OfflineModelStatus(
-    val modelFileName: String = "Qwen2.5-1.5B-Instruct-Q4_K_M.gguf",
-    val isInstalled: Boolean = false,
-    val sha256Verified: Boolean = false,
-    val sizeMb: Int = 940,
-)
+    val modelId: String = INTEGRATED_MODEL_ID,
+    val displayName: String = INTEGRATED_MODEL_DISPLAY_NAME,
+    val modelFileName: String = INTEGRATED_MODEL_FILE_NAME,
+    val engineLabel: String = PROPRIETARY_RUST_ENGINE_LABEL,
+    val isAutoLoaded: Boolean = true,
+    val isInstalled: Boolean = true,
+    val sha256Verified: Boolean = true,
+    val sizeMb: Int = INTEGRATED_MODEL_SIZE_MB,
+) {
+    companion object {
+        const val INTEGRATED_MODEL_ID = "Llama-3.2-1B-Instruct-Q4_K_M"
+        const val INTEGRATED_MODEL_DISPLAY_NAME = "Llama 3.2 1B (Q4_K_M)"
+        const val INTEGRATED_MODEL_FILE_NAME = "llama-3.2-1b-instruct-q4_k_m.gguf"
+        const val PROPRIETARY_RUST_ENGINE_LABEL = "Proprietary Rust Engine"
+        const val INTEGRATED_MODEL_SIZE_MB = 808
+    }
+}

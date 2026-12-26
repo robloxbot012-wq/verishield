@@ -21,17 +21,15 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Assessment
 import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.Email
+import androidx.compose.material.icons.rounded.Forum
 import androidx.compose.material.icons.rounded.GppBad
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.LinkOff
-import androidx.compose.material.icons.rounded.OfflineBolt
-import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.material.icons.rounded.PlayCircle
-import androidx.compose.material.icons.rounded.Savings
-import androidx.compose.material.icons.rounded.Sms
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -65,16 +63,17 @@ import com.verishield.app.R
 import com.verishield.app.data.VeriShieldAppState
 import com.verishield.app.model.AppSourceStat
 import com.verishield.app.model.DailyActivityBar
-import com.verishield.app.model.MonitoredAppSource
 import com.verishield.app.model.StatisticsSnapshot
 import com.verishield.app.model.StatsTimeframe
 import com.verishield.app.ui.theme.HIG_MIN_TOUCH_TARGET
 import com.verishield.app.ui.theme.HigCard
-import com.verishield.app.ui.theme.HigPillBadge
+import com.verishield.app.ui.theme.HigExtendedColors
 import com.verishield.app.ui.theme.HigSectionHeader
 import com.verishield.app.ui.theme.LocalHigColors
 import java.text.NumberFormat
 import java.util.Locale
+
+private val HERO_STAT_BOX_HEIGHT = 136.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -85,6 +84,7 @@ fun StatisticsScreen(
     val colors = LocalHigColors.current
     var selectedTimeframe by rememberSaveable { mutableStateOf(StatsTimeframe.TODAY) }
     val snapshot = appState.snapshotFor(selectedTimeframe)
+    val dynamicSources = appState.sourceBreakdownFor(selectedTimeframe)
 
     Column(
         modifier = modifier
@@ -129,7 +129,7 @@ fun StatisticsScreen(
                 )
             }
 
-            // 2. Hero Metrics Grid (4 elderly-readable Apple HIG cards)
+            // 2. Hero Metrics Grid (4 strictly identical 136.dp × equal-width 2×2 boxes)
             item(key = "hero_metrics") {
                 HeroStatisticsGrid(
                     timeframe = selectedTimeframe,
@@ -137,31 +137,22 @@ fun StatisticsScreen(
                 )
             }
 
-            // 3. Estimated Money Saved (HK$) + Gerontech Impact Summary Card
-            item(key = "money_saved_impact") {
-                EstimatedMoneySavedAndImpactCard(
-                    timeframe = selectedTimeframe,
-                    snapshot = snapshot,
-                    appState = appState,
-                )
-            }
-
-            // 4. 7-Day Protection Activity Bar Chart
+            // 3. 7-Day Protection Activity Bar Chart
             item(key = "seven_day_chart") {
                 SevenDayActivityChartCard(bars = appState.weeklyActivity)
             }
 
-            // 5. Protection by App & Source Breakdown
+            // 4. 100% Dynamic Protection by Source Breakdown
             item(key = "app_source_header") {
                 HigSectionHeader(
-                    title = "Protection by App & Source",
-                    subtitle = "100% offline shielding across video, social, messaging, email, web & calls",
+                    title = "Protection by Source",
+                    subtitle = "Automatically grouped by whichever browser, email, social, or call app threats appeared in",
                     modifier = Modifier.semantics { heading() },
                 )
             }
 
             item(key = "app_source_cards") {
-                AppSourceBreakdownSection(sourceStats = appState.appSourceStats)
+                DynamicSourceBreakdownSection(sources = dynamicSources)
             }
 
             item(key = "stats_bottom_spacer") {
@@ -242,11 +233,13 @@ private fun HeroStatisticsGrid(
         ) {
             HeroStatTile(
                 count = snapshot.aiContentFlagged,
-                label = "AI Content Flagged",
+                label = stringResource(R.string.summary_ai_flagged),
                 icon = Icons.Rounded.Warning,
                 accentColor = colors.amberAccent,
                 badgeBg = colors.amberContainer,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .height(HERO_STAT_BOX_HEIGHT),
             )
             HeroStatTile(
                 count = snapshot.phishingSitesBlocked,
@@ -254,7 +247,9 @@ private fun HeroStatisticsGrid(
                 icon = Icons.Rounded.GppBad,
                 accentColor = colors.redAccent,
                 badgeBg = colors.redContainer,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .height(HERO_STAT_BOX_HEIGHT),
             )
         }
 
@@ -268,15 +263,19 @@ private fun HeroStatisticsGrid(
                 icon = Icons.Rounded.LinkOff,
                 accentColor = colors.blueAccent,
                 badgeBg = colors.blueContainer,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .height(HERO_STAT_BOX_HEIGHT),
             )
             HeroStatTile(
                 count = snapshot.scamCallsAndVoicesBlocked,
-                label = "Scam Calls & Cloned Voices Blocked",
+                label = "Scam Calls Blocked",
                 icon = Icons.Rounded.Call,
                 accentColor = colors.greenAccent,
                 badgeBg = colors.greenContainer,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .height(HERO_STAT_BOX_HEIGHT),
             )
         }
     }
@@ -293,18 +292,20 @@ private fun HeroStatTile(
 ) {
     val colors = LocalHigColors.current
     Surface(
-        modifier = modifier,
+        modifier = modifier.height(HERO_STAT_BOX_HEIGHT),
         shape = RoundedCornerShape(22.dp),
         color = colors.cardBackground,
         border = BorderStroke(1.dp, colors.hairlineBorder),
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(14.dp),
+            verticalArrangement = Arrangement.SpaceBetween,
         ) {
             Box(
                 modifier = Modifier
-                    .size(44.dp)
+                    .size(38.dp)
                     .clip(CircleShape)
                     .background(badgeBg),
                 contentAlignment = Alignment.Center,
@@ -313,114 +314,29 @@ private fun HeroStatTile(
                     imageVector = icon,
                     contentDescription = null,
                     tint = accentColor,
-                    modifier = Modifier.size(24.dp),
+                    modifier = Modifier.size(20.dp),
                 )
             }
-            Text(
-                text = NumberFormat.getIntegerInstance(Locale.US).format(count),
-                style = MaterialTheme.typography.headlineLarge,
-                color = colors.labelPrimary,
-            )
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelLarge,
-                color = colors.labelSecondary,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-    }
-}
-
-@Composable
-private fun EstimatedMoneySavedAndImpactCard(
-    timeframe: StatsTimeframe,
-    snapshot: StatisticsSnapshot,
-    appState: VeriShieldAppState,
-) {
-    val colors = LocalHigColors.current
-    val formattedHkd = NumberFormat.getIntegerInstance(Locale.US).format(snapshot.estimatedHkdSaved)
-    val partner = appState.partnerPass?.takeIf { it.verified }
-
-    HigCard(
-        borderColor = colors.greenAccent.copy(alpha = 0.5f),
-        contentPadding = PaddingValues(20.dp),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(56.dp)
-                    .clip(CircleShape)
-                    .background(colors.greenContainer),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Savings,
-                    contentDescription = null,
-                    tint = colors.greenAccent,
-                    modifier = Modifier.size(30.dp),
-                )
-            }
-            Column(modifier = Modifier.weight(1f)) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    text = "Estimated Money Saved (${timeframe.label})",
-                    style = MaterialTheme.typography.labelLarge,
+                    text = NumberFormat.getIntegerInstance(Locale.US).format(count),
+                    style = MaterialTheme.typography.headlineLarge.copy(
+                        fontSize = 26.sp,
+                        lineHeight = 30.sp,
+                    ),
+                    color = colors.labelPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelLarge.copy(
+                        fontSize = 14.sp,
+                        lineHeight = 17.sp,
+                    ),
                     color = colors.labelSecondary,
-                )
-                Text(
-                    text = "HK$ $formattedHkd",
-                    style = MaterialTheme.typography.headlineLarge,
-                    color = colors.greenOnContainer,
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(14.dp))
-
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            color = colors.secondaryCardBackground,
-            border = BorderStroke(1.dp, colors.hairlineBorder),
-        ) {
-            Column(
-                modifier = Modifier.padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.VerifiedUser,
-                        contentDescription = null,
-                        tint = colors.blueAccent,
-                        modifier = Modifier.size(20.dp),
-                    )
-                    Text(
-                        text = "Gerontech Impact Summary",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = colors.labelPrimary,
-                    )
-                }
-                Text(
-                    text = "VeriShield prevented ${snapshot.totalThreatsIntercepted} AI scams, phishing websites, and spoofed calls locally with zero personal data leaving your device.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.labelSecondary,
-                )
-                HigPillBadge(
-                    text = if (partner != null) {
-                        "${partner.partnerName} · Zero-PII Offline Verified"
-                    } else {
-                        "100% Offline Consumer Shield · Zero-PII"
-                    },
-                    icon = Icons.Rounded.OfflineBolt,
-                    containerColor = colors.greenContainer,
-                    contentColor = colors.greenOnContainer,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }
@@ -545,46 +461,99 @@ private fun ChartLegendItem(color: Color, label: String) {
 }
 
 @Composable
-private fun AppSourceBreakdownSection(sourceStats: Map<MonitoredAppSource, AppSourceStat>) {
-    val orderedSources = listOf(
-        MonitoredAppSource.YOUTUBE,
-        MonitoredAppSource.INSTAGRAM,
-        MonitoredAppSource.SMS_MESSAGES,
-        MonitoredAppSource.EMAIL,
-        MonitoredAppSource.WEB_BROWSER,
-        MonitoredAppSource.PHONE_CALLS,
-    )
-    val maxSourceTotal = orderedSources
-        .maxOfOrNull { sourceStats[it]?.totalBlocked ?: 0 }
-        ?.coerceAtLeast(1) ?: 1
+private fun DynamicSourceBreakdownSection(sources: List<AppSourceStat>) {
+    val colors = LocalHigColors.current
+    if (sources.isEmpty()) {
+        HigCard {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .clip(CircleShape)
+                        .background(colors.greenContainer),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.VerifiedUser,
+                        contentDescription = null,
+                        tint = colors.greenAccent,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "No Threats Recorded Yet",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = colors.labelPrimary,
+                    )
+                    Text(
+                        text = "VeriShield automatically groups threats by whichever app they occur in — Chrome, Edge, Bing, Gmail, Outlook, YouTube, Instagram, Phone Calls, or any installed app.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.labelSecondary,
+                    )
+                }
+            }
+        }
+        return
+    }
 
+    val maxSourceTotal = sources.maxOfOrNull { it.totalBlocked }?.coerceAtLeast(1) ?: 1
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        orderedSources.forEach { source ->
-            val stat = sourceStats[source] ?: AppSourceStat(source = source)
-            AppSourceCard(stat = stat, maxTotal = maxSourceTotal)
+        sources.forEach { stat ->
+            DynamicAppSourceCard(stat = stat, maxTotal = maxSourceTotal)
         }
     }
 }
 
+private data class SourceVisualStyle(
+    val icon: ImageVector,
+    val accent: Color,
+    val tint: Color,
+)
+
+private fun resolveSourceVisual(sourceName: String, colors: HigExtendedColors): SourceVisualStyle {
+    val lower = sourceName.lowercase(Locale.US)
+    return when {
+        listOf("phone", "call", "voice", "dialer").any { lower.contains(it) } ->
+            SourceVisualStyle(Icons.Rounded.Call, colors.greenAccent, colors.greenContainer)
+
+        listOf("gmail", "outlook", "mail", "yahoo", "proton", "thunderbird", "spark").any { lower.contains(it) } ->
+            SourceVisualStyle(Icons.Rounded.Email, colors.blueAccent, colors.blueContainer)
+
+        listOf("chrome", "edge", "bing", "safari", "firefox", "brave", "opera", "duckduckgo", "internet", "vivaldi", "browser", "web")
+            .any { lower.contains(it) } ->
+            SourceVisualStyle(Icons.Rounded.Language, colors.blueAccent, colors.blueContainer)
+
+        listOf("youtube", "tiktok", "vimeo", "video").any { lower.contains(it) } ->
+            SourceVisualStyle(Icons.Rounded.PlayCircle, colors.redAccent, colors.redContainer)
+
+        listOf("instagram", "whatsapp", "telegram", "line", "wechat", "facebook", "messenger", "reddit", "linkedin")
+            .any { lower.contains(it) } ->
+            SourceVisualStyle(Icons.Rounded.Forum, colors.amberAccent, colors.amberContainer)
+
+        else ->
+            SourceVisualStyle(Icons.Rounded.Apps, colors.blueAccent, colors.blueContainer)
+    }
+}
+
 @Composable
-private fun AppSourceCard(
+private fun DynamicAppSourceCard(
     stat: AppSourceStat,
     maxTotal: Int,
 ) {
     val colors = LocalHigColors.current
-    val (icon, accent, tint) = when (stat.source) {
-        MonitoredAppSource.YOUTUBE -> Triple(Icons.Rounded.PlayCircle, colors.redAccent, colors.redContainer)
-        MonitoredAppSource.INSTAGRAM -> Triple(Icons.Rounded.PhotoCamera, colors.amberAccent, colors.amberContainer)
-        MonitoredAppSource.SMS_MESSAGES -> Triple(Icons.Rounded.Sms, colors.greenAccent, colors.greenContainer)
-        MonitoredAppSource.EMAIL -> Triple(Icons.Rounded.Email, colors.blueAccent, colors.blueContainer)
-        MonitoredAppSource.WEB_BROWSER -> Triple(Icons.Rounded.Language, colors.blueAccent, colors.blueContainer)
-        MonitoredAppSource.PHONE_CALLS -> Triple(Icons.Rounded.Call, colors.greenAccent, colors.greenContainer)
-    }
+    val visual = resolveSourceVisual(stat.sourceName, colors)
 
-    val detailText = when (stat.source) {
-        MonitoredAppSource.PHONE_CALLS -> "${stat.scamCallsBlocked} scam calls & cloned voices stopped"
-        else -> "${stat.phishingBlocked} phishing · ${stat.aiFlagged} AI flagged · ${stat.aiAdLinksBlocked} AI ads"
+    val detailParts = buildList {
+        if (stat.phishingBlocked > 0) add("${stat.phishingBlocked} phishing")
+        if (stat.aiFlagged > 0) add("${stat.aiFlagged} AI flagged")
+        if (stat.aiAdLinksBlocked > 0) add("${stat.aiAdLinksBlocked} AI ads")
+        if (stat.scamCallsBlocked > 0) add("${stat.scamCallsBlocked} scam calls & voices")
     }
+    val detailText = if (detailParts.isEmpty()) "Protected offline" else detailParts.joinToString(" · ")
     val barFraction = (stat.totalBlocked.toFloat() / maxTotal.toFloat()).coerceIn(0.08f, 1f)
 
     Surface(
@@ -606,21 +575,23 @@ private fun AppSourceCard(
                     modifier = Modifier
                         .size(44.dp)
                         .clip(RoundedCornerShape(14.dp))
-                        .background(tint),
+                        .background(visual.tint),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        imageVector = icon,
+                        imageVector = visual.icon,
                         contentDescription = null,
-                        tint = accent,
+                        tint = visual.accent,
                         modifier = Modifier.size(24.dp),
                     )
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = stat.source.displayName,
+                        text = stat.sourceName,
                         style = MaterialTheme.typography.titleMedium,
                         color = colors.labelPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         text = detailText,
@@ -649,7 +620,7 @@ private fun AppSourceCard(
                         .fillMaxWidth(fraction = barFraction)
                         .fillMaxHeight()
                         .clip(RoundedCornerShape(999.dp))
-                        .background(accent),
+                        .background(visual.accent),
                 )
             }
         }

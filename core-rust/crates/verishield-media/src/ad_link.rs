@@ -289,7 +289,8 @@ pub fn analyze_url_and_ad_text(url: &str, text: &str) -> UrlAdReport {
         url_score = url_score.max(0.42);
     }
 
-    // 6. Deep subdomain impersonation, hyphenated/leet brand lookalikes, & suspicious abuse TLDs
+    // 6. Deep subdomain impersonation, hyphenated/leet brand lookalikes, browser/mail phishing,
+    //    RFC 2606 `.invalid` safe phishing test domains, & suspicious abuse TLDs
     //    (evaluated ONLY on non-trusted hosts!).
     if !is_official_trusted && !host.is_empty() {
         let reg_domain = registrable_domain(&host);
@@ -332,12 +333,16 @@ pub fn analyze_url_and_ad_text(url: &str, text: &str) -> UrlAdReport {
             url_indicators.push(format!("brand_lookalike_domain:{reg_domain}"));
         }
 
-        // Punycode combined with suspicious TLD or brand anywhere in host/path.
-        if has_punycode && (suspicious_tld || contains_protected_brand(&parsed.path_query)) {
-            has_explicit_url_spoof = true;
-            url_score = url_score.max(0.95);
-            url_indicators.push("punycode_suspicious_context".to_string());
-        }
+        // Token-boundary host analysis (non-TLD labels split by `-`/`_`) for Chrome/Edge/Bing/
+        // Safari/Webmail phishing & suspicious-TLD phishing host structures (0% FP on ordinary
+        // substrings like `plumbing`, `knowledge`, `monochrome`, or `edge-computing.org`).
+        let non_tld_labels = if labels.len() > 1 {
+            &labels[..labels.len() - 1]
+        } else {
+            &labels[..]
+        };
+        let (has_browser_brand_token, host_phish_token_hits) =
+            analyze_host_phishing_tokens(non_tld_labels);
 
         // Excessive subdomain depth (>= 4 labels), phishing path tokens, & fake OAuth login pages.
         let path_lc = parsed.path_query.to_ascii_lowercase();
@@ -351,14 +356,49 @@ pub fn analyze_url_and_ad_text(url: &str, text: &str) -> UrlAdReport {
             || path_lc.contains("servicelogin")
             || path_lc.contains("sso/login");
         let path_impersonates_official = path_lc.contains("accounts.google")
+            || path_lc.contains("mail.google")
+            || path_lc.contains("outlook.live")
             || path_lc.contains("appleid.apple")
             || path_lc.contains("login.microsoftonline")
             || path_lc.contains("gov.hk")
             || path_lc.contains("hsbc.com.hk")
             || contains_protected_brand(&path_lc);
 
+        // Browser / search brand impersonation (Chrome, Edge, Bing, Safari, Webmail) on untrusted hosts.
+        let browser_brand_phish = has_browser_brand_token
+            && (host_phish_token_hits >= 1
+                || (suspicious_tld
+                    && (has_phish_path
+                        || has_high_conf_phish_path
+                        || has_oauth_marker
+                        || path_lc.contains("download")
+                        || path_lc.contains("install")
+                        || path_lc.contains("update")
+                        || path_lc.contains("claim"))));
+        if browser_brand_phish {
+            has_explicit_url_spoof = true;
+            url_score = url_score.max(0.94);
+            url_indicators.push(format!("browser_brand_phishing:{reg_domain}"));
+        }
+
+        // Punycode combined with suspicious TLD (incl. `.invalid`), phishing path/host, or brand.
+        if has_punycode
+            && (suspicious_tld
+                || has_phish_path
+                || has_high_conf_phish_path
+                || has_oauth_marker
+                || host_phish_token_hits >= 2
+                || contains_protected_brand(&parsed.path_query))
+        {
+            has_explicit_url_spoof = true;
+            url_score = url_score.max(0.95);
+            url_indicators.push("punycode_suspicious_context".to_string());
+        }
+
         if (has_oauth_marker && (path_impersonates_official || suspicious_tld || has_phish_path))
             || (path_lc.contains("accounts.google")
+                || path_lc.contains("mail.google")
+                || path_lc.contains("outlook.live")
                 || path_lc.contains("appleid.apple")
                 || path_lc.contains("login.microsoftonline"))
         {
@@ -370,11 +410,16 @@ pub fn analyze_url_and_ad_text(url: &str, text: &str) -> UrlAdReport {
             url_indicators.push("credential_phishing_path".to_string());
         }
 
+        if suspicious_tld && host_phish_token_hits >= 2 {
+            url_score = url_score.max(0.86);
+            url_indicators.push("suspicious_tld_phish_host".to_string());
+        }
+
         if labels.len() >= 4 && (suspicious_tld || has_phish_path) {
             url_score = url_score.max(0.76);
             url_indicators.push("deep_subdomain_phish_structure".to_string());
         } else if suspicious_tld && has_phish_path {
-            url_score = url_score.max(0.78);
+            url_score = url_score.max(if tld == "invalid" { 0.86 } else { 0.78 });
             url_indicators.push("suspicious_tld_with_phish_path".to_string());
         } else if has_phish_path && path_impersonates_official {
             has_explicit_url_spoof = true;
@@ -968,6 +1013,20 @@ fn is_trusted_official_host(host: &str) -> bool {
     false
 }
 
+fn is_consumer_freemail_domain(host: &str) -> bool {
+    for &domain in CONSUMER_FREEMAIL_DOMAINS {
+        if host == domain {
+            return true;
+        }
+        if let Some(prefix) = host.strip_suffix(domain) {
+            if prefix.ends_with('.') {
+                return true;
+            }
+        }
+    }
+    false
+}
+
 fn is_shortener_host(host: &str) -> bool {
     for &s in URL_SHORTENERS {
         if host == s || host.strip_suffix(s).is_some_and(|p| p.ends_with('.')) {
@@ -1058,6 +1117,31 @@ fn edit_distance_le_1(a: &[u8], b: &[u8]) -> bool {
     true
 }
 
+fn analyze_host_phishing_tokens(non_tld_labels: &[&str]) -> (bool, usize) {
+    let mut has_browser_brand = false;
+    let mut matched_action_tokens: Vec<&'static str> = Vec::new();
+    for &label in non_tld_labels {
+        for raw_tok in label.split(['-', '_']) {
+            if raw_tok.is_empty() {
+                continue;
+            }
+            let lc = raw_tok.to_ascii_lowercase();
+            let leet = normalize_leet(&lc);
+            if BROWSER_SEARCH_BRAND_TOKENS.contains(&lc.as_str())
+                || BROWSER_SEARCH_BRAND_TOKENS.contains(&leet.as_str())
+            {
+                has_browser_brand = true;
+            }
+            for &action in HOST_PHISHING_ACTION_TOKENS {
+                if (lc == action || leet == action) && !matched_action_tokens.contains(&action) {
+                    matched_action_tokens.push(action);
+                }
+            }
+        }
+    }
+    (has_browser_brand, matched_action_tokens.len())
+}
+
 fn matches_any(haystack: &str, patterns: &[&str]) -> bool {
     patterns.iter().any(|&p| haystack.contains(p))
 }
@@ -1082,7 +1166,9 @@ fn detect_email_spoof_markers(text: &str) -> Vec<String> {
             }
         } else {
             let rt_tld = rt_dom.rsplit('.').next().unwrap_or("");
-            if (SUSPICIOUS_TLDS.contains(&rt_tld) || !is_trusted_official_host(rt_dom))
+            if (SUSPICIOUS_TLDS.contains(&rt_tld)
+                || !is_trusted_official_host(rt_dom)
+                || is_consumer_freemail_domain(rt_dom))
                 && (contains_protected_brand(&lc)
                     || lc.contains("bank")
                     || lc.contains("tax")
@@ -1094,7 +1180,7 @@ fn detect_email_spoof_markers(text: &str) -> Vec<String> {
         }
     }
 
-    // 3. Display-name spoofing: `BrandName <attacker@non-official.tld>`
+    // 3. Display-name spoofing: `BrandName <attacker@non-official-or-freemail.tld>`
     let mut search_from = 0usize;
     while let Some(rel_lt) = text[search_from..].find('<') {
         let lt = search_from + rel_lt;
@@ -1117,8 +1203,22 @@ fn detect_email_spoof_markers(text: &str) -> Vec<String> {
                         || display_lc.contains("bank alert")
                         || display_lc.contains("tax office")
                         || display_lc.contains("inland revenue")
-                        || display_lc.contains("customs");
-                    if claims_brand && !is_trusted_official_host(&dom) {
+                        || display_lc.contains("customs")
+                        || display_lc.contains("apple support")
+                        || display_lc.contains("google security")
+                        || display_lc.contains("gmail security")
+                        || display_lc.contains("gmail team")
+                        || display_lc.contains("outlook security")
+                        || display_lc.contains("outlook team")
+                        || display_lc.contains("microsoft security")
+                        || display_lc.contains("microsoft account")
+                        || display_lc.contains("account security")
+                        || display_lc.contains("billing team")
+                        || display_lc.contains("mail administrator")
+                        || display_lc.contains("email support");
+                    if claims_brand
+                        && (!is_trusted_official_host(&dom) || is_consumer_freemail_domain(&dom))
+                    {
                         indicators.push(format!("email_display_name_spoof:{dom}"));
                         break;
                     }
@@ -1174,11 +1274,20 @@ const OFFICIAL_TRUSTED_DOMAINS: &[&str] = &[
     "sfc.hk",
     "hongkongpost.hk",
     "sf-express.com",
-    // Major tech, platform, & payment official domains (prevents false positives on legitimate links)
+    // Major tech, email, browser, search, platform, & payment official domains (0% FP on legitimate links)
     "google.com",
+    "google.com.hk",
+    "gmail.com",
     "apple.com",
     "icloud.com",
     "microsoft.com",
+    "live.com",
+    "outlook.com",
+    "office.com",
+    "office365.com",
+    "microsoftonline.com",
+    "bing.com",
+    "msn.com",
     "youtube.com",
     "instagram.com",
     "paypal.com",
@@ -1206,6 +1315,22 @@ const OFFICIAL_TRUSTED_DOMAINS: &[&str] = &[
     "scamwatch.gov.au",
     "who.int",
     "wikipedia.org",
+];
+
+const CONSUMER_FREEMAIL_DOMAINS: &[&str] = &[
+    "gmail.com",
+    "googlemail.com",
+    "outlook.com",
+    "hotmail.com",
+    "live.com",
+    "yahoo.com",
+    "icloud.com",
+    "me.com",
+    "proton.me",
+    "protonmail.com",
+    "qq.com",
+    "163.com",
+    "aol.com",
 ];
 
 const MULTI_PART_SUFFIXES: &[&str] = &[
@@ -1239,7 +1364,7 @@ const URL_SHORTENERS: &[&str] = &[
 
 const SUSPICIOUS_TLDS: &[&str] = &[
     "xyz", "top", "click", "loan", "buzz", "gq", "tk", "ml", "ga", "cf", "pw", "cc", "icu", "vip",
-    "work", "cam", "rest", "monster", "cfd", "sbs", "cyou", "bid", "win", "xin",
+    "work", "cam", "rest", "monster", "cfd", "sbs", "cyou", "bid", "win", "xin", "invalid",
 ];
 
 const PROTECTED_BRANDS: &[&str] = &[
@@ -1273,14 +1398,23 @@ const PROTECTED_BRANDS: &[&str] = &[
     "paypal",
     "apple",
     "appleid",
+    "applemail",
     "icloud",
+    "icloudmail",
     "google",
+    "googlechrome",
     "gmail",
     "youtube",
     "instagram",
     "facebook",
     "microsoft",
+    "microsoftonline",
+    "microsoftedge",
+    "msedge",
+    "office365",
     "outlook",
+    "outlookmail",
+    "bingrewards",
     "amazon",
     "whatsapp",
     "citibank",
@@ -1291,6 +1425,74 @@ const PROTECTED_BRANDS: &[&str] = &[
     "hmrc",
     "usps",
     "fedex",
+];
+
+const BROWSER_SEARCH_BRAND_TOKENS: &[&str] = &[
+    "chrome",
+    "msedge",
+    "edge",
+    "bing",
+    "safari",
+    "webmail",
+];
+
+const HOST_PHISHING_ACTION_TOKENS: &[&str] = &[
+    "verify",
+    "verification",
+    "login",
+    "signin",
+    "oauth",
+    "sso",
+    "secure",
+    "security",
+    "account",
+    "accounts",
+    "bank",
+    "banking",
+    "alert",
+    "update",
+    "patch",
+    "install",
+    "download",
+    "unlock",
+    "suspend",
+    "suspended",
+    "confirm",
+    "reconfirm",
+    "password",
+    "passwd",
+    "otp",
+    "kyc",
+    "fps",
+    "pay",
+    "payment",
+    "billing",
+    "card",
+    "customs",
+    "parcel",
+    "tax",
+    "refund",
+    "rebate",
+    "mailbox",
+    "quota",
+    "reward",
+    "rewards",
+    "bonus",
+    "claim",
+    "prize",
+    "support",
+    "helpdesk",
+    "browser",
+    "extension",
+    "webstore",
+    "defender",
+    "warning",
+    "critical",
+    "urgent",
+    "recover",
+    "recovery",
+    "appeal",
+    "badge",
 ];
 
 const PHISHING_URL_PATH_TOKENS: &[&str] = &[
@@ -1314,6 +1516,31 @@ const PHISHING_URL_PATH_TOKENS: &[&str] = &[
     "password-reset",
     "reset-password",
     "update-card",
+    "pay-card",
+    "pay_card",
+    "pay-fee",
+    "pay_fee",
+    "pay-customs",
+    "pay_customs",
+    "verify-account",
+    "verify_account",
+    "account-verify",
+    "account_verify",
+    "verify-login",
+    "verify_login",
+    "card-verify",
+    "card_verify",
+    "billing-update",
+    "billing_update",
+    "webmail",
+    "mailbox",
+    "owa/auth",
+    "email-verify",
+    "mail-verify",
+    "chrome-update",
+    "edge-update",
+    "browser-update",
+    "bing-rewards",
     "bank-update",
     "bank_update",
     "parcel-customs",
@@ -1341,6 +1568,24 @@ const HIGH_CONF_PHISHING_URL_PATHS: &[&str] = &[
     "password-reset",
     "reset-password",
     "update-card",
+    "pay-card",
+    "pay_card",
+    "pay-customs",
+    "pay_customs",
+    "verify-account",
+    "verify_account",
+    "verify-login",
+    "verify_login",
+    "billing-update",
+    "billing_update",
+    "card-verify",
+    "card_verify",
+    "mailbox-verify",
+    "email-verify",
+    "owa/auth",
+    "chrome-update",
+    "edge-update",
+    "browser-update",
     "confirm-identity",
     "copyright-appeal",
     "blue-badge",
@@ -1350,7 +1595,7 @@ const HIGH_CONF_PHISHING_URL_PATHS: &[&str] = &[
 ];
 
 const PHISHING_CREDENTIAL_PHRASES: &[&str] = &[
-    // English (Browser, Email, SMS, YouTube, Instagram phishing)
+    // English (Browser, Gmail/Outlook/Apple Mail, Chrome/Edge/Bing, YouTube, Instagram phishing)
     "verify your login",
     "confirm your password",
     "reset your password",
@@ -1377,8 +1622,31 @@ const PHISHING_CREDENTIAL_PHRASES: &[&str] = &[
     "channel will be terminated",
     "youtube partner verification",
     "apple id locked",
+    "apple id suspended",
+    "apple mail verification",
     "icloud storage full",
+    "icloud mail suspended",
     "google security alert",
+    "gmail storage full",
+    "gmail security alert",
+    "gmail account suspended",
+    "mailbox quota exceeded",
+    "mailbox is full",
+    "email quota exceeded",
+    "release held messages",
+    "outlook mailbox full",
+    "outlook security alert",
+    "outlook account suspended",
+    "microsoft 365 password",
+    "office 365 password",
+    "keep same password",
+    "verify your outlook",
+    "chrome security update",
+    "chrome critical update",
+    "update google chrome immediately",
+    "edge critical update",
+    "microsoft edge security alert",
+    "bing rewards claim",
     "enter your card details",
     "verify credit card",
     "re-verify your account",
@@ -1395,6 +1663,11 @@ const PHISHING_CREDENTIAL_PHRASES: &[&str] = &[
     "授權登入",
     "版權違規申訴",
     "藍剔認證",
+    "郵箱已滿",
+    "信箱已滿",
+    "郵箱容量已滿",
+    "瀏覽器緊急更新",
+    "驗證電郵帳號",
     "税务退款",
     "退税领取",
     "海关清关费",
@@ -1402,6 +1675,10 @@ const PHISHING_CREDENTIAL_PHRASES: &[&str] = &[
     "重设密码",
     "更新银行资料",
     "异常登录",
+    "邮箱已满",
+    "邮箱容量已满",
+    "浏览器紧急更新",
+    "验证邮箱账号",
 ];
 
 const FINANCIAL_LURE_PHRASES: &[&str] = &[

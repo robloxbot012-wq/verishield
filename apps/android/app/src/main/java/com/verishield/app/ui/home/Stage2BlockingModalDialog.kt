@@ -119,7 +119,7 @@ fun Stage2BlockingModalDialog(
                     Spacer(Modifier.height(16.dp))
 
                     HigPillBadge(
-                        text = "${modalState.sourceApp.displayName} · ${modalState.plainReason}",
+                        text = "${modalState.sourceAppName} · ${modalState.plainReason}",
                         icon = Icons.Rounded.Shield,
                         containerColor = if (isPhishing) colors.redContainer else colors.amberContainer,
                         contentColor = if (isPhishing) colors.redOnContainer else colors.amberOnContainer,

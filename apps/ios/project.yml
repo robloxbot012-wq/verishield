@@ -18,8 +18,8 @@ fileGroups:
 settings:
   base:
     SWIFT_VERSION: "5.10"
-    MARKETING_VERSION: "1.0.0"
-    CURRENT_PROJECT_VERSION: "1"
+    MARKETING_VERSION: "1.1.0"
+    CURRENT_PROJECT_VERSION: "2"
     DEVELOPMENT_TEAM: ""
     CODE_SIGN_STYLE: Manual
     CODE_SIGNING_ALLOWED: NO
@@ -87,6 +87,8 @@ targets:
       properties:
         com.apple.security.application-groups:
           - group.com.verishield.shared
+        com.apple.developer.networking.networkextension:
+          - packet-tunnel-provider
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.verishield.ios
@@ -99,12 +101,12 @@ targets:
     dependencies:
       - target: VeriShieldKit
       - target: VeriShieldSafariExtension
+      - target: VeriShieldNetworkShieldExtension
       - target: VeriShieldBroadcastExtension
       - target: VeriShieldCallDirectoryExtension
       - target: VeriShieldLiveCallerIDExtension
       - target: VeriShieldLiveActivityWidget
       - target: VeriShieldShareExtension
-      - target: VeriShieldMessageFilterExtension
 
   VeriShieldSafariExtension:
     type: app-extension
@@ -305,35 +307,40 @@ targets:
       - sdk: UniformTypeIdentifiers.framework
       - sdk: AVFoundation.framework
 
-  VeriShieldMessageFilterExtension:
+  VeriShieldNetworkShieldExtension:
     type: app-extension
     platform: iOS
     deploymentTarget: "17.0"
     sources:
-      - path: Extensions/MessageFilterExtension/MessageFilterExtension.swift
+      - path: Extensions/NetworkShieldExtension/PacketTunnelProvider.swift
+      - path: VeriShield/Bridge/VeriShieldBridge.swift
     info:
-      path: Extensions/MessageFilterExtension/Info.plist
+      path: Extensions/NetworkShieldExtension/Info.plist
       properties:
-        CFBundleDisplayName: VeriShield SMS Phishing Filter
+        CFBundleDisplayName: VeriShield Network Shield
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         NSExtension:
-          NSExtensionPointIdentifier: com.apple.identitylookup.message-filter
-          NSExtensionPrincipalClass: "$(PRODUCT_MODULE_NAME).MessageFilterExtension"
+          NSExtensionPointIdentifier: com.apple.networkextension.packet-tunnel
+          NSExtensionPrincipalClass: "$(PRODUCT_MODULE_NAME).PacketTunnelProvider"
     entitlements:
-      path: Extensions/MessageFilterExtension/VeriShieldMessageFilterExtension.entitlements
+      path: Extensions/NetworkShieldExtension/VeriShieldNetworkShieldExtension.entitlements
       properties:
         com.apple.security.application-groups:
           - group.com.verishield.shared
+        com.apple.developer.networking.networkextension:
+          - packet-tunnel-provider
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.verishield.ios.message-filter
-        PRODUCT_NAME: VeriShieldMessageFilterExtension
+        PRODUCT_BUNDLE_IDENTIFIER: com.verishield.ios.network-shield
+        PRODUCT_NAME: VeriShieldNetworkShieldExtension
         APPLICATION_EXTENSION_API_ONLY: YES
         SKIP_INSTALL: YES
     dependencies:
       - target: VeriShieldKit
-      - sdk: IdentityLookup.framework
+      - sdk: NetworkExtension.framework
+      - sdk: Network.framework
+      - sdk: UserNotifications.framework
 
 schemes:
   VeriShield:

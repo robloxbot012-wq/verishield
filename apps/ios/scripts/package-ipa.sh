@@ -34,18 +34,27 @@ build_variant() {
   (cd "${IOS_DIR}" && xcodegen generate --spec "${spec_file}")
 
   echo "==> [${variant}] Compiling arm64 iphoneos Release binary (with Rust FFI linked)..."
-  xcodebuild build \
-    -project "${IOS_DIR}/${proj_name}.xcodeproj" \
-    -scheme VeriShield \
-    -configuration Release \
-    -sdk iphoneos \
-    -derivedDataPath "${derived_dir}" \
-    ARCHS=arm64 \
-    ONLY_ACTIVE_ARCH=NO \
-    CODE_SIGNING_ALLOWED=NO \
-    CODE_SIGNING_REQUIRED=NO \
-    CODE_SIGN_IDENTITY="" \
+  local xcodebuild_args=(
+    -project "${IOS_DIR}/${proj_name}.xcodeproj"
+    -scheme VeriShield
+    -configuration Release
+    -sdk iphoneos
+    -derivedDataPath "${derived_dir}"
+    ARCHS=arm64
+    ONLY_ACTIVE_ARCH=NO
+    CODE_SIGNING_ALLOWED=NO
+    CODE_SIGNING_REQUIRED=NO
+    CODE_SIGN_IDENTITY=""
     AD_HOC_CODE_SIGNING_ALLOWED=NO
+  )
+  if [[ -n "${GOOGLE_CLIENT_ID:-}" ]]; then
+    xcodebuild_args+=("GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}")
+  fi
+  if [[ -n "${GOOGLE_REVERSED_CLIENT_ID:-}" ]]; then
+    xcodebuild_args+=("GOOGLE_REVERSED_CLIENT_ID=${GOOGLE_REVERSED_CLIENT_ID}")
+  fi
+
+  xcodebuild build "${xcodebuild_args[@]}"
 
   local app_path="${derived_dir}/Build/Products/Release-iphoneos/VeriShield.app"
   if [[ ! -d "${app_path}" ]]; then

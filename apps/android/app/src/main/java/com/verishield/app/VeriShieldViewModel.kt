@@ -37,6 +37,9 @@ class VeriShieldViewModel(application: Application) : AndroidViewModel(applicati
     private val _partnerFeedback = MutableStateFlow<String?>(null)
     val partnerFeedback: StateFlow<String?> = _partnerFeedback.asStateFlow()
 
+    val voiceGuardEnabled: Boolean
+        get() = appState.value.voiceGuardEnabled
+
     init {
         val probedCaps = DeviceCapabilityProbe.probe(
             context = application,
@@ -44,14 +47,23 @@ class VeriShieldViewModel(application: Application) : AndroidViewModel(applicati
         )
         VeriShieldStateStore.updateDeviceCapabilities(probedCaps)
         VeriShieldStateStore.setSelectedLanguageCode(languageRepository.currentSelectedLanguageCode())
+        VeriShieldStateStore.ensureVoiceGuardActive()
     }
 
     fun currentLanguageOption(): LanguageOption? =
         languageRepository.findByCode(appState.value.selectedLanguageCode)
 
+    fun setVoiceGuardEnabled(enabled: Boolean) {
+        VeriShieldStateStore.setVoiceGuardEnabled(enabled)
+    }
+
     fun toggleGuard(kind: GuardKind) {
-        val current = appState.value.guards[kind]?.isActive == true
-        VeriShieldStateStore.setGuardActive(kind, !current)
+        if (kind == GuardKind.VOICE_GUARD) {
+            setVoiceGuardEnabled(!appState.value.voiceGuardEnabled)
+        } else {
+            val current = appState.value.guards[kind]?.isActive == true
+            VeriShieldStateStore.setGuardActive(kind, !current)
+        }
     }
 
     fun selectLanguage(language: LanguageOption) {
@@ -106,13 +118,6 @@ class VeriShieldViewModel(application: Application) : AndroidViewModel(applicati
 
     fun setEngineMode(mode: EngineSelectionMode) {
         VeriShieldStateStore.setEngineMode(mode)
-    }
-
-    fun verifyOfflineModelPack() {
-        VeriShieldStateStore.markOfflineModelVerified(
-            fileName = "Qwen2.5-1.5B-Instruct-Q4_K_M.gguf",
-            sizeMb = 940,
-        )
     }
 
     fun setTelemetryOptIn(enabled: Boolean) {

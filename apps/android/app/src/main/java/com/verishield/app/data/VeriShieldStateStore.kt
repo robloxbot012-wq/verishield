@@ -7,6 +7,7 @@ import android.content.IntentFilter
 import android.os.BatteryManager
 import android.os.Build
 import android.os.PowerManager
+import com.verishield.app.model.AppSourceResolver
 import com.verishield.app.model.AppSourceStat
 import com.verishield.app.model.DailyActivityBar
 import com.verishield.app.model.DailyProtectionStats
@@ -17,7 +18,6 @@ import com.verishield.app.model.EngineSelectionMode
 import com.verishield.app.model.GuardKind
 import com.verishield.app.model.GuardStatus
 import com.verishield.app.model.InterventionAction
-import com.verishield.app.model.MonitoredAppSource
 import com.verishield.app.model.OfflineModelStatus
 import com.verishield.app.model.PartnerPass
 import com.verishield.app.model.ProtectionActivityItem
@@ -33,14 +33,14 @@ import java.util.UUID
 
 data class VeriShieldAppState(
     val guards: Map<GuardKind, GuardStatus> = defaultGuards(),
+    val voiceGuardEnabled: Boolean = true,
     val todayStats: DailyProtectionStats = DailyProtectionStats(
-        aiFlagged = 3,
+        aiFlagged = 2,
         phishingBlocked = 2,
         linksBlocked = 1,
         callsScreened = 5,
         scamCallsBlocked = 1,
         clonedVoicesBlocked = 1,
-        estimatedHkdSaved = 44_500L,
     ),
     val priorWeekStats: DailyProtectionStats = DailyProtectionStats(
         aiFlagged = 14,
@@ -49,7 +49,6 @@ data class VeriShieldAppState(
         callsScreened = 26,
         scamCallsBlocked = 6,
         clonedVoicesBlocked = 2,
-        estimatedHkdSaved = 168_000L,
     ),
     val priorAllTimeStats: DailyProtectionStats = DailyProtectionStats(
         aiFlagged = 68,
@@ -58,9 +57,8 @@ data class VeriShieldAppState(
         callsScreened = 118,
         scamCallsBlocked = 29,
         clonedVoicesBlocked = 9,
-        estimatedHkdSaved = 642_000L,
     ),
-    val appSourceStats: Map<MonitoredAppSource, AppSourceStat> = defaultAppSourceStats(),
+    val appSourceStats: Map<String, AppSourceStat> = defaultAppSourceStats(),
     val weeklyActivity: List<DailyActivityBar> = defaultWeeklyActivity(),
     val recentActivity: List<ProtectionActivityItem> = seedInitialActivity(),
     val partnerPass: PartnerPass? = null,
@@ -73,7 +71,7 @@ data class VeriShieldAppState(
         get() = deviceCapabilities.classifyTier()
 
     val isAllCoreProtectionActive: Boolean
-        get() = guards.values.any { it.isActive }
+        get() = guards.values.any { it.isActive } || voiceGuardEnabled
 
     fun snapshotFor(timeframe: StatsTimeframe): StatisticsSnapshot = when (timeframe) {
         StatsTimeframe.TODAY -> StatisticsSnapshot(
@@ -81,7 +79,6 @@ data class VeriShieldAppState(
             phishingSitesBlocked = todayStats.phishingBlocked,
             aiAdLinksBlocked = todayStats.linksBlocked,
             scamCallsAndVoicesBlocked = todayStats.scamCallsBlocked + todayStats.clonedVoicesBlocked,
-            estimatedHkdSaved = todayStats.estimatedHkdSaved,
         )
         StatsTimeframe.THIS_WEEK -> StatisticsSnapshot(
             aiContentFlagged = priorWeekStats.aiFlagged + todayStats.aiFlagged,
@@ -89,7 +86,6 @@ data class VeriShieldAppState(
             aiAdLinksBlocked = priorWeekStats.linksBlocked + todayStats.linksBlocked,
             scamCallsAndVoicesBlocked = (priorWeekStats.scamCallsBlocked + priorWeekStats.clonedVoicesBlocked) +
                 (todayStats.scamCallsBlocked + todayStats.clonedVoicesBlocked),
-            estimatedHkdSaved = priorWeekStats.estimatedHkdSaved + todayStats.estimatedHkdSaved,
         )
         StatsTimeframe.ALL_TIME -> StatisticsSnapshot(
             aiContentFlagged = priorAllTimeStats.aiFlagged + todayStats.aiFlagged,
@@ -97,21 +93,57 @@ data class VeriShieldAppState(
             aiAdLinksBlocked = priorAllTimeStats.linksBlocked + todayStats.linksBlocked,
             scamCallsAndVoicesBlocked = (priorAllTimeStats.scamCallsBlocked + priorAllTimeStats.clonedVoicesBlocked) +
                 (todayStats.scamCallsBlocked + todayStats.clonedVoicesBlocked),
-            estimatedHkdSaved = priorAllTimeStats.estimatedHkdSaved + todayStats.estimatedHkdSaved,
         )
     }
 
+    /**
+     * Dynamically groups detected threats by whatever app/source name they occurred in
+     * (Chrome, Microsoft Edge, Bing, Gmail, Outlook, YouTube, Instagram, Phone Calls,
+     * or any installed Android app). Never uses a fixed hardcoded app list.
+     */
+    fun sourceBreakdownFor(timeframe: StatsTimeframe): List<AppSourceStat> {
+        return when (timeframe) {
+            StatsTimeframe.TODAY -> groupActivityBySource(recentActivity)
+            StatsTimeframe.THIS_WEEK, StatsTimeframe.ALL_TIME -> {
+                appSourceStats.values
+                    .filter { it.totalBlocked > 0 }
+                    .sortedWith(compareByDescending<AppSourceStat> { it.totalBlocked }.thenBy { it.sourceName })
+            }
+        }
+    }
+
     companion object {
+        fun groupActivityBySource(items: List<ProtectionActivityItem>): List<AppSourceStat> {
+            val grouped = linkedMapOf<String, AppSourceStat>()
+            for (item in items) {
+                val key = item.sourceAppName.trim().ifEmpty { AppSourceResolver.UNKNOWN_APP }
+                val prev = grouped[key] ?: AppSourceStat(sourceName = key)
+                grouped[key] = when {
+                    item.guardKind == GuardKind.CALL_SHIELD || item.guardKind == GuardKind.VOICE_GUARD ->
+                        prev.copy(scamCallsBlocked = prev.scamCallsBlocked + 1)
+                    item.action == InterventionAction.BLOCK_PHISHING_WITH_MODAL ->
+                        prev.copy(phishingBlocked = prev.phishingBlocked + 1)
+                    item.action == InterventionAction.BLOCK_LINK_WITH_MODAL ->
+                        prev.copy(aiAdLinksBlocked = prev.aiAdLinksBlocked + 1)
+                    else ->
+                        prev.copy(aiFlagged = prev.aiFlagged + 1)
+                }
+            }
+            return grouped.values
+                .filter { it.totalBlocked > 0 }
+                .sortedWith(compareByDescending<AppSourceStat> { it.totalBlocked }.thenBy { it.sourceName })
+        }
+
         fun defaultGuards(): Map<GuardKind, GuardStatus> = linkedMapOf(
-            GuardKind.SCREEN_SHIELD to GuardStatus(
-                kind = GuardKind.SCREEN_SHIELD,
-                isActive = true,
-                statusDetail = "Offline visual forensic shield ready",
-            ),
             GuardKind.LINK_GUARD to GuardStatus(
                 kind = GuardKind.LINK_GUARD,
                 isActive = true,
-                statusDetail = "Cross-app AI ad & phishing website blocker ready",
+                statusDetail = "Chrome, Edge, Bing, Safari & browsers protected offline",
+            ),
+            GuardKind.SCREEN_SHIELD to GuardStatus(
+                kind = GuardKind.SCREEN_SHIELD,
+                isActive = true,
+                statusDetail = "Gmail, Outlook, YouTube, Instagram & all apps protected offline",
             ),
             GuardKind.CALL_SHIELD to GuardStatus(
                 kind = GuardKind.CALL_SHIELD,
@@ -121,43 +153,49 @@ data class VeriShieldAppState(
             GuardKind.VOICE_GUARD to GuardStatus(
                 kind = GuardKind.VOICE_GUARD,
                 isActive = true,
-                statusDetail = "16 kHz speakerphone AI voice monitor ready",
+                statusDetail = "Active offline · 16 kHz AI voice monitor",
             ),
         )
 
-        fun defaultAppSourceStats(): Map<MonitoredAppSource, AppSourceStat> = linkedMapOf(
-            MonitoredAppSource.YOUTUBE to AppSourceStat(
-                source = MonitoredAppSource.YOUTUBE,
+        fun defaultAppSourceStats(): Map<String, AppSourceStat> = linkedMapOf(
+            "Chrome" to AppSourceStat(
+                sourceName = "Chrome",
+                aiFlagged = 2,
+                phishingBlocked = 5,
+                aiAdLinksBlocked = 3,
+            ),
+            "Gmail" to AppSourceStat(
+                sourceName = "Gmail",
+                aiFlagged = 1,
+                phishingBlocked = 6,
+                aiAdLinksBlocked = 1,
+            ),
+            "YouTube" to AppSourceStat(
+                sourceName = "YouTube",
                 aiFlagged = 6,
                 phishingBlocked = 2,
                 aiAdLinksBlocked = 4,
             ),
-            MonitoredAppSource.INSTAGRAM to AppSourceStat(
-                source = MonitoredAppSource.INSTAGRAM,
-                aiFlagged = 7,
-                phishingBlocked = 3,
+            "Instagram" to AppSourceStat(
+                sourceName = "Instagram",
+                aiFlagged = 5,
+                phishingBlocked = 2,
                 aiAdLinksBlocked = 3,
             ),
-            MonitoredAppSource.SMS_MESSAGES to AppSourceStat(
-                source = MonitoredAppSource.SMS_MESSAGES,
+            "Microsoft Edge" to AppSourceStat(
+                sourceName = "Microsoft Edge",
                 aiFlagged = 1,
-                phishingBlocked = 5,
+                phishingBlocked = 3,
                 aiAdLinksBlocked = 1,
             ),
-            MonitoredAppSource.EMAIL to AppSourceStat(
-                source = MonitoredAppSource.EMAIL,
-                aiFlagged = 1,
-                phishingBlocked = 4,
+            "Outlook" to AppSourceStat(
+                sourceName = "Outlook",
+                aiFlagged = 0,
+                phishingBlocked = 3,
                 aiAdLinksBlocked = 0,
             ),
-            MonitoredAppSource.WEB_BROWSER to AppSourceStat(
-                source = MonitoredAppSource.WEB_BROWSER,
-                aiFlagged = 2,
-                phishingBlocked = 5,
-                aiAdLinksBlocked = 2,
-            ),
-            MonitoredAppSource.PHONE_CALLS to AppSourceStat(
-                source = MonitoredAppSource.PHONE_CALLS,
+            AppSourceResolver.PHONE_CALLS to AppSourceStat(
+                sourceName = AppSourceResolver.PHONE_CALLS,
                 scamCallsBlocked = 9,
             ),
         )
@@ -169,21 +207,22 @@ data class VeriShieldAppState(
             DailyActivityBar(dayLabel = "Thu", aiFlagged = 4, phishingBlocked = 2, aiLinksBlocked = 1, scamCallsBlocked = 2),
             DailyActivityBar(dayLabel = "Fri", aiFlagged = 2, phishingBlocked = 2, aiLinksBlocked = 1, scamCallsBlocked = 1),
             DailyActivityBar(dayLabel = "Sat", aiFlagged = 2, phishingBlocked = 1, aiLinksBlocked = 1, scamCallsBlocked = 1),
-            DailyActivityBar(dayLabel = "Today", aiFlagged = 3, phishingBlocked = 2, aiLinksBlocked = 1, scamCallsBlocked = 2),
+            DailyActivityBar(dayLabel = "Today", aiFlagged = 2, phishingBlocked = 2, aiLinksBlocked = 1, scamCallsBlocked = 2),
         )
 
         fun seedInitialActivity(): List<ProtectionActivityItem> {
             val now = System.currentTimeMillis()
             return listOf(
                 ProtectionActivityItem(
-                    id = "seed-phishing-block-1",
+                    id = "seed-phishing-gmail-1",
                     timestampEpochMs = now - 11 * 60_000L,
                     guardKind = GuardKind.LINK_GUARD,
                     riskLevel = RiskLevel.HIGH_RISK_SCAM,
                     action = InterventionAction.BLOCK_PHISHING_WITH_MODAL,
-                    headline = "Scam banking website blocked in SMS Messages",
-                    plainSummary = "Lookalike HSBC verification link was intercepted with the Scam Website Warning modal and navigated back.",
-                    sourceLabel = "Link Guard · SMS Messages",
+                    headline = "Scam banking website blocked in Gmail",
+                    plainSummary = "Lookalike HSBC verification link in an email was intercepted with the Scam Website Warning modal and navigated back.",
+                    sourceLabel = "Email & Apps · Gmail",
+                    sourceAppName = "Gmail",
                     confidence = 0.97,
                     forensicSignals = listOf(
                         DetectionSignal(
@@ -196,14 +235,36 @@ data class VeriShieldAppState(
                     ),
                 ),
                 ProtectionActivityItem(
-                    id = "seed-ai-ad-2",
+                    id = "seed-phishing-chrome-2",
+                    timestampEpochMs = now - 24 * 60_000L,
+                    guardKind = GuardKind.LINK_GUARD,
+                    riskLevel = RiskLevel.HIGH_RISK_SCAM,
+                    action = InterventionAction.BLOCK_PHISHING_WITH_MODAL,
+                    headline = "Phishing parcel payment page blocked in Chrome",
+                    plainSummary = "Spoofed customs payment domain was intercepted locally before credentials or card numbers could be entered.",
+                    sourceLabel = "Web & Browsers · Chrome",
+                    sourceAppName = "Chrome",
+                    confidence = 0.96,
+                    forensicSignals = listOf(
+                        DetectionSignal(
+                            name = "phishing_credential_path",
+                            category = "url_forensics",
+                            score = 0.94,
+                            weight = 2.5,
+                            detail = "Suspicious payment verification URL blocked completely offline.",
+                        ),
+                    ),
+                ),
+                ProtectionActivityItem(
+                    id = "seed-ai-ad-youtube-3",
                     timestampEpochMs = now - 34 * 60_000L,
                     guardKind = GuardKind.SCREEN_SHIELD,
                     riskLevel = RiskLevel.VERIFIED_AI,
                     action = InterventionAction.NOTIFY_AI_DETECTED,
-                    headline = "AI-generated ad image flagged on YouTube",
+                    headline = "AI-generated ad image flagged in YouTube",
                     plainSummary = "A sponsored investment banner carried a C2PA AI generator credential. Stage-1 visual alert shown.",
-                    sourceLabel = "Screen Shield · YouTube",
+                    sourceLabel = "Email & Apps · YouTube",
+                    sourceAppName = "YouTube",
                     confidence = 0.99,
                     forensicSignals = listOf(
                         DetectionSignal(
@@ -216,7 +277,49 @@ data class VeriShieldAppState(
                     ),
                 ),
                 ProtectionActivityItem(
-                    id = "seed-call-screen-3",
+                    id = "seed-ai-link-chrome-4",
+                    timestampEpochMs = now - 58 * 60_000L,
+                    guardKind = GuardKind.LINK_GUARD,
+                    riskLevel = RiskLevel.LIKELY_AI,
+                    action = InterventionAction.BLOCK_LINK_WITH_MODAL,
+                    headline = "AI-generated scam ad link blocked in Chrome",
+                    plainSummary = "Sponsored miracle-return ad link was paused with the AI-Generated Content Warning modal.",
+                    sourceLabel = "Web & Browsers · Chrome",
+                    sourceAppName = "Chrome",
+                    confidence = 0.92,
+                    forensicSignals = listOf(
+                        DetectionSignal(
+                            name = "scam_lure_copy",
+                            category = "ad_copy",
+                            score = 0.90,
+                            weight = 2.2,
+                            detail = "High-pressure guaranteed-return ad copy flagged offline.",
+                        ),
+                    ),
+                ),
+                ProtectionActivityItem(
+                    id = "seed-ai-instagram-5",
+                    timestampEpochMs = now - 82 * 60_000L,
+                    guardKind = GuardKind.SCREEN_SHIELD,
+                    riskLevel = RiskLevel.LIKELY_AI,
+                    action = InterventionAction.NOTIFY_AI_DETECTED,
+                    headline = "Synthetic AI endorsement flagged in Instagram",
+                    plainSummary = "Sponsored celebrity endorsement post showed diffusion artifacts. Stage-1 visual alert shown.",
+                    sourceLabel = "Email & Apps · Instagram",
+                    sourceAppName = "Instagram",
+                    confidence = 0.93,
+                    forensicSignals = listOf(
+                        DetectionSignal(
+                            name = "synthetic_over_smoothing",
+                            category = "pixel_forensics",
+                            score = 0.91,
+                            weight = 2.0,
+                            detail = "On-device Rust visual forensics detected AI generation texture.",
+                        ),
+                    ),
+                ),
+                ProtectionActivityItem(
+                    id = "seed-call-screen-6",
                     timestampEpochMs = now - 135 * 60_000L,
                     guardKind = GuardKind.CALL_SHIELD,
                     riskLevel = RiskLevel.HIGH_RISK_SCAM,
@@ -224,6 +327,7 @@ data class VeriShieldAppState(
                     headline = "Spoofed telemarketing call screened offline",
                     plainSummary = "Incoming call from +852 3900-1234 matched the offline scam prefix & burst signature before ringing.",
                     sourceLabel = "Call Shield · Phone Calls",
+                    sourceAppName = AppSourceResolver.PHONE_CALLS,
                     confidence = 0.94,
                     forensicSignals = listOf(
                         DetectionSignal(
@@ -232,6 +336,27 @@ data class VeriShieldAppState(
                             score = 0.94,
                             weight = 2.5,
                             detail = "Matched embedded offline HK scam number prefix table.",
+                        ),
+                    ),
+                ),
+                ProtectionActivityItem(
+                    id = "seed-voice-guard-7",
+                    timestampEpochMs = now - 165 * 60_000L,
+                    guardKind = GuardKind.VOICE_GUARD,
+                    riskLevel = RiskLevel.HIGH_RISK_SCAM,
+                    action = InterventionAction.NOTIFY_AI_DETECTED,
+                    headline = "Synthetic AI cloned voice detected on call",
+                    plainSummary = "Live 16 kHz offline voice guard detected neural vocoder frame periodicity on speakerphone audio.",
+                    sourceLabel = "Voice Guard · Phone Calls",
+                    sourceAppName = AppSourceResolver.PHONE_CALLS,
+                    confidence = 0.95,
+                    forensicSignals = listOf(
+                        DetectionSignal(
+                            name = "vocoder_frame_periodicity",
+                            category = "voice_dsp",
+                            score = 0.95,
+                            weight = 2.8,
+                            detail = "Detected synthetic neural vocoder cadence in live call audio.",
                         ),
                     ),
                 ),
@@ -249,6 +374,34 @@ object VeriShieldStateStore {
     private val _state = MutableStateFlow(VeriShieldAppState())
     val state: StateFlow<VeriShieldAppState> = _state.asStateFlow()
 
+    @Volatile
+    var lastForegroundAppName: String? = null
+        private set
+
+    val voiceGuardEnabled: Boolean
+        get() = _state.value.voiceGuardEnabled
+
+    fun updateForegroundAppName(appName: String) {
+        val cleaned = appName.trim()
+        if (cleaned.isNotEmpty()) {
+            lastForegroundAppName = cleaned
+        }
+    }
+
+    fun setVoiceGuardEnabled(enabled: Boolean) {
+        setGuardActive(
+            kind = GuardKind.VOICE_GUARD,
+            active = enabled,
+            detail = if (enabled) "Active offline · 16 kHz AI voice monitor" else "Paused by user",
+        )
+    }
+
+    fun ensureVoiceGuardActive() {
+        if (_state.value.voiceGuardEnabled && _state.value.guards[GuardKind.VOICE_GUARD]?.isActive != true) {
+            setVoiceGuardEnabled(true)
+        }
+    }
+
     fun setGuardActive(kind: GuardKind, active: Boolean, detail: String? = null) {
         _state.update { current ->
             val updated = current.guards.toMutableMap()
@@ -257,7 +410,10 @@ object VeriShieldStateStore {
                 isActive = active,
                 statusDetail = detail ?: if (active) "Active · 100% offline" else "Paused by user",
             )
-            current.copy(guards = updated)
+            current.copy(
+                guards = updated,
+                voiceGuardEnabled = if (kind == GuardKind.VOICE_GUARD) active else current.voiceGuardEnabled,
+            )
         }
     }
 
@@ -268,8 +424,9 @@ object VeriShieldStateStore {
         riskLevel: RiskLevel,
         confidence: Double,
         signals: List<DetectionSignal>,
-        sourceApp: MonitoredAppSource = MonitoredAppSource.YOUTUBE,
+        sourceAppName: String = lastForegroundAppName ?: "Visual Shield",
     ) {
+        val normalizedSource = sourceAppName.trim().ifEmpty { AppSourceResolver.UNKNOWN_APP }
         val item = ProtectionActivityItem(
             id = UUID.randomUUID().toString(),
             timestampEpochMs = System.currentTimeMillis(),
@@ -279,6 +436,7 @@ object VeriShieldStateStore {
             headline = headline,
             plainSummary = plainSummary,
             sourceLabel = sourceLabel,
+            sourceAppName = normalizedSource,
             confidence = confidence,
             forensicSignals = signals,
         )
@@ -288,11 +446,11 @@ object VeriShieldStateStore {
             )
             current.copy(
                 todayStats = nextToday,
-                appSourceStats = incrementSourceStat(current.appSourceStats, sourceApp) {
+                appSourceStats = incrementSourceStat(current.appSourceStats, normalizedSource) {
                     it.copy(aiFlagged = it.aiFlagged + 1)
                 },
                 weeklyActivity = updateTodayBar(current.weeklyActivity, nextToday),
-                recentActivity = (listOf(item) + current.recentActivity).take(25),
+                recentActivity = (listOf(item) + current.recentActivity).take(100),
             )
         }
     }
@@ -304,8 +462,9 @@ object VeriShieldStateStore {
         riskLevel: RiskLevel,
         confidence: Double,
         signals: List<DetectionSignal>,
-        sourceApp: MonitoredAppSource = MonitoredAppSource.WEB_BROWSER,
+        sourceAppName: String = lastForegroundAppName ?: "Chrome",
     ) {
+        val normalizedSource = sourceAppName.trim().ifEmpty { AppSourceResolver.UNKNOWN_APP }
         val item = ProtectionActivityItem(
             id = UUID.randomUUID().toString(),
             timestampEpochMs = System.currentTimeMillis(),
@@ -315,21 +474,21 @@ object VeriShieldStateStore {
             headline = headline,
             plainSummary = plainSummary,
             sourceLabel = sourceLabel,
+            sourceAppName = normalizedSource,
             confidence = confidence,
             forensicSignals = signals,
         )
         _state.update { current ->
             val nextToday = current.todayStats.copy(
                 linksBlocked = current.todayStats.linksBlocked + 1,
-                estimatedHkdSaved = current.todayStats.estimatedHkdSaved + 12_000L,
             )
             current.copy(
                 todayStats = nextToday,
-                appSourceStats = incrementSourceStat(current.appSourceStats, sourceApp) {
+                appSourceStats = incrementSourceStat(current.appSourceStats, normalizedSource) {
                     it.copy(aiAdLinksBlocked = it.aiAdLinksBlocked + 1)
                 },
                 weeklyActivity = updateTodayBar(current.weeklyActivity, nextToday),
-                recentActivity = (listOf(item) + current.recentActivity).take(25),
+                recentActivity = (listOf(item) + current.recentActivity).take(100),
             )
         }
     }
@@ -341,8 +500,9 @@ object VeriShieldStateStore {
         riskLevel: RiskLevel,
         confidence: Double,
         signals: List<DetectionSignal>,
-        sourceApp: MonitoredAppSource = MonitoredAppSource.WEB_BROWSER,
+        sourceAppName: String = lastForegroundAppName ?: "Chrome",
     ) {
+        val normalizedSource = sourceAppName.trim().ifEmpty { AppSourceResolver.UNKNOWN_APP }
         val item = ProtectionActivityItem(
             id = UUID.randomUUID().toString(),
             timestampEpochMs = System.currentTimeMillis(),
@@ -352,21 +512,21 @@ object VeriShieldStateStore {
             headline = headline,
             plainSummary = plainSummary,
             sourceLabel = sourceLabel,
+            sourceAppName = normalizedSource,
             confidence = confidence,
             forensicSignals = signals,
         )
         _state.update { current ->
             val nextToday = current.todayStats.copy(
                 phishingBlocked = current.todayStats.phishingBlocked + 1,
-                estimatedHkdSaved = current.todayStats.estimatedHkdSaved + 18_000L,
             )
             current.copy(
                 todayStats = nextToday,
-                appSourceStats = incrementSourceStat(current.appSourceStats, sourceApp) {
+                appSourceStats = incrementSourceStat(current.appSourceStats, normalizedSource) {
                     it.copy(phishingBlocked = it.phishingBlocked + 1)
                 },
                 weeklyActivity = updateTodayBar(current.weeklyActivity, nextToday),
-                recentActivity = (listOf(item) + current.recentActivity).take(25),
+                recentActivity = (listOf(item) + current.recentActivity).take(100),
             )
         }
     }
@@ -387,7 +547,8 @@ object VeriShieldStateStore {
                 action = InterventionAction.NOTIFY_AI_DETECTED,
                 headline = headline,
                 plainSummary = plainSummary,
-                sourceLabel = "Call Shield · Phone Calls",
+                sourceLabel = "Call Shield · ${AppSourceResolver.PHONE_CALLS}",
+                sourceAppName = AppSourceResolver.PHONE_CALLS,
                 confidence = confidence,
             )
         } else {
@@ -397,10 +558,9 @@ object VeriShieldStateStore {
             val nextToday = current.todayStats.copy(
                 callsScreened = current.todayStats.callsScreened + 1,
                 scamCallsBlocked = current.todayStats.scamCallsBlocked + if (wasBlockedOrWarned) 1 else 0,
-                estimatedHkdSaved = current.todayStats.estimatedHkdSaved + if (wasBlockedOrWarned) 16_500L else 0L,
             )
             val nextSources = if (wasBlockedOrWarned) {
-                incrementSourceStat(current.appSourceStats, MonitoredAppSource.PHONE_CALLS) {
+                incrementSourceStat(current.appSourceStats, AppSourceResolver.PHONE_CALLS) {
                     it.copy(scamCallsBlocked = it.scamCallsBlocked + 1)
                 }
             } else {
@@ -411,7 +571,7 @@ object VeriShieldStateStore {
                 appSourceStats = nextSources,
                 weeklyActivity = updateTodayBar(current.weeklyActivity, nextToday),
                 recentActivity = if (item != null) {
-                    (listOf(item) + current.recentActivity).take(25)
+                    (listOf(item) + current.recentActivity).take(100)
                 } else {
                     current.recentActivity
                 },
@@ -434,22 +594,22 @@ object VeriShieldStateStore {
             action = InterventionAction.NOTIFY_AI_DETECTED,
             headline = headline,
             plainSummary = plainSummary,
-            sourceLabel = "Voice Guard · Phone Calls",
+            sourceLabel = "Voice Guard · ${AppSourceResolver.PHONE_CALLS}",
+            sourceAppName = AppSourceResolver.PHONE_CALLS,
             confidence = confidence,
             forensicSignals = signals,
         )
         _state.update { current ->
             val nextToday = current.todayStats.copy(
                 clonedVoicesBlocked = current.todayStats.clonedVoicesBlocked + 1,
-                estimatedHkdSaved = current.todayStats.estimatedHkdSaved + 22_000L,
             )
             current.copy(
                 todayStats = nextToday,
-                appSourceStats = incrementSourceStat(current.appSourceStats, MonitoredAppSource.PHONE_CALLS) {
+                appSourceStats = incrementSourceStat(current.appSourceStats, AppSourceResolver.PHONE_CALLS) {
                     it.copy(scamCallsBlocked = it.scamCallsBlocked + 1)
                 },
                 weeklyActivity = updateTodayBar(current.weeklyActivity, nextToday),
-                recentActivity = (listOf(item) + current.recentActivity).take(25),
+                recentActivity = (listOf(item) + current.recentActivity).take(100),
             )
         }
     }
@@ -470,19 +630,6 @@ object VeriShieldStateStore {
         }
     }
 
-    fun markOfflineModelVerified(fileName: String, sizeMb: Int) {
-        _state.update { current ->
-            current.copy(
-                offlineModelStatus = OfflineModelStatus(
-                    modelFileName = fileName,
-                    isInstalled = true,
-                    sha256Verified = true,
-                    sizeMb = sizeMb,
-                ),
-            )
-        }
-    }
-
     fun setOptInTelemetryEnabled(enabled: Boolean) {
         _state.update { it.copy(optInTelemetryEnabled = enabled) }
     }
@@ -493,7 +640,7 @@ object VeriShieldStateStore {
 
     /**
      * Generates an anonymized, zero-PII Gerontech grant & partner impact report JSON
-     * matching `verishield-enterprise`'s `ImpactMetricsStore::export_grant_summary_json`.
+     * with zero personal identifiers and zero money-saved estimates.
      */
     fun buildImpactSummaryJson(): String {
         val current = _state.value
@@ -506,7 +653,9 @@ object VeriShieldStateStore {
             put("phishing_sites_blocked", allTime.phishingSitesBlocked)
             put("ai_links_blocked", allTime.aiAdLinksBlocked)
             put("scam_calls_and_voices_blocked", allTime.scamCallsAndVoicesBlocked)
-            put("estimated_hkd_saved", allTime.estimatedHkdSaved)
+            put("total_threats_intercepted", allTime.totalThreatsIntercepted)
+            put("voice_guard_enabled", current.voiceGuardEnabled)
+            put("integrated_model", current.offlineModelStatus.modelId)
             put("engine_mode", current.deviceCapabilities.engineMode.wireValue)
             put("device_tier", current.activeDeviceTier.wireValue)
             put("partner_id", current.partnerPass?.takeIf { it.verified }?.partnerId ?: "consumer_free")
@@ -515,13 +664,13 @@ object VeriShieldStateStore {
     }
 
     private fun incrementSourceStat(
-        current: Map<MonitoredAppSource, AppSourceStat>,
-        source: MonitoredAppSource,
+        current: Map<String, AppSourceStat>,
+        sourceName: String,
         transform: (AppSourceStat) -> AppSourceStat,
-    ): Map<MonitoredAppSource, AppSourceStat> {
+    ): Map<String, AppSourceStat> {
         val updated = current.toMutableMap()
-        val prev = updated[source] ?: AppSourceStat(source = source)
-        updated[source] = transform(prev)
+        val prev = updated[sourceName] ?: AppSourceStat(sourceName = sourceName)
+        updated[sourceName] = transform(prev)
         return updated
     }
 

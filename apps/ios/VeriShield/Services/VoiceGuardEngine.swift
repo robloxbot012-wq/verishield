@@ -33,6 +33,7 @@ public final class VoiceGuardEngine: ObservableObject {
 
     public func startMonitoring(
         localized: LocalizedModalStrings,
+        silent: Bool = false,
         onVerdict: @escaping (VoiceVerdict) -> Void
     ) async {
         guard !isMonitoring else { return }
@@ -42,7 +43,9 @@ public final class VoiceGuardEngine: ObservableObject {
         let granted = await AVAudioApplication.requestRecordPermission()
         guard granted else {
             statusErrorMessage = "Microphone access is required for live offline Voice Guard."
-            HIGHaptics.notifyWarning()
+            if !silent {
+                HIGHaptics.notifyWarning()
+            }
             return
         }
 
@@ -81,7 +84,9 @@ public final class VoiceGuardEngine: ObservableObject {
             currentRisk = .safe
             confidencePercent = 0
             lastReason = "Monitoring audio 100% offline at 16 kHz."
-            HIGHaptics.notifySuccess()
+            if !silent {
+                HIGHaptics.notifySuccess()
+            }
             startLiveActivity(localized: localized)
         } catch {
             statusErrorMessage = "Could not start offline Voice Guard: \(error.localizedDescription)"

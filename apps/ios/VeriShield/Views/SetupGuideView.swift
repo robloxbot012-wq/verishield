@@ -1,10 +1,10 @@
-import ReplayKit
 import SwiftUI
 import UIKit
 import VeriShieldKit
 
-/// Senior-friendly step-by-step Apple HIG setup guide for enabling Safari Shield,
-/// Call Blocking & Identification (CallKit + iOS 18 Live Caller ID), and ReplayKit Screen Broadcast.
+/// Senior-friendly step-by-step Apple HIG setup guide for Passive Cross-App Network Shield
+/// (Chrome, Edge, Bing, Gmail, Apple Mail, Outlook, YouTube, Instagram & all apps),
+/// Safari Shield, Call Shield (CallKit + iOS 18 Live Caller ID), and Always-On Voice Guard.
 public struct SetupGuideView: View {
     @EnvironmentObject private var appState: AppState
 
@@ -15,25 +15,41 @@ public struct SetupGuideView: View {
             VStack(spacing: HIGMetrics.sectionSpacing) {
                 stepCard(
                     number: "1",
-                    title: "Enable Safari AI & Link Shield",
-                    symbol: "safari.fill",
+                    title: "Passive Cross-App Network Shield",
+                    symbol: "globe",
                     tint: .blue,
                     steps: [
-                        "Open iOS Settings → Apps → Safari → Extensions.",
-                        "Tap VeriShield and switch Allow Extension ON.",
-                        "Set All Websites to Allow so AI ads and scam links are automatically blocked offline."
-                    ]
+                        "Protects Chrome, Edge, Bing, Safari, Gmail, Apple Mail, Outlook, YouTube, Instagram, and all installed apps passively 24/7 in the background.",
+                        "Runs locally on your iPhone with zero external servers and zero manual screen recording needed.",
+                        "On Full Extensions builds, open iOS Settings → General → VPN & Device Management to verify VeriShield Network Shield is enabled."
+                    ],
+                    actionTitle: "Open iOS Settings",
+                    action: {
+                        appState.openSystemSettings()
+                    }
                 )
 
                 stepCard(
                     number: "2",
-                    title: "Enable Call Blocking & iOS 18 Live Caller ID",
+                    title: "Enable Safari AI & Link Shield",
+                    symbol: "safari.fill",
+                    tint: .cyan,
+                    steps: [
+                        "Open iOS Settings → Apps → Safari → Extensions.",
+                        "Tap VeriShield and switch Allow Extension ON.",
+                        "Set All Websites to Allow so AI ads and phishing links are blocked offline before a scam page can load."
+                    ]
+                )
+
+                stepCard(
+                    number: "3",
+                    title: "Enable Call Shield & iOS 18 Live Caller ID",
                     symbol: "phone.badge.shield.checkmark",
                     tint: HIGPalette.safe,
                     steps: [
                         "Open iOS Settings → Apps → Phone → Call Blocking & Identification.",
                         "Enable VeriShield Call Shield (offline CallKit directory) and VeriShield Live Caller ID.",
-                        "Known HK & global scam numbers will be identified or blocked before your phone rings."
+                        "Known HK & global scam numbers are identified or blocked offline before your phone rings."
                     ],
                     actionTitle: "Open Call Blocking Settings",
                     action: {
@@ -41,48 +57,15 @@ public struct SetupGuideView: View {
                     }
                 )
 
-                HIGCard {
-                    VStack(alignment: .leading, spacing: 12) {
-                        HStack(spacing: 10) {
-                            Image(systemName: "rectangle.inset.filled.badge.record")
-                                .font(.title2)
-                                .symbolRenderingMode(.hierarchical)
-                                .foregroundStyle(.orange)
-                            Text("3. Start Screen Shield Broadcast")
-                                .font(.headline.weight(.bold))
-                        }
-
-                        Text("Tap the system Broadcast button below and choose VeriShield Screen Shield to inspect images across WhatsApp, Facebook, and Xiaohongshu 100% offline.")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-
-                        HStack(spacing: 12) {
-                            ReplayKitBroadcastPicker(preferredExtension: "com.verishield.ios.broadcast-extension")
-                                .frame(width: 56, height: 56)
-                                .background(
-                                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                        .fill(Color.orange.opacity(0.16))
-                                )
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Tap Broadcast Icon to Start")
-                                    .font(.subheadline.weight(.semibold))
-                                Text("All frames stay in memory on your iPhone and are never uploaded.")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
-                        }
-                    }
-                }
-
                 stepCard(
                     number: "4",
-                    title: "Enable Offline SMS Phishing Filter",
-                    symbol: "message.badge.filled.fill",
-                    tint: .purple,
+                    title: "Always-On Offline Voice Guard",
+                    symbol: "waveform.circle.fill",
+                    tint: HIGPalette.safe,
                     steps: [
-                        "Open iOS Settings → Apps → Messages → Unknown & Spam.",
-                        "Turn on Filter Unknown Senders and select VeriShield.",
-                        "Incoming SMS phishing links (fake bank, parcel, or subsidy URLs) are screened 100% offline."
+                        "Voice Guard is ON by default whenever you open VeriShield to detect AI-cloned or synthetic scam voices offline.",
+                        "Allow Microphone access when prompted so 16 kHz local acoustic analysis can run strictly on your iPhone.",
+                        "All audio stays in memory on device and is never recorded or uploaded; tap Voice Guard on the Home screen anytime to pause or resume."
                     ]
                 )
             }
@@ -135,25 +118,5 @@ public struct SetupGuideView: View {
                 }
             }
         }
-    }
-}
-
-/// Native `RPSystemBroadcastPickerView` wrapper targeting VeriShield's Broadcast Upload Extension.
-public struct ReplayKitBroadcastPicker: UIViewRepresentable {
-    public let preferredExtension: String
-
-    public init(preferredExtension: String) {
-        self.preferredExtension = preferredExtension
-    }
-
-    public func makeUIView(context: Context) -> RPSystemBroadcastPickerView {
-        let picker = RPSystemBroadcastPickerView(frame: CGRect(x: 0, y: 0, width: 56, height: 56))
-        picker.preferredExtension = preferredExtension
-        picker.showsMicrophoneButton = false
-        return picker
-    }
-
-    public func updateUIView(_ uiView: RPSystemBroadcastPickerView, context: Context) {
-        uiView.preferredExtension = preferredExtension
     }
 }

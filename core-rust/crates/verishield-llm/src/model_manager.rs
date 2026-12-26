@@ -1,9 +1,10 @@
-//! Offline-first GGUF model catalog, SHA-256 sideload verification, disk-space preflight,
-//! and atomic installation status tracking (`verishield-llm`).
+//! Offline-first GGUF model catalog, SHA-256 verification, disk-space preflight,
+//! and atomic auto-load status tracking (`verishield-llm`).
 //!
-//! 100% offline — ZERO network sockets, ZERO external HTTP clients. Models are provisioned
-//! via local sideloading (USB / AirDrop / institutional partner SD/MDM) or pre-cached
-//! local directories and verified with pure-Rust FIPS 180-4 SHA-256.
+//! 100% offline — ZERO network sockets, ZERO external HTTP clients. VeriShield uses a
+//! single integrated proprietary Rust engine Tier-2 model (`Llama-3.2-1B-Instruct-Q4_K_M`)
+//! auto-loaded on 6 GB+ RAM devices (with automatic Tier-1 Rust DSP fallback), verified
+//! with pure-Rust FIPS 180-4 SHA-256.
 
 use std::collections::BTreeMap;
 use std::fmt;
@@ -22,6 +23,13 @@ pub const GGUF_MAGIC: &[u8; 4] = b"GGUF";
 
 /// Supported GGUF format major versions (`v2` and `v3`).
 pub const SUPPORTED_GGUF_VERSIONS: [u32; 2] = [2, 3];
+
+/// Canonical identifier of VeriShield's single integrated proprietary Rust engine
+/// Tier-2 model auto-loaded on 6 GB+ RAM devices (with automatic Tier-1 Rust DSP fallback).
+pub const INTEGRATED_TIER2_MODEL_ID: &str = "Llama-3.2-1B-Instruct-Q4_K_M";
+
+/// Canonical local filename of VeriShield's single integrated Tier-2 GGUF model.
+pub const INTEGRATED_TIER2_MODEL_FILENAME: &str = "llama-3.2-1b-instruct-q4_k_m.gguf";
 
 /// Functional role of an offline quantized model in the VeriShield Tier-2 pipeline.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -45,13 +53,13 @@ impl ModelRole {
 /// Static or partner-provisioned specification for an offline GGUF model artifact.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GgufModelSpec {
-    /// Unique canonical model identifier (e.g. `"Qwen2.5-1.5B-Instruct-Q4_K_M"`).
+    /// Unique canonical model identifier (e.g. `"Llama-3.2-1B-Instruct-Q4_K_M"`).
     pub id: String,
     /// Expected filename on local storage.
     pub filename: String,
     /// Functional role (Semantic LLM vs Local ASR).
     pub role: ModelRole,
-    /// Quantization tag (e.g. `"Q4_K_M"`, `"Q5_0"`).
+    /// Quantization tag (e.g. `"Q4_K_M"`).
     pub quantization: String,
     /// Expected file size in bytes.
     pub size_bytes: u64,
@@ -75,36 +83,18 @@ pub struct BuiltinModelEntry {
     pub expected_sha256: &'static str,
 }
 
-/// Default VeriShield offline GGUF catalog (Tier-2 flagship semantic LLMs + Whisper ASR).
-pub const DEFAULT_CATALOG: &[BuiltinModelEntry] = &[
-    BuiltinModelEntry {
-        id: "Qwen2.5-1.5B-Instruct-Q4_K_M",
-        filename: "qwen2.5-1.5b-instruct-q4_k_m.gguf",
-        role: ModelRole::SemanticLlm,
-        quantization: "Q4_K_M",
-        size_bytes: 1_034_000_000,
-        min_ram_mb: 6144,
-        expected_sha256: "7a1d8b5c4e2f9031a6b8c4d2e0f1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3",
-    },
-    BuiltinModelEntry {
-        id: "Llama-3.2-1B-Instruct-Q4_K_M",
-        filename: "llama-3.2-1b-instruct-q4_k_m.gguf",
-        role: ModelRole::SemanticLlm,
-        quantization: "Q4_K_M",
-        size_bytes: 808_000_000,
-        min_ram_mb: 6144,
-        expected_sha256: "3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f",
-    },
-    BuiltinModelEntry {
-        id: "Whisper-Tiny-Q5",
-        filename: "whisper-tiny-q5_1.gguf",
-        role: ModelRole::LocalAsr,
-        quantization: "Q5_1",
-        size_bytes: 32_500_000,
-        min_ram_mb: 4096,
-        expected_sha256: "9c8b7a6f5e4d3c2b1a0f9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f1e0d9c8b",
-    },
-];
+/// Default VeriShield offline GGUF catalog: single integrated proprietary Rust engine
+/// Tier-2 model (`Llama-3.2-1B-Instruct-Q4_K_M`) auto-loaded on 6 GB+ RAM devices
+/// with automatic Tier-1 Rust DSP fallback (no multi-model user selection).
+pub const DEFAULT_CATALOG: &[BuiltinModelEntry] = &[BuiltinModelEntry {
+    id: INTEGRATED_TIER2_MODEL_ID,
+    filename: INTEGRATED_TIER2_MODEL_FILENAME,
+    role: ModelRole::SemanticLlm,
+    quantization: "Q4_K_M",
+    size_bytes: 808_000_000,
+    min_ram_mb: 6144,
+    expected_sha256: "3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f",
+}];
 
 impl BuiltinModelEntry {
     /// Converts this constant catalog entry into an owned [`GgufModelSpec`].
@@ -492,6 +482,28 @@ impl ModelManager {
                 Err(err)
             }
         }
+    }
+
+    /// Returns the specification for VeriShield's single integrated Tier-2 model
+    /// (`Llama-3.2-1B-Instruct-Q4_K_M`).
+    pub fn integrated_model_spec(&self) -> GgufModelSpec {
+        self.get_spec(INTEGRATED_TIER2_MODEL_ID)
+            .unwrap_or_else(|| DEFAULT_CATALOG[0].to_spec())
+    }
+
+    /// Auto-loads and verifies the single integrated Tier-2 model
+    /// (`llama-3.2-1b-instruct-q4_k_m.gguf`) from `models_dir` if present on disk.
+    ///
+    /// When the GGUF artifact is not yet staged in `models_dir`, keeps status
+    /// [`ModelStatus::NotInstalled`] so the engine seamlessly runs Tier-1 Rust DSP fallback.
+    pub fn auto_load_integrated_model(&self) -> Result<ModelStatus, ModelError> {
+        let spec = self.integrated_model_spec();
+        let cached_path = self.models_dir.join(&spec.filename);
+        if !cached_path.exists() {
+            self.set_status(&spec.id, ModelStatus::NotInstalled);
+            return Ok(ModelStatus::NotInstalled);
+        }
+        self.verify_cached_model(&spec.id, &cached_path)
     }
 
     fn set_status(&self, model_id: &str, status: ModelStatus) {

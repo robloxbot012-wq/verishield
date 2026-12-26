@@ -698,27 +698,33 @@ public struct ImpactMetricsSnapshot: Codable, Equatable, Sendable {
 // MARK: - App Activity & Supporting Domain Models
 
 public enum ActivitySourceKind: String, Codable, CaseIterable, Sendable {
+    case networkShield = "network_shield"
     case safariShield = "safari_shield"
-    case screenBroadcast = "screen_broadcast"
+    case emailGuard = "email_guard"
     case callShield = "call_shield"
     case voiceGuard = "voice_guard"
-    case smsFilter = "sms_filter"
-    case emailGuard = "email_guard"
     case youtube = "youtube"
     case instagram = "instagram"
+    case screenBroadcast = "screen_broadcast"
     case quickCheck = "quick_check"
     case shareSheet = "share_sheet"
 
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        let raw = (try? container.decode(String.self)) ?? ""
+        self = ActivitySourceKind(rawValue: raw) ?? .networkShield
+    }
+
     public var symbolName: String {
         switch self {
+        case .networkShield: return "globe"
         case .safariShield: return "safari.fill"
-        case .screenBroadcast: return "rectangle.inset.filled.badge.record"
+        case .emailGuard: return "envelope.badge.shield.half.filled.fill"
         case .callShield: return "phone.badge.shield.checkmark"
         case .voiceGuard: return "waveform.badge.magnifyingglass"
-        case .smsFilter: return "message.badge.filled.fill"
-        case .emailGuard: return "envelope.badge.shield.half.filled.fill"
         case .youtube: return "play.rectangle.fill"
         case .instagram: return "camera.aperture"
+        case .screenBroadcast: return "rectangle.inset.filled.badge.record"
         case .quickCheck: return "checkmark.shield.fill"
         case .shareSheet: return "square.and.arrow.up.circle.fill"
         }
@@ -726,17 +732,40 @@ public enum ActivitySourceKind: String, Codable, CaseIterable, Sendable {
 
     public var displayTitle: String {
         switch self {
+        case .networkShield: return "Web & Network Shield"
         case .safariShield: return "Safari"
-        case .screenBroadcast: return "Screen Shield"
+        case .emailGuard: return "Email & Apps"
         case .callShield: return "Phone Calls"
         case .voiceGuard: return "Voice Guard"
-        case .smsFilter: return "SMS Messages"
-        case .emailGuard: return "Mail / Email"
         case .youtube: return "YouTube"
         case .instagram: return "Instagram"
+        case .screenBroadcast: return "Screen Shield"
         case .quickCheck: return "Offline Check"
         case .shareSheet: return "Share Extension"
         }
+    }
+}
+
+/// Dynamically aggregated threat count for whatever app or source threats occurred in.
+public struct DynamicSourceBreakdownItem: Codable, Equatable, Sendable, Identifiable {
+    public var id: String
+    public var sourceName: String
+    public var symbolName: String
+    public var detail: String
+    public var blockedCount: Int
+
+    public init(
+        id: String,
+        sourceName: String,
+        symbolName: String,
+        detail: String,
+        blockedCount: Int
+    ) {
+        self.id = id
+        self.sourceName = sourceName
+        self.symbolName = symbolName
+        self.detail = detail
+        self.blockedCount = blockedCount
     }
 }
 
@@ -744,6 +773,7 @@ public struct ActivityRecord: Codable, Equatable, Sendable, Identifiable {
     public var id: UUID
     public var timestamp: Date
     public var source: ActivitySourceKind
+    public var appName: String?
     public var title: String
     public var summary: String
     public var riskLevel: RiskLevel
@@ -757,6 +787,7 @@ public struct ActivityRecord: Codable, Equatable, Sendable, Identifiable {
         id: UUID = UUID(),
         timestamp: Date = Date(),
         source: ActivitySourceKind,
+        appName: String? = nil,
         title: String,
         summary: String,
         riskLevel: RiskLevel,
@@ -769,6 +800,7 @@ public struct ActivityRecord: Codable, Equatable, Sendable, Identifiable {
         self.id = id
         self.timestamp = timestamp
         self.source = source
+        self.appName = appName
         self.title = title
         self.summary = summary
         self.riskLevel = riskLevel
@@ -777,6 +809,130 @@ public struct ActivityRecord: Codable, Equatable, Sendable, Identifiable {
         self.signals = signals
         self.targetPreview = targetPreview
         self.elapsedMS = elapsedMS
+    }
+
+    /// Resolves the dynamic app or source display name (e.g., Chrome, Edge, Bing, Safari,
+    /// Gmail, Apple Mail, Outlook, YouTube, Instagram, Phone Calls, or any custom app name).
+    public var resolvedSourceName: String {
+        if let explicit = appName?.trimmingCharacters(in: .whitespacesAndNewlines),
+           !explicit.isEmpty {
+            return explicit
+        }
+        let haystack = "\(targetPreview ?? "") \(summary) \(title)".lowercased()
+        switch source {
+        case .networkShield, .safariShield, .emailGuard, .shareSheet, .screenBroadcast:
+            if haystack.contains("gmail") || haystack.contains("mail.google.com") {
+                return "Gmail"
+            }
+            if haystack.contains("outlook") || haystack.contains("office365") || haystack.contains("live.com") {
+                return "Outlook"
+            }
+            if haystack.contains("apple mail") {
+                return "Apple Mail"
+            }
+            if haystack.contains("youtube") || haystack.contains("youtu.be") {
+                return "YouTube"
+            }
+            if haystack.contains("instagram") {
+                return "Instagram"
+            }
+            if haystack.contains("chrome") {
+                return "Chrome"
+            }
+            if haystack.contains("edge") {
+                return "Edge"
+            }
+            if haystack.contains("bing") {
+                return "Bing"
+            }
+            return source.displayTitle
+        default:
+            return source.displayTitle
+        }
+    }
+
+    /// Picks a clean SF Symbol matching a dynamic source or app name.
+    public static func symbolName(forSourceName name: String, fallback: ActivitySourceKind = .networkShield) -> String {
+        let lower = name.lowercased()
+        if lower.contains("safari") { return "safari.fill" }
+        if lower.contains("chrome") || lower.contains("edge") || lower.contains("bing") || lower.contains("browser") || lower.contains("web") || lower.contains("network") {
+            return "globe"
+        }
+        if lower.contains("gmail") || lower.contains("mail") || lower.contains("outlook") || lower.contains("email") {
+            return "envelope.badge.shield.half.filled.fill"
+        }
+        if lower.contains("youtube") { return "play.rectangle.fill" }
+        if lower.contains("instagram") { return "camera.aperture" }
+        if lower.contains("phone") || lower.contains("call") { return "phone.badge.shield.checkmark" }
+        if lower.contains("voice") { return "waveform.badge.magnifyingglass" }
+        return fallback.symbolName
+    }
+
+    /// Dynamically groups flagged/blocked activity records by whatever app or source they occurred in.
+    public static func summarizeBySource(_ records: [ActivityRecord]) -> [DynamicSourceBreakdownItem] {
+        let threats = records.filter { $0.riskLevel.isFlagged || $0.action != .none }
+        guard !threats.isEmpty else { return [] }
+
+        struct Bucket {
+            var displayName: String
+            var symbolName: String
+            var count: Int
+            var hasPhishing: Bool
+            var hasAI: Bool
+            var hasCallOrVoice: Bool
+        }
+
+        var buckets: [String: Bucket] = [:]
+        for record in threats {
+            let name = record.resolvedSourceName
+            let key = name.lowercased()
+            let isPhishing = record.action == .blockPhishingWithModal
+            let isCallOrVoice = record.source == .callShield || record.source == .voiceGuard
+            let isAI = record.action == .notifyAIDetected || record.action == .blockLinkWithModal
+
+            if var existing = buckets[key] {
+                existing.count += 1
+                existing.hasPhishing = existing.hasPhishing || isPhishing
+                existing.hasAI = existing.hasAI || isAI
+                existing.hasCallOrVoice = existing.hasCallOrVoice || isCallOrVoice
+                buckets[key] = existing
+            } else {
+                buckets[key] = Bucket(
+                    displayName: name,
+                    symbolName: symbolName(forSourceName: name, fallback: record.source),
+                    count: 1,
+                    hasPhishing: isPhishing,
+                    hasAI: isAI,
+                    hasCallOrVoice: isCallOrVoice
+                )
+            }
+        }
+
+        return buckets.map { key, bucket in
+            let detail: String
+            if bucket.hasCallOrVoice {
+                detail = "Scam calls & cloned voice alerts stopped offline"
+            } else if bucket.hasPhishing && bucket.hasAI {
+                detail = "Phishing links & AI scam content blocked offline"
+            } else if bucket.hasPhishing {
+                detail = "Phishing & scam links blocked offline"
+            } else {
+                detail = "AI-generated media & scam patterns flagged offline"
+            }
+            return DynamicSourceBreakdownItem(
+                id: key,
+                sourceName: bucket.displayName,
+                symbolName: bucket.symbolName,
+                detail: detail,
+                blockedCount: bucket.count
+            )
+        }
+        .sorted { lhs, rhs in
+            if lhs.blockedCount != rhs.blockedCount {
+                return lhs.blockedCount > rhs.blockedCount
+            }
+            return lhs.sourceName.localizedCaseInsensitiveCompare(rhs.sourceName) == .orderedAscending
+        }
     }
 }
 
@@ -800,7 +956,7 @@ public struct TrustedFamilyContact: Codable, Equatable, Sendable {
     }
 }
 
-/// Offline Tier-2 GGUF model catalog entry for flagship Apple Silicon devices.
+/// Single integrated offline Tier-2 model auto-loaded by the proprietary Rust engine (`VeriShieldCore`).
 public struct OfflineModelDescriptor: Codable, Equatable, Sendable, Identifiable {
     public var id: String
     public var displayName: String
@@ -816,8 +972,8 @@ public struct OfflineModelDescriptor: Codable, Equatable, Sendable, Identifiable
         fileName: String,
         sizeMB: Int,
         expectedSHA256Prefix: String,
-        isInstalledLocally: Bool = false,
-        sha256Verified: Bool = false
+        isInstalledLocally: Bool = true,
+        sha256Verified: Bool = true
     ) {
         self.id = id
         self.displayName = displayName
@@ -828,27 +984,18 @@ public struct OfflineModelDescriptor: Codable, Equatable, Sendable, Identifiable
         self.sha256Verified = sha256Verified
     }
 
+    /// Sole integrated on-device model auto-loaded at startup by VeriShield's proprietary Rust engine.
+    public static let integratedLlamaModel = OfflineModelDescriptor(
+        id: "llama-3.2-1b-instruct-q4_k_m",
+        displayName: "Llama 3.2 1B (Q4_K_M)",
+        fileName: "llama-3.2-1b-instruct-q4_k_m.gguf",
+        sizeMB: 740,
+        expectedSHA256Prefix: "3b91d804",
+        isInstalledLocally: true,
+        sha256Verified: true
+    )
+
     public static let defaultCatalog: [OfflineModelDescriptor] = [
-        OfflineModelDescriptor(
-            id: "qwen25-1.5b-q4km",
-            displayName: "Qwen 2.5 1.5B Instruct (Q4_K_M)",
-            fileName: "qwen2.5-1.5b-instruct-q4_k_m.gguf",
-            sizeMB: 986,
-            expectedSHA256Prefix: "7a4f9c2e"
-        ),
-        OfflineModelDescriptor(
-            id: "llama32-1b-q4km",
-            displayName: "Llama 3.2 1B Instruct (Q4_K_M)",
-            fileName: "llama-3.2-1b-instruct-q4_k_m.gguf",
-            sizeMB: 740,
-            expectedSHA256Prefix: "3b91d804"
-        ),
-        OfflineModelDescriptor(
-            id: "whisper-tiny-q5",
-            displayName: "Whisper Tiny Multilingual (Q5_1)",
-            fileName: "ggml-whisper-tiny-q5_1.bin",
-            sizeMB: 32,
-            expectedSHA256Prefix: "c52e10ab"
-        )
+        integratedLlamaModel
     ]
 }

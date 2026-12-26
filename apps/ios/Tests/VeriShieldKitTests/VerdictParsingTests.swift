@@ -166,4 +166,26 @@ final class VerdictParsingTests: XCTestCase {
         XCTAssertTrue(RiskLevel.verifiedAI.isFlagged)
         XCTAssertTrue(RiskLevel.highRiskScam.isFlagged)
     }
+
+    func testActivitySourceLegacyDecodingAndAppName() throws {
+        // Legacy persisted records carrying removed "sms_filter" decode gracefully to .networkShield.
+        let legacyJSON = """
+        {
+          "id": "11111111-2222-3333-4444-555555555555",
+          "timestamp": 1760000000,
+          "source": "sms_filter",
+          "title": "Legacy Phishing Block",
+          "summary": "Blocked old phishing link",
+          "riskLevel": "high_risk_scam",
+          "action": "block_phishing_with_modal",
+          "confidence": 0.95,
+          "signals": [],
+          "elapsedMS": 1.4
+        }
+        """
+        let decoded = try JSONDecoder().decode(ActivityRecord.self, from: Data(legacyJSON.utf8))
+        XCTAssertEqual(decoded.source, .networkShield)
+        XCTAssertNil(decoded.appName)
+        XCTAssertEqual(decoded.resolvedSourceName, "Web & Network Shield")
+    }
 }

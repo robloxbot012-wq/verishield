@@ -9,8 +9,16 @@ public struct ShieldHomeView: View {
     @EnvironmentObject private var voiceGuard: VoiceGuardEngine
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    @ScaledMetric(relativeTo: .body) private var guardTileHeight: CGFloat = 84
+    @ScaledMetric(relativeTo: .body) private var summaryTileHeight: CGFloat = 122
+
     @State private var showPartnerSheet: Bool = false
     @State private var pulseActive: Bool = false
+
+    private let uniformTwoColumnGrid: [GridItem] = [
+        GridItem(.flexible(), spacing: 12),
+        GridItem(.flexible(), spacing: 12)
+    ]
 
     public init() {}
 
@@ -19,7 +27,7 @@ public struct ShieldHomeView: View {
             ScrollView {
                 VStack(spacing: HIGMetrics.sectionSpacing) {
                     heroShieldCard
-                    if voiceGuard.isMonitoring {
+                    if voiceGuard.isMonitoring && voiceGuard.currentRisk.isFlagged {
                         liveVoiceMonitorBanner
                     }
                     todaySummarySection
@@ -45,6 +53,9 @@ public struct ShieldHomeView: View {
                 }
                 .environment(\.locale, appState.selectedLocale)
                 .environment(\.layoutDirection, appState.layoutDirection)
+            }
+            .task {
+                appState.ensureVoiceGuardActive()
             }
             .onAppear {
                 if !reduceMotion {
@@ -96,39 +107,43 @@ public struct ShieldHomeView: View {
 
                 Divider()
 
-                // 4 Live Guard Pills (Safari Shield, Screen Broadcast, Call Shield, Voice Guard)
-                LazyVGrid(
-                    columns: [GridItem(.adaptive(minimum: 145), spacing: 10)],
-                    spacing: 10
-                ) {
+                // 4 Pixel-Identical Equal-Size Live Guard Tiles (2x2 Grid)
+                LazyVGrid(columns: uniformTwoColumnGrid, spacing: 12) {
                     guardPill(
-                        title: "Safari Shield",
-                        subtitle: appState.t(.guardLinkGuard),
-                        systemImage: "safari.fill",
-                        isActive: appState.safariShieldEnabled,
+                        title: "Web & Browsers",
+                        subtitle: appState.webBrowserShieldEnabled
+                            ? "Chrome, Edge, Bing, Safari"
+                            : "Paused — Tap to Enable",
+                        systemImage: "globe",
+                        isActive: appState.webBrowserShieldEnabled,
                         tint: .blue
                     ) {
-                        appState.safariShieldEnabled.toggle()
+                        appState.webBrowserShieldEnabled.toggle()
+                        appState.safariShieldEnabled = appState.webBrowserShieldEnabled
                         HIGHaptics.impactMedium()
                     }
 
                     guardPill(
-                        title: "Screen Broadcast",
-                        subtitle: appState.t(.guardScreenShield),
-                        systemImage: "rectangle.inset.filled.badge.record",
-                        isActive: appState.screenBroadcastReady,
-                        tint: .green
+                        title: "Email & Apps",
+                        subtitle: appState.emailAndAppShieldEnabled
+                            ? "Gmail, Mail & All Apps"
+                            : "Paused — Tap to Enable",
+                        systemImage: "envelope.badge.shield.half.filled.fill",
+                        isActive: appState.emailAndAppShieldEnabled,
+                        tint: HIGPalette.safe
                     ) {
-                        appState.selectedTab = .settings
+                        appState.emailAndAppShieldEnabled.toggle()
                         HIGHaptics.impactMedium()
                     }
 
                     guardPill(
                         title: appState.t(.guardCallShield),
-                        subtitle: appState.liveCallerIDEnabled ? "iOS 18 Live + CallKit" : "CallKit Offline",
+                        subtitle: appState.callShieldEnabled
+                            ? "Pre-Ring Offline"
+                            : "Paused — Tap to Enable",
                         systemImage: "phone.badge.shield.checkmark",
                         isActive: appState.callShieldEnabled,
-                        tint: .green
+                        tint: HIGPalette.safe
                     ) {
                         appState.reloadCallDirectoryExtension()
                         HIGHaptics.notifySuccess()
@@ -136,10 +151,14 @@ public struct ShieldHomeView: View {
 
                     guardPill(
                         title: appState.t(.guardVoiceGuard),
-                        subtitle: voiceGuard.isMonitoring ? "Listening Live" : "Tap to Start",
-                        systemImage: voiceGuard.isMonitoring ? "waveform.circle.fill" : "waveform",
-                        isActive: voiceGuard.isMonitoring,
-                        tint: voiceGuard.isMonitoring ? HIGPalette.color(for: voiceGuard.currentRisk) : .orange
+                        subtitle: appState.voiceGuardEnabled
+                            ? "Active Offline"
+                            : "Paused — Tap to Enable",
+                        systemImage: appState.voiceGuardEnabled ? "waveform.circle.fill" : "waveform",
+                        isActive: appState.voiceGuardEnabled,
+                        tint: appState.voiceGuardEnabled
+                            ? (voiceGuard.currentRisk.isFlagged ? HIGPalette.color(for: voiceGuard.currentRisk) : HIGPalette.safe)
+                            : .secondary
                     ) {
                         appState.toggleVoiceGuard()
                     }
@@ -194,29 +213,38 @@ public struct ShieldHomeView: View {
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
-            HStack(spacing: 10) {
+            HStack(alignment: .top, spacing: 10) {
                 Image(systemName: systemImage)
                     .font(.title3)
                     .symbolRenderingMode(.hierarchical)
                     .foregroundStyle(isActive ? tint : .secondary)
-                    .frame(width: 28)
+                    .frame(width: 26, height: 26)
+                    .padding(.top, 1)
 
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 3) {
                     Text(title)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.primary)
                         .lineLimit(2)
+                        .minimumScaleFactor(0.85)
                         .multilineTextAlignment(.leading)
                     Text(subtitle)
                         .font(.caption)
                         .foregroundStyle(isActive ? tint : .secondary)
-                        .lineLimit(1)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.85)
+                        .multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 10)
-            .frame(maxWidth: .infinity, minHeight: HIGMetrics.minTapTarget, alignment: .leading)
+            .frame(
+                maxWidth: .infinity,
+                minHeight: guardTileHeight,
+                maxHeight: guardTileHeight,
+                alignment: .topLeading
+            )
             .background(
                 RoundedRectangle(cornerRadius: HIGMetrics.pillCornerRadius, style: .continuous)
                     .fill(isActive ? tint.opacity(0.12) : HIGPalette.elevatedSurface)
@@ -231,7 +259,7 @@ public struct ShieldHomeView: View {
         .accessibilityAddTraits(isActive ? [.isButton, .isSelected] : [.isButton])
     }
 
-    // MARK: - Live Acoustic Voice Monitor Banner
+    // MARK: - Live Acoustic Voice Warning Banner
 
     private var liveVoiceMonitorBanner: some View {
         let tint = HIGPalette.color(for: voiceGuard.currentRisk)
@@ -257,14 +285,14 @@ public struct ShieldHomeView: View {
                 Button {
                     appState.toggleVoiceGuard()
                 } label: {
-                    Label("Stop Voice Guard", systemImage: "stop.circle.fill")
+                    Label("Pause Voice Guard", systemImage: "pause.circle.fill")
                 }
                 .buttonStyle(HIGSecondaryButtonStyle(tint: .red))
             }
         }
     }
 
-    // MARK: - Today's Protection Summary Grid
+    // MARK: - Today's Protection Summary Grid (4 Equal-Size Boxes)
 
     private var todaySummarySection: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -273,10 +301,7 @@ public struct ShieldHomeView: View {
                 .padding(.horizontal, 4)
                 .accessibilityAddTraits(.isHeader)
 
-            LazyVGrid(
-                columns: [GridItem(.adaptive(minimum: 105), spacing: 10)],
-                spacing: 10
-            ) {
+            LazyVGrid(columns: uniformTwoColumnGrid, spacing: 12) {
                 summaryMetricTile(
                     value: "\(appState.impactSnapshot.aiItemsFlagged)",
                     label: appState.t(.summaryAIFlagged),
@@ -284,23 +309,29 @@ public struct ShieldHomeView: View {
                     tint: .orange
                 )
                 summaryMetricTile(
+                    value: "\(appState.impactSnapshot.phishingSitesBlocked)",
+                    label: appState.t(.statsPhishingBlocked),
+                    symbol: "exclamationmark.shield.fill",
+                    tint: .red
+                )
+                summaryMetricTile(
                     value: "\(appState.impactSnapshot.aiLinksBlocked)",
                     label: appState.t(.summaryLinksBlocked),
                     symbol: "hand.raised.shield.fill",
-                    tint: .red
+                    tint: .purple
                 )
                 summaryMetricTile(
                     value: "\(appState.impactSnapshot.callsScreened)",
                     label: appState.t(.summaryCallsScreened),
                     symbol: "phone.badge.checkmark",
-                    tint: .green
+                    tint: HIGPalette.safe
                 )
             }
         }
     }
 
     private func summaryMetricTile(value: String, label: String, symbol: String, tint: Color) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 6) {
             Image(systemName: symbol)
                 .font(.title2)
                 .symbolRenderingMode(.hierarchical)
@@ -309,14 +340,23 @@ public struct ShieldHomeView: View {
                 .font(.title.weight(.bold))
                 .monospacedDigit()
                 .foregroundStyle(.primary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
             Text(label)
                 .font(.footnote.weight(.medium))
                 .foregroundStyle(.secondary)
                 .lineLimit(2)
-                .fixedSize(horizontal: false, vertical: true)
+                .minimumScaleFactor(0.85)
+                .multilineTextAlignment(.leading)
+            Spacer(minLength: 0)
         }
         .padding(14)
-        .frame(maxWidth: .infinity, minHeight: 110, alignment: .leading)
+        .frame(
+            maxWidth: .infinity,
+            minHeight: summaryTileHeight,
+            maxHeight: summaryTileHeight,
+            alignment: .topLeading
+        )
         .background(
             RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .fill(HIGPalette.cardSurface)
@@ -386,7 +426,7 @@ public struct ShieldHomeView: View {
                     } label: {
                         HIGCard {
                             HStack(alignment: .top, spacing: 12) {
-                                Image(systemName: record.source.symbolName)
+                                Image(systemName: ActivityRecord.symbolName(forSourceName: record.resolvedSourceName, fallback: record.source))
                                     .font(.title2)
                                     .symbolRenderingMode(.hierarchical)
                                     .foregroundStyle(HIGPalette.color(for: record.riskLevel))
@@ -467,7 +507,10 @@ public struct ActivityDetailSheet: View {
                                 .background(RoundedRectangle(cornerRadius: 10).fill(HIGPalette.elevatedSurface))
                         }
                         HStack {
-                            Label(record.source.displayTitle, systemImage: record.source.symbolName)
+                            Label(
+                                record.resolvedSourceName,
+                                systemImage: ActivityRecord.symbolName(forSourceName: record.resolvedSourceName, fallback: record.source)
+                            )
                             Spacer()
                             Text(String(format: "Confidence %d%% • %.1f ms", Int((record.confidence * 100).rounded()), record.elapsedMS))
                         }

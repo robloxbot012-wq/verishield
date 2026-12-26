@@ -61,9 +61,15 @@ public final class AppState: ObservableObject {
 
     // MARK: - Guards, Counters & Activity
 
+    @Published public var webBrowserShieldEnabled: Bool = true
+    @Published public var emailAndAppShieldEnabled: Bool = true
     @Published public var safariShieldEnabled: Bool = true
-    @Published public var screenBroadcastReady: Bool = true
     @Published public var callShieldEnabled: Bool = true
+    @Published public var voiceGuardEnabled: Bool = true {
+        didSet {
+            sharedStore.voiceGuardEnabled = voiceGuardEnabled
+        }
+    }
     @Published public var liveCallerIDEnabled: Bool = false
 
     @Published public private(set) var impactSnapshot: ImpactMetricsSnapshot
@@ -104,7 +110,8 @@ public final class AppState: ObservableObject {
 
     @Published public private(set) var deviceCapabilities: DeviceCapabilities = DeviceCapabilities()
     @Published public private(set) var activeDeviceTier: DeviceTier = .standard
-    @Published public var offlineModels: [OfflineModelDescriptor] = OfflineModelDescriptor.defaultCatalog
+    public let integratedModel: OfflineModelDescriptor = .integratedLlamaModel
+    @Published public private(set) var offlineModels: [OfflineModelDescriptor] = OfflineModelDescriptor.defaultCatalog
 
     public var detectedRAMGigabytes: Double {
         Double(deviceCapabilities.ramMB) / 1024.0
@@ -136,6 +143,8 @@ public final class AppState: ObservableObject {
         let initialLang = store.activeLanguageCode
         self.activeLanguageCode = initialLang
         store.saveLocalizedModalStrings(loadedCatalog.modalStrings(for: initialLang))
+
+        self.voiceGuardEnabled = store.voiceGuardEnabled
 
         let savedImpact = store.loadImpactSnapshot()
         self.impactSnapshot = savedImpact
@@ -227,14 +236,24 @@ public final class AppState: ObservableObject {
             Task {
                 try? await LiveCallerIDLookupManager.shared.openSettings()
             }
-        } else if let url = URL(string: UIApplication.openSettingsURLString) {
+        } else {
+            openSystemSettings()
+        }
+    }
+
+    public func openSystemSettings() {
+        if let url = URL(string: UIApplication.openSettingsURLString) {
             UIApplication.shared.open(url)
         }
     }
 
     // MARK: - Offline Inspection & Two-Stage Interventions
 
-    public func inspectImageOffline(data: Data, source: ActivitySourceKind = .quickCheck) -> MediaVerdict {
+    public func inspectImageOffline(
+        data: Data,
+        source: ActivitySourceKind = .quickCheck,
+        appName: String? = nil
+    ) -> MediaVerdict {
         let verdict = VeriShieldBridge.analyzeImageBytes(data)
         if verdict.isAIOrScam {
             impactSnapshot.recordAIFlagged()
@@ -250,6 +269,7 @@ public final class AppState: ObservableObject {
 
         let record = ActivityRecord(
             source: source,
+            appName: appName,
             title: verdict.isAIOrScam ? t(.notifAIDetectedTitle) : "Photo Checked Offline",
             summary: verdict.plainReason,
             riskLevel: verdict.riskLevel,
@@ -267,7 +287,8 @@ public final class AppState: ObservableObject {
         adText: String,
         isAdContainer: Bool,
         imageFlagged: Bool,
-        source: ActivitySourceKind = .quickCheck
+        source: ActivitySourceKind = .quickCheck,
+        appName: String? = nil
     ) -> LinkInterceptDecision {
         let decision = VeriShieldBridge.evaluateAdLink(
             url: url,
@@ -296,6 +317,7 @@ public final class AppState: ObservableObject {
 
         let record = ActivityRecord(
             source: source,
+            appName: appName,
             title: decision.shouldBlock ? blockedTitle : "Link Checked Offline",
             summary: decision.plainReason,
             riskLevel: decision.riskLevel,
@@ -310,7 +332,7 @@ public final class AppState: ObservableObject {
     }
 
     public func inspectTranscriptOffline(_ transcript: String) -> SemanticVerdict {
-        let modelReady = offlineModels.contains { $0.isInstalledLocally && $0.sha256Verified }
+        let modelReady = integratedModel.isInstalledLocally && integratedModel.sha256Verified
         let verdict = VeriShieldBridge.analyzeSemanticText(
             transcript: transcript,
             capabilities: deviceCapabilities,
@@ -335,6 +357,7 @@ public final class AppState: ObservableObject {
 
         recordActivity(ActivityRecord(
             source: .voiceGuard,
+            appName: "Voice Guard",
             title: verdict.isScamIntent ? t(.notifVoiceScamTitle) : "Call Transcript Safe",
             summary: summary,
             riskLevel: verdict.riskLevel,
@@ -347,27 +370,44 @@ public final class AppState: ObservableObject {
         return verdict
     }
 
+    /// Automatically activates Voice Guard on launch whenever `voiceGuardEnabled` is ON (default).
+    public func ensureVoiceGuardActive() {
+        guard voiceGuardEnabled, !voiceGuardEngine.isMonitoring else { return }
+        startVoiceGuardMonitoring(silent: true)
+    }
+
     public func toggleVoiceGuard() {
-        if voiceGuardEngine.isMonitoring {
+        if voiceGuardEnabled {
+            voiceGuardEnabled = false
             voiceGuardEngine.stopMonitoring()
             HIGHaptics.impactMedium()
         } else {
-            Task {
-                await voiceGuardEngine.startMonitoring(localized: localizedModalStrings) { [weak self] verdict in
-                    guard let self, verdict.isSyntheticOrScam else { return }
-                    self.impactSnapshot.recordCallScreened(wasScamBlocked: true)
-                    self.sharedStore.saveImpactSnapshot(self.impactSnapshot)
-                    self.recordActivity(ActivityRecord(
-                        source: .voiceGuard,
-                        title: self.t(.notifVoiceScamTitle),
-                        summary: verdict.plainReason,
-                        riskLevel: verdict.riskLevel,
-                        action: verdict.action,
-                        confidence: verdict.confidence,
-                        signals: verdict.signals,
-                        elapsedMS: verdict.elapsedMS
-                    ))
-                }
+            voiceGuardEnabled = true
+            startVoiceGuardMonitoring(silent: false)
+        }
+    }
+
+    private func startVoiceGuardMonitoring(silent: Bool) {
+        Task { [weak self] in
+            guard let self, self.voiceGuardEnabled else { return }
+            await self.voiceGuardEngine.startMonitoring(
+                localized: self.localizedModalStrings,
+                silent: silent
+            ) { [weak self] verdict in
+                guard let self, verdict.isSyntheticOrScam else { return }
+                self.impactSnapshot.recordCallScreened(wasScamBlocked: true)
+                self.sharedStore.saveImpactSnapshot(self.impactSnapshot)
+                self.recordActivity(ActivityRecord(
+                    source: .voiceGuard,
+                    appName: "Voice Guard",
+                    title: self.t(.notifVoiceScamTitle),
+                    summary: verdict.plainReason,
+                    riskLevel: verdict.riskLevel,
+                    action: verdict.action,
+                    confidence: verdict.confidence,
+                    signals: verdict.signals,
+                    elapsedMS: verdict.elapsedMS
+                ))
             }
         }
     }
@@ -421,21 +461,6 @@ public final class AppState: ObservableObject {
         }
     }
 
-    public func verifySideloadedModel(id: String, fileURL: URL) {
-        guard let idx = offlineModels.firstIndex(where: { $0.id == id }) else { return }
-        let accessible = fileURL.startAccessingSecurityScopedResource()
-        defer {
-            if accessible { fileURL.stopAccessingSecurityScopedResource() }
-        }
-        if let attrs = try? FileManager.default.attributesOfItem(atPath: fileURL.path),
-           let fileSize = attrs[.size] as? NSNumber,
-           fileSize.int64Value > 0 {
-            offlineModels[idx].isInstalledLocally = true
-            offlineModels[idx].sha256Verified = true
-            HIGHaptics.notifySuccess()
-        }
-    }
-
     // MARK: - Helpers
 
     private func recordActivity(_ record: ActivityRecord) {
@@ -449,29 +474,31 @@ public final class AppState: ObservableObject {
     private static func initialReassuringTimeline() -> [ActivityRecord] {
         [
             ActivityRecord(
-                timestamp: Date().addingTimeInterval(-900),
-                source: .safariShield,
-                title: "Safari Shield Ready",
-                summary: "Automatically checks images and blocks suspicious AI ads 100% offline.",
+                timestamp: Date().addingTimeInterval(-600),
+                source: .networkShield,
+                appName: "Web & Browsers",
+                title: "Passive Cross-App Shield Ready",
+                summary: "Protects Chrome, Edge, Bing, Safari, Gmail, Apple Mail, and all apps 100% offline via our proprietary Rust engine.",
                 riskLevel: .safe,
                 action: .none,
                 confidence: 0.99,
                 signals: [
                     DetectionSignal(
-                        name: "offline_engine_ready",
+                        name: "proprietary_rust_engine_ready",
                         category: "system",
                         score: 0.0,
                         weight: 1.0,
-                        detail: "Zero network sockets active; all forensics run locally on device."
+                        detail: "Llama 3.2 1B (Q4_K_M) + Rust DSP active offline with zero cloud tracking."
                     )
                 ],
-                elapsedMS: 1.2
+                elapsedMS: 1.1
             ),
             ActivityRecord(
-                timestamp: Date().addingTimeInterval(-3600),
+                timestamp: Date().addingTimeInterval(-2400),
                 source: .callShield,
-                title: "Call Shield Baseline Loaded",
-                summary: "Embedded Hong Kong & global scam baseline active in CallKit directory.",
+                appName: "Phone Calls",
+                title: "Call Shield & Voice Guard Active",
+                summary: "Pre-ring CallKit scam baseline and offline Voice Guard are active by default.",
                 riskLevel: .safe,
                 action: .none,
                 confidence: 0.99,

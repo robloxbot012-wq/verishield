@@ -2,8 +2,8 @@ import SwiftUI
 import VeriShieldKit
 
 /// Rich Apple HIG elderly-readable Statistics dashboard (2nd Tab).
-/// Displays Today / This Week / Total counters, protection by app & source,
-/// a pure SwiftUI 7-day activity bar chart, and HK$ Gerontech savings summary.
+/// Displays Today / This Week / Total counters in strictly equal-size boxes,
+/// dynamic Protection by Source derived from real detections, and a pure SwiftUI 7-day bar chart.
 public struct StatisticsView: View {
     @EnvironmentObject private var appState: AppState
 
@@ -15,7 +15,13 @@ public struct StatisticsView: View {
         public var id: String { rawValue }
     }
 
+    @ScaledMetric(relativeTo: .body) private var statBoxHeight: CGFloat = 148
     @State private var selectedRange: TimeRange = .today
+
+    private let uniformTwoColumnGrid: [GridItem] = [
+        GridItem(.flexible(), spacing: 12),
+        GridItem(.flexible(), spacing: 12)
+    ]
 
     public init() {}
 
@@ -27,7 +33,6 @@ public struct StatisticsView: View {
                     blockedCountersGrid
                     appAndSourceBreakdownCard
                     sevenDayActivityChartCard
-                    savingsAndGerontechCard
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
@@ -66,7 +71,7 @@ public struct StatisticsView: View {
         }
     }
 
-    // MARK: - 2. Blocked Today / This Week / Total Counters
+    // MARK: - 2. Blocked Today / This Week / Total Counters (4 Pixel-Identical Equal-Size Boxes)
 
     private var filteredRecords: [ActivityRecord] {
         let now = Date()
@@ -85,52 +90,51 @@ public struct StatisticsView: View {
     }
 
     private var aiFlaggedCount: UInt64 {
+        let fromRecords = UInt64(filteredRecords.filter {
+            $0.action == .notifyAIDetected && $0.source != .voiceGuard && $0.source != .callShield
+        }.count)
         switch selectedRange {
         case .total:
-            return appState.impactSnapshot.aiItemsFlagged
+            return max(fromRecords, appState.impactSnapshot.aiItemsFlagged)
         case .today, .thisWeek:
-            let fromRecords = UInt64(filteredRecords.filter { $0.action == .notifyAIDetected && $0.source != .voiceGuard && $0.source != .callShield }.count)
-            return max(fromRecords, selectedRange == .today ? appState.impactSnapshot.aiItemsFlagged : appState.impactSnapshot.aiItemsFlagged)
+            return fromRecords
         }
     }
 
     private var phishingBlockedCount: UInt64 {
+        let fromRecords = UInt64(filteredRecords.filter { $0.action == .blockPhishingWithModal }.count)
         switch selectedRange {
         case .total:
-            return appState.impactSnapshot.phishingSitesBlocked
-        case .today, .thisWeek:
-            let fromRecords = UInt64(filteredRecords.filter { $0.action == .blockPhishingWithModal }.count)
             return max(fromRecords, appState.impactSnapshot.phishingSitesBlocked)
+        case .today, .thisWeek:
+            return fromRecords
         }
     }
 
     private var aiAdLinksBlockedCount: UInt64 {
+        let fromRecords = UInt64(filteredRecords.filter { $0.action == .blockLinkWithModal }.count)
         switch selectedRange {
         case .total:
-            return appState.impactSnapshot.aiLinksBlocked
-        case .today, .thisWeek:
-            let fromRecords = UInt64(filteredRecords.filter { $0.action == .blockLinkWithModal }.count)
             return max(fromRecords, appState.impactSnapshot.aiLinksBlocked)
+        case .today, .thisWeek:
+            return fromRecords
         }
     }
 
-    private var scamCallsAndVoicesBlockedCount: UInt64 {
+    private var scamCallsBlockedCount: UInt64 {
+        let fromRecords = UInt64(filteredRecords.filter {
+            ($0.source == .callShield || $0.source == .voiceGuard) && $0.riskLevel.isFlagged
+        }.count)
         switch selectedRange {
         case .total:
-            return appState.impactSnapshot.scamCallsBlocked
-        case .today, .thisWeek:
-            let fromRecords = UInt64(filteredRecords.filter {
-                ($0.source == .callShield || $0.source == .voiceGuard) && $0.riskLevel.isFlagged
-            }.count)
             return max(fromRecords, appState.impactSnapshot.scamCallsBlocked)
+        case .today, .thisWeek:
+            return fromRecords
         }
     }
 
     private var blockedCountersGrid: some View {
-        LazyVGrid(
-            columns: [GridItem(.adaptive(minimum: 155), spacing: 12)],
-            spacing: 12
-        ) {
+        LazyVGrid(columns: uniformTwoColumnGrid, spacing: 12) {
             statCounterCard(
                 value: "\(aiFlaggedCount)",
                 title: appState.t(.summaryAIFlagged),
@@ -153,8 +157,8 @@ public struct StatisticsView: View {
                 tint: .purple
             )
             statCounterCard(
-                value: "\(scamCallsAndVoicesBlockedCount)",
-                title: "Scam Calls & Cloned Voices Blocked",
+                value: "\(scamCallsBlockedCount)",
+                title: "Scam Calls Blocked",
                 subtitle: "\(appState.impactSnapshot.callsScreened) calls screened",
                 symbol: "phone.badge.shield.checkmark",
                 tint: HIGPalette.safe
@@ -169,7 +173,7 @@ public struct StatisticsView: View {
         symbol: String,
         tint: Color
     ) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 6) {
             Image(systemName: symbol)
                 .font(.title2)
                 .symbolRenderingMode(.hierarchical)
@@ -178,17 +182,29 @@ public struct StatisticsView: View {
                 .font(.largeTitle.weight(.bold))
                 .monospacedDigit()
                 .foregroundStyle(.primary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
             Text(title)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.primary)
-                .fixedSize(horizontal: false, vertical: true)
+                .lineLimit(2)
+                .minimumScaleFactor(0.85)
+                .multilineTextAlignment(.leading)
             Text(subtitle)
                 .font(.caption)
                 .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+                .lineLimit(2)
+                .minimumScaleFactor(0.85)
+                .multilineTextAlignment(.leading)
+            Spacer(minLength: 0)
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, minHeight: 142, alignment: .leading)
+        .padding(14)
+        .frame(
+            maxWidth: .infinity,
+            minHeight: statBoxHeight,
+            maxHeight: statBoxHeight,
+            alignment: .topLeading
+        )
         .background(
             RoundedRectangle(cornerRadius: HIGMetrics.cardCornerRadius, style: .continuous)
                 .fill(HIGPalette.cardSurface)
@@ -197,127 +213,98 @@ public struct StatisticsView: View {
         .accessibilityLabel("\(title): \(value). \(subtitle)")
     }
 
-    // MARK: - 3. Protection by App & Source
+    // MARK: - 3. Dynamic Protection by Source (Derived Automatically from Detected Threats)
 
-    private struct ProtectedAppSourceRow: Identifiable {
-        let id: String
-        let name: String
-        let symbol: String
-        let tint: Color
-        let detail: String
-        let blockedCount: Int
+    private var dynamicSources: [DynamicSourceBreakdownItem] {
+        ActivityRecord.summarizeBySource(filteredRecords)
     }
 
-    private var protectedAppSources: [ProtectedAppSourceRow] {
-        let flagged = filteredRecords.filter { $0.riskLevel.isFlagged || $0.action != .none }
-        func count(for sources: [ActivitySourceKind], hostKeyword: String? = nil) -> Int {
-            flagged.filter { rec in
-                if sources.contains(rec.source) {
-                    if let kw = hostKeyword {
-                        return (rec.targetPreview ?? "").lowercased().contains(kw) || rec.summary.lowercased().contains(kw)
-                    }
-                    return true
-                }
-                return false
-            }.count
+    private func tint(for sourceName: String) -> Color {
+        let lower = sourceName.lowercased()
+        if lower.contains("safari") { return .cyan }
+        if lower.contains("chrome") || lower.contains("edge") || lower.contains("bing") || lower.contains("web") || lower.contains("browser") {
+            return .blue
         }
-
-        return [
-            ProtectedAppSourceRow(
-                id: "youtube",
-                name: "YouTube",
-                symbol: "play.rectangle.fill",
-                tint: .red,
-                detail: "AI ad creatives & external scam links",
-                blockedCount: count(for: [.youtube]) + count(for: [.safariShield, .screenBroadcast], hostKeyword: "youtube")
-            ),
-            ProtectedAppSourceRow(
-                id: "instagram",
-                name: "Instagram",
-                symbol: "camera.aperture",
-                tint: .pink,
-                detail: "Sponsored AI posts & phishing bio links",
-                blockedCount: count(for: [.instagram]) + count(for: [.safariShield, .screenBroadcast], hostKeyword: "instagram")
-            ),
-            ProtectedAppSourceRow(
-                id: "sms",
-                name: "SMS Messages",
-                symbol: "message.badge.filled.fill",
-                tint: .green,
-                detail: "Offline SMS phishing link filter",
-                blockedCount: count(for: [.smsFilter])
-            ),
-            ProtectedAppSourceRow(
-                id: "email",
-                name: "Mail / Email",
-                symbol: "envelope.badge.shield.half.filled.fill",
-                tint: .blue,
-                detail: "Fake bank & parcel phishing links",
-                blockedCount: count(for: [.emailGuard])
-            ),
-            ProtectedAppSourceRow(
-                id: "safari",
-                name: "Safari",
-                symbol: "safari.fill",
-                tint: .cyan,
-                detail: "Web AI detection & scam site blocking",
-                blockedCount: count(for: [.safariShield])
-            ),
-            ProtectedAppSourceRow(
-                id: "calls",
-                name: "Phone Calls",
-                symbol: "phone.badge.shield.checkmark",
-                tint: .orange,
-                detail: "CallKit + Voice Guard cloned voice shield",
-                blockedCount: max(count(for: [.callShield, .voiceGuard]), Int(appState.impactSnapshot.scamCallsBlocked))
-            )
-        ]
+        if lower.contains("gmail") || lower.contains("mail") || lower.contains("outlook") || lower.contains("email") {
+            return .indigo
+        }
+        if lower.contains("youtube") { return .red }
+        if lower.contains("instagram") { return .pink }
+        if lower.contains("call") || lower.contains("phone") || lower.contains("voice") {
+            return HIGPalette.safe
+        }
+        return .orange
     }
 
     private var appAndSourceBreakdownCard: some View {
-        HIGCard {
+        let sources = dynamicSources
+        return HIGCard {
             VStack(alignment: .leading, spacing: 14) {
-                Text("Protection by App & Source")
+                Text("Protection by Source")
                     .font(.title3.weight(.bold))
                     .accessibilityAddTraits(.isHeader)
 
-                ForEach(Array(protectedAppSources.enumerated()), id: \.element.id) { index, row in
-                    if index > 0 {
-                        Divider()
-                    }
-                    HStack(spacing: 12) {
-                        Image(systemName: row.symbol)
+                if sources.isEmpty {
+                    HStack(alignment: .top, spacing: 12) {
+                        Image(systemName: "checkmark.shield.fill")
                             .font(.title2)
                             .symbolRenderingMode(.hierarchical)
-                            .foregroundStyle(row.tint)
+                            .foregroundStyle(HIGPalette.safe)
                             .frame(width: 34)
                             .accessibilityHidden(true)
 
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(row.name)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("All Clear for \(selectedRange.rawValue)")
                                 .font(.headline)
                                 .foregroundStyle(.primary)
-                            Text(row.detail)
-                                .font(.caption)
+                            Text("No threats have been recorded in this timeframe yet. VeriShield dynamically tracks blocked threats from whatever browser (Chrome, Edge, Bing, Safari), email (Gmail, Apple Mail, Outlook), social app, or phone call they occur in — 100% offline.")
+                                .font(.subheadline)
                                 .foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
-
-                        Spacer(minLength: 8)
-
-                        VStack(alignment: .trailing, spacing: 2) {
-                            Text("\(row.blockedCount)")
-                                .font(.title3.weight(.bold))
-                                .monospacedDigit()
-                                .foregroundStyle(row.blockedCount > 0 ? row.tint : .primary)
-                            Text("blocked")
-                                .font(.caption2)
-                                .foregroundStyle(.secondary)
-                        }
                     }
-                    .frame(minHeight: 48)
+                    .padding(.vertical, 4)
                     .accessibilityElement(children: .combine)
-                    .accessibilityLabel("\(row.name): \(row.blockedCount) threats blocked. \(row.detail)")
+                } else {
+                    ForEach(Array(sources.enumerated()), id: \.element.id) { index, row in
+                        let rowTint = tint(for: row.sourceName)
+                        if index > 0 {
+                            Divider()
+                        }
+                        HStack(spacing: 12) {
+                            Image(systemName: row.symbolName)
+                                .font(.title2)
+                                .symbolRenderingMode(.hierarchical)
+                                .foregroundStyle(rowTint)
+                                .frame(width: 34)
+                                .accessibilityHidden(true)
+
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(row.sourceName)
+                                    .font(.headline)
+                                    .foregroundStyle(.primary)
+                                Text(row.detail)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+
+                            Spacer(minLength: 8)
+
+                            VStack(alignment: .trailing, spacing: 2) {
+                                Text("\(row.blockedCount)")
+                                    .font(.title3.weight(.bold))
+                                    .monospacedDigit()
+                                    .foregroundStyle(rowTint)
+                                Text("blocked")
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                        .frame(minHeight: 48)
+                        .accessibilityElement(children: .combine)
+                        .accessibilityLabel("\(row.sourceName): \(row.blockedCount) threats blocked. \(row.detail)")
+                    }
                 }
             }
         }
@@ -351,14 +338,11 @@ public struct StatisticsView: View {
                 rec.timestamp >= dayDate && rec.timestamp < nextDay && (rec.riskLevel.isFlagged || rec.action != .none)
             }.count
             let isToday = (daysAgo == 0)
-            let countValue = isToday
-                ? max(matched, Int(appState.impactSnapshot.aiItemsFlagged + appState.impactSnapshot.phishingSitesBlocked + appState.impactSnapshot.aiLinksBlocked + appState.impactSnapshot.scamCallsBlocked))
-                : matched
             return DayBucket(
                 id: idx,
                 shortLabel: isToday ? "Today" : formatter.string(from: dayDate),
                 voiceOverLabel: isToday ? "Today" : fullFormatter.string(from: dayDate),
-                count: countValue,
+                count: matched,
                 isToday: isToday
             )
         }
@@ -407,47 +391,6 @@ public struct StatisticsView: View {
                     }
                 }
                 .frame(minHeight: 158, alignment: .bottom)
-            }
-        }
-    }
-
-    // MARK: - 5. Estimated Money Saved (HK$) + Gerontech Impact Summary
-
-    private var savingsAndGerontechCard: some View {
-        HIGCard {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(spacing: 12) {
-                    Image(systemName: "hkd.circle.fill")
-                        .font(.system(size: 40))
-                        .symbolRenderingMode(.hierarchical)
-                        .foregroundStyle(HIGPalette.safe)
-                        .accessibilityHidden(true)
-
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Estimated Money Saved")
-                            .font(.headline.weight(.bold))
-                        Text("HK$\(appState.impactSnapshot.estimatedHKDSaved)")
-                            .font(.largeTitle.weight(.bold))
-                            .monospacedDigit()
-                            .foregroundStyle(HIGPalette.safe)
-                    }
-                }
-
-                Text("Gerontech Impact Summary: All statistics are computed 100% locally on your iPhone with zero personal data, zero ads, and zero cloud tracking.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                Divider()
-
-                ShareLink(
-                    item: appState.impactSnapshot.exportGrantJSON(),
-                    subject: Text("VeriShield Gerontech Impact Summary"),
-                    message: Text("Zero-PII offline protection impact counters.")
-                ) {
-                    Label("Export Zero-PII Grant Summary (JSON)", systemImage: "square.and.arrow.up")
-                }
-                .buttonStyle(HIGSecondaryButtonStyle(tint: HIGPalette.safe))
             }
         }
     }

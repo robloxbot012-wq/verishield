@@ -1193,6 +1193,105 @@ mod tests {
                 false,
                 false,
             ),
+            // Safe RFC 2606 `.invalid` phishing test domains (must ALWAYS return BlockPhishingWithModal!)
+            (
+                "https://hsbc.com.hk.verify-login-security.invalid/oauth",
+                "",
+                false,
+                false,
+            ),
+            (
+                "https://sf-express-hk-customs.invalid/pay-card",
+                "",
+                false,
+                false,
+            ),
+            (
+                "https://xn--hsb-8na.verify-account.invalid/login",
+                "",
+                false,
+                false,
+            ),
+            (
+                "https://verify-account.invalid/login",
+                "",
+                false,
+                false,
+            ),
+            (
+                "https://parcel-delivery-hk.invalid/pay-card",
+                "",
+                false,
+                false,
+            ),
+            // Gmail / Outlook / Apple Mail phishing patterns (incl. freemail brand spoofing inside official webmail)
+            (
+                "https://mail.google.com/mail/u/0/#inbox",
+                "From: HSBC Security Team <hsbc.alert.hk@gmail.com>\nUrgent: verify your login immediately",
+                false,
+                false,
+            ),
+            (
+                "https://outlook.live.com/mail/0/inbox",
+                "From: Apple Support <appleid.unlock@outlook.com>\nApple ID locked — reset your password",
+                false,
+                false,
+            ),
+            (
+                "https://mail.google.com.verify-session.invalid/signin",
+                "Gmail storage full — verify your login to release held messages",
+                false,
+                false,
+            ),
+            (
+                "https://outlook.live.com.verify-login.invalid/owa/auth",
+                "Outlook mailbox full — keep same password by signing in now",
+                false,
+                false,
+            ),
+            (
+                "https://icloud-mail-verify.invalid/login",
+                "iCloud mail suspended — Apple mail verification required",
+                false,
+                false,
+            ),
+            // Chrome / Edge / Bing phishing patterns
+            (
+                "https://chrome-update-critical.xyz/download",
+                "Chrome critical update required immediately",
+                false,
+                false,
+            ),
+            (
+                "https://chrome-webstore-verify.invalid/extension",
+                "Update Google Chrome immediately",
+                false,
+                false,
+            ),
+            (
+                "https://edge-security-alert.top/verify",
+                "Microsoft Edge security alert — edge critical update",
+                false,
+                false,
+            ),
+            (
+                "https://edge-browser-update.invalid/install",
+                "",
+                false,
+                false,
+            ),
+            (
+                "https://bing-rewards-bonus.xyz/claim",
+                "Bing rewards claim — exclusive prize",
+                false,
+                false,
+            ),
+            (
+                "https://bing-login-verify.invalid/signin",
+                "",
+                false,
+                false,
+            ),
         ];
 
         for &(url, text, is_ad, img_flagged) in phishing_cases {
@@ -1220,15 +1319,32 @@ mod tests {
             assert_eq!(d.modal_body_key, MODAL_AI_WARNING_BODY_KEY);
         }
 
-        // Legitimate official Google/YouTube/Instagram/HK links MUST NOT block!
+        // Legitimate official Google/Gmail/Outlook/Bing/Chrome/Edge/Apple/HK links & benign substring domains MUST NOT block!
         for &(url, text) in &[
+            ("https://www.police.gov.hk/ppp_en/04_crime_matters/adcc/", "HK Police anti-scam portal"),
+            ("https://www.hsbc.com.hk/", "HSBC Hong Kong online banking"),
             ("https://accounts.google.com/signin", "Sign in to Google"),
+            ("https://mail.google.com/mail/u/0/#inbox", "From: Alice Chan <alice@gmail.com>\nSunday dim sum plans"),
+            ("https://mail.google.com/mail/u/0/#inbox/m1", "From: HSBC Hong Kong <noreply@hsbc.com.hk>\nYour monthly e-statement is ready"),
+            ("https://outlook.live.com/mail/0/inbox", "Outlook Mail inbox — family trip photos"),
+            ("https://outlook.office.com/mail/", "Outlook Web calendar invite"),
+            ("https://login.microsoftonline.com/common/oauth2/authorize", "Sign in to Microsoft"),
+            ("https://www.bing.com/search?q=hsbc+login", "Bing Search results"),
+            ("https://www.google.com.hk/search?q=hsbc+hk", "Google Hong Kong search"),
+            ("https://chrome.google.com/webstore", "Chrome Web Store"),
+            ("https://edge.microsoft.com/", "Microsoft Edge browser"),
+            ("https://www.icloud.com/mail/", "iCloud Mail inbox"),
             ("https://www.youtube.com/watch?v=dQw4w9WgXcQ", "Family music video"),
             ("https://www.instagram.com/hkpoliceforce/", "Hong Kong Police official page"),
             ("https://www.bbc.com/news/world-asia-china-12345", "BBC News report on phishing scams"),
+            // Ordinary domains containing `bing`/`edge`/`chrome` as substrings or non-phishing words -> 0% FP!
+            ("https://plumbing-services.com/book", "Local Hong Kong plumbing repair"),
+            ("https://knowledge-portal.org/guide", "Community library guide"),
+            ("https://edge-computing.org/docs", "Edge computing technical documentation"),
+            ("https://monochrome-gallery.org/exhibits", "Photography exhibition schedule"),
         ] {
             let d = evaluate_ad_link_click(url, text, false, false);
-            assert!(!d.should_block, "FALSE POSITIVE on official link {url}: {d:?}");
+            assert!(!d.should_block, "FALSE POSITIVE on official/benign link {url}: {d:?}");
             assert_eq!(d.action, InterventionAction::None);
         }
     }

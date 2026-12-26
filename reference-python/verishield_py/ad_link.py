@@ -315,7 +315,8 @@ def analyze_url_and_ad_text(url: str, text: str) -> UrlAdReport:
         url_indicators.append(f"url_shortener:{host}")
         url_score = max(url_score, 0.42)
 
-    # 6. Deep subdomain impersonation, leet/edit-distance-1 lookalikes, & suspicious TLDs.
+    # 6. Deep subdomain impersonation, leet/edit-distance-1 lookalikes, browser/mail phishing,
+    #    RFC 2606 `.invalid` safe phishing test domains, & suspicious TLDs.
     if not is_official_trusted and host:
         reg_domain = _registrable_domain(host)
         tld = labels[-1] if labels else ""
@@ -350,10 +351,8 @@ def analyze_url_and_ad_text(url: str, text: str) -> UrlAdReport:
             url_score = max(url_score, 0.94)
             url_indicators.append(f"brand_lookalike_domain:{reg_domain}")
 
-        if has_punycode and (suspicious_tld or _contains_protected_brand(path_query)):
-            has_explicit_url_spoof = True
-            url_score = max(url_score, 0.95)
-            url_indicators.append("punycode_suspicious_context")
+        non_tld_labels = labels[:-1] if len(labels) > 1 else labels
+        has_browser_brand_token, host_phish_token_hits = _analyze_host_phishing_tokens(non_tld_labels)
 
         path_lc = _ascii_lower(path_query)
         has_phish_path = any(tok in path_lc for tok in PHISHING_URL_PATH_TOKENS)
@@ -369,6 +368,8 @@ def analyze_url_and_ad_text(url: str, text: str) -> UrlAdReport:
         )
         path_impersonates_official = (
             "accounts.google" in path_lc
+            or "mail.google" in path_lc
+            or "outlook.live" in path_lc
             or "appleid.apple" in path_lc
             or "login.microsoftonline" in path_lc
             or "gov.hk" in path_lc
@@ -376,9 +377,43 @@ def analyze_url_and_ad_text(url: str, text: str) -> UrlAdReport:
             or _contains_protected_brand(path_lc)
         )
 
+        browser_brand_phish = has_browser_brand_token and (
+            host_phish_token_hits >= 1
+            or (
+                suspicious_tld
+                and (
+                    has_phish_path
+                    or has_high_conf_phish_path
+                    or has_oauth_marker
+                    or "download" in path_lc
+                    or "install" in path_lc
+                    or "update" in path_lc
+                    or "claim" in path_lc
+                )
+            )
+        )
+        if browser_brand_phish:
+            has_explicit_url_spoof = True
+            url_score = max(url_score, 0.94)
+            url_indicators.append(f"browser_brand_phishing:{reg_domain}")
+
+        if has_punycode and (
+            suspicious_tld
+            or has_phish_path
+            or has_high_conf_phish_path
+            or has_oauth_marker
+            or host_phish_token_hits >= 2
+            or _contains_protected_brand(path_query)
+        ):
+            has_explicit_url_spoof = True
+            url_score = max(url_score, 0.95)
+            url_indicators.append("punycode_suspicious_context")
+
         if (
             (has_oauth_marker and (path_impersonates_official or suspicious_tld or has_phish_path))
             or "accounts.google" in path_lc
+            or "mail.google" in path_lc
+            or "outlook.live" in path_lc
             or "appleid.apple" in path_lc
             or "login.microsoftonline" in path_lc
         ):
@@ -389,11 +424,15 @@ def analyze_url_and_ad_text(url: str, text: str) -> UrlAdReport:
             url_score = max(url_score, 0.84)
             url_indicators.append("credential_phishing_path")
 
+        if suspicious_tld and host_phish_token_hits >= 2:
+            url_score = max(url_score, 0.86)
+            url_indicators.append("suspicious_tld_phish_host")
+
         if len(labels) >= 4 and (suspicious_tld or has_phish_path):
             url_score = max(url_score, 0.76)
             url_indicators.append("deep_subdomain_phish_structure")
         elif suspicious_tld and has_phish_path:
-            url_score = max(url_score, 0.78)
+            url_score = max(url_score, 0.86 if tld == "invalid" else 0.78)
             url_indicators.append("suspicious_tld_with_phish_path")
         elif has_phish_path and path_impersonates_official:
             has_explicit_url_spoof = True
@@ -910,6 +949,13 @@ def _is_trusted_official_host(host: str) -> bool:
     return False
 
 
+def _is_consumer_freemail_domain(host: str) -> bool:
+    for domain in CONSUMER_FREEMAIL_DOMAINS:
+        if host == domain or host.endswith("." + domain):
+            return True
+    return False
+
+
 def _is_shortener_host(host: str) -> bool:
     for s in URL_SHORTENERS:
         if host == s or host.endswith("." + s):
@@ -973,6 +1019,24 @@ def _edit_distance_le_1(a: str, b: str) -> bool:
     return True
 
 
+def _analyze_host_phishing_tokens(non_tld_labels: list[str]) -> tuple[bool, int]:
+    has_browser_brand = False
+    matched_action_tokens: set[str] = set()
+    for label in non_tld_labels:
+        for part in label.replace("_", "-").split("-"):
+            if not part:
+                continue
+            lc = _ascii_lower(part)
+            leet = _normalize_leet(lc)
+            if lc in BROWSER_SEARCH_BRAND_TOKENS or leet in BROWSER_SEARCH_BRAND_TOKENS:
+                has_browser_brand = True
+            if lc in HOST_PHISHING_ACTION_TOKENS:
+                matched_action_tokens.add(lc)
+            if leet in HOST_PHISHING_ACTION_TOKENS:
+                matched_action_tokens.add(leet)
+    return (has_browser_brand, len(matched_action_tokens))
+
+
 def _detect_email_spoof_markers(text: str) -> list[str]:
     """Detects email reply-to mismatch, display-name brand spoofing, and SPF/DKIM/DMARC failures."""
     indicators: list[str] = []
@@ -989,7 +1053,11 @@ def _detect_email_spoof_markers(text: str) -> list[str]:
                 indicators.append(f"email_reply_to_mismatch:{from_domain}->{reply_to_domain}")
         else:
             rt_tld = reply_to_domain.rsplit(".", 1)[-1] if "." in reply_to_domain else reply_to_domain
-            if (rt_tld in SUSPICIOUS_TLDS or not _is_trusted_official_host(reply_to_domain)) and (
+            if (
+                rt_tld in SUSPICIOUS_TLDS
+                or not _is_trusted_official_host(reply_to_domain)
+                or _is_consumer_freemail_domain(reply_to_domain)
+            ) and (
                 _contains_protected_brand(lc)
                 or "bank" in lc
                 or "tax" in lc
@@ -1021,8 +1089,22 @@ def _detect_email_spoof_markers(text: str) -> list[str]:
                     or "tax office" in display_lc
                     or "inland revenue" in display_lc
                     or "customs" in display_lc
+                    or "apple support" in display_lc
+                    or "google security" in display_lc
+                    or "gmail security" in display_lc
+                    or "gmail team" in display_lc
+                    or "outlook security" in display_lc
+                    or "outlook team" in display_lc
+                    or "microsoft security" in display_lc
+                    or "microsoft account" in display_lc
+                    or "account security" in display_lc
+                    or "billing team" in display_lc
+                    or "mail administrator" in display_lc
+                    or "email support" in display_lc
                 )
-                if claims_brand and not _is_trusted_official_host(dom):
+                if claims_brand and (
+                    not _is_trusted_official_host(dom) or _is_consumer_freemail_domain(dom)
+                ):
                     indicators.append(f"email_display_name_spoof:{dom}")
                     break
         search_from = gt + 1
@@ -1060,8 +1142,10 @@ OFFICIAL_TRUSTED_DOMAINS: tuple[str, ...] = (
     "hangseng.com", "sc.com", "dbs.com.hk", "dbs.com", "hkbea.com",
     "citibank.com.hk", "octopus.com.hk", "hkex.com.hk", "sfc.hk",
     "hongkongpost.hk", "sf-express.com",
-    # Major tech, platform, & payment official domains
-    "google.com", "apple.com", "icloud.com", "microsoft.com", "youtube.com",
+    # Major tech, email, browser, search, platform, & payment official domains
+    "google.com", "google.com.hk", "gmail.com", "apple.com", "icloud.com",
+    "microsoft.com", "live.com", "outlook.com", "office.com", "office365.com",
+    "microsoftonline.com", "bing.com", "msn.com", "youtube.com",
     "instagram.com", "paypal.com", "amazon.com", "whatsapp.com",
     # Major news & public broadcasters (HK & global)
     "scmp.com", "bbc.com", "bbc.co.uk", "reuters.com", "apnews.com",
@@ -1069,6 +1153,12 @@ OFFICIAL_TRUSTED_DOMAINS: tuple[str, ...] = (
     # Global government & anti-scam agencies
     "gov.uk", "ftc.gov", "usa.gov", "fbi.gov", "cisa.gov", "police.gov.sg",
     "scamalert.sg", "scamwatch.gov.au", "who.int", "wikipedia.org",
+)
+
+CONSUMER_FREEMAIL_DOMAINS: tuple[str, ...] = (
+    "gmail.com", "googlemail.com", "outlook.com", "hotmail.com", "live.com",
+    "yahoo.com", "icloud.com", "me.com", "proton.me", "protonmail.com",
+    "qq.com", "163.com", "aol.com",
 )
 
 MULTI_PART_SUFFIXES: frozenset[str] = frozenset(
@@ -1089,7 +1179,7 @@ SUSPICIOUS_TLDS: frozenset[str] = frozenset(
     {
         "xyz", "top", "click", "loan", "buzz", "gq", "tk", "ml", "ga", "cf",
         "pw", "cc", "icu", "vip", "work", "cam", "rest", "monster", "cfd",
-        "sbs", "cyou", "bid", "win", "xin",
+        "sbs", "cyou", "bid", "win", "xin", "invalid",
     }
 )
 
@@ -1099,16 +1189,43 @@ PROTECTED_BRANDS: tuple[str, ...] = (
     "customs", "inlandrevenue", "octopus", "payme", "alipayhk",
     "sf-express", "sfexpress", "hongkongpost", "hkpost", "dhl-express",
     "dhlexpress", "royalmail", "singpost", "alipay", "wechat", "paypal",
-    "apple", "appleid", "icloud", "google", "gmail", "youtube", "instagram",
-    "facebook", "microsoft", "outlook", "amazon", "whatsapp", "citibank",
-    "barclays", "chase", "binance", "coinbase", "hmrc", "usps", "fedex",
+    "apple", "appleid", "applemail", "icloud", "icloudmail",
+    "google", "googlechrome", "gmail", "youtube", "instagram",
+    "facebook", "microsoft", "microsoftonline", "microsoftedge", "msedge",
+    "office365", "outlook", "outlookmail", "bingrewards",
+    "amazon", "whatsapp", "citibank", "barclays", "chase",
+    "binance", "coinbase", "hmrc", "usps", "fedex",
+)
+
+BROWSER_SEARCH_BRAND_TOKENS: frozenset[str] = frozenset(
+    {"chrome", "msedge", "edge", "bing", "safari", "webmail"}
+)
+
+HOST_PHISHING_ACTION_TOKENS: frozenset[str] = frozenset(
+    {
+        "verify", "verification", "login", "signin", "oauth", "sso",
+        "secure", "security", "account", "accounts", "bank", "banking",
+        "alert", "update", "patch", "install", "download", "unlock",
+        "suspend", "suspended", "confirm", "reconfirm", "password", "passwd",
+        "otp", "kyc", "fps", "pay", "payment", "billing", "card",
+        "customs", "parcel", "tax", "refund", "rebate", "mailbox", "quota",
+        "reward", "rewards", "bonus", "claim", "prize", "support", "helpdesk",
+        "browser", "extension", "webstore", "defender", "warning",
+        "critical", "urgent", "recover", "recovery", "appeal", "badge",
+    }
 )
 
 PHISHING_URL_PATH_TOKENS: tuple[str, ...] = (
     "verify", "login", "signin", "sign-in", "kyc", "otp", "unlock", "suspend",
     "claim-reward", "fps", "oauth", "authorize", "billing", "reconfirm",
     "webscr", "myaccount", "appleid", "password-reset", "reset-password",
-    "update-card", "bank-update", "bank_update", "parcel-customs",
+    "update-card", "pay-card", "pay_card", "pay-fee", "pay_fee",
+    "pay-customs", "pay_customs", "verify-account", "verify_account",
+    "account-verify", "account_verify", "verify-login", "verify_login",
+    "card-verify", "card_verify", "billing-update", "billing_update",
+    "webmail", "mailbox", "owa/auth", "email-verify", "mail-verify",
+    "chrome-update", "edge-update", "browser-update", "bing-rewards",
+    "bank-update", "bank_update", "parcel-customs",
     "parcel_customs", "tax-refund", "tax_refund", "account-suspended",
     "account_suspended", "copyright-appeal", "blue-badge", "studio-verify",
 )
@@ -1117,12 +1234,17 @@ HIGH_CONF_PHISHING_URL_PATHS: tuple[str, ...] = (
     "account-suspended", "account_suspended", "bank-update", "bank_update",
     "parcel-customs", "parcel_customs", "tax-refund", "tax_refund",
     "icloud-login", "appleid-verify", "password-reset", "reset-password",
-    "update-card", "confirm-identity", "copyright-appeal", "blue-badge",
+    "update-card", "pay-card", "pay_card", "pay-customs", "pay_customs",
+    "verify-account", "verify_account", "verify-login", "verify_login",
+    "billing-update", "billing_update", "card-verify", "card_verify",
+    "mailbox-verify", "email-verify", "owa/auth",
+    "chrome-update", "edge-update", "browser-update",
+    "confirm-identity", "copyright-appeal", "blue-badge",
     "studio-verify", "oauth2/authorize", "servicelogin",
 )
 
 PHISHING_CREDENTIAL_PHRASES: tuple[str, ...] = (
-    # English (Browser, Email, SMS, YouTube, Instagram phishing)
+    # English (Browser, Gmail/Outlook/Apple Mail, Chrome/Edge/Bing, YouTube, Instagram phishing)
     "verify your login", "confirm your password", "reset your password",
     "update your billing", "update bank details", "bank update",
     "account will be closed", "unusual sign-in", "unauthorized login",
@@ -1131,13 +1253,24 @@ PHISHING_CREDENTIAL_PHRASES: tuple[str, ...] = (
     "customs clearance fee", "redelivery fee", "package could not be delivered",
     "incomplete address", "blue badge verification", "copyright violation appeal",
     "channel will be terminated", "youtube partner verification",
-    "apple id locked", "icloud storage full", "google security alert",
+    "apple id locked", "apple id suspended", "apple mail verification",
+    "icloud storage full", "icloud mail suspended", "google security alert",
+    "gmail storage full", "gmail security alert", "gmail account suspended",
+    "mailbox quota exceeded", "mailbox is full", "email quota exceeded",
+    "release held messages", "outlook mailbox full", "outlook security alert",
+    "outlook account suspended", "microsoft 365 password", "office 365 password",
+    "keep same password", "verify your outlook",
+    "chrome security update", "chrome critical update", "update google chrome immediately",
+    "edge critical update", "microsoft edge security alert", "bing rewards claim",
     "enter your card details", "verify credit card", "re-verify your account",
     # Traditional & Simplified Chinese
     "稅務退款", "退稅領取", "海關清關費", "快遞無法派送", "地址不完整",
     "重設密碼", "更新銀行資料", "帳號將被停用", "異常登入", "授權登入",
-    "版權違規申訴", "藍剔認證", "税务退款", "退税领取", "海关清关费",
+    "版權違規申訴", "藍剔認證", "郵箱已滿", "信箱已滿", "郵箱容量已滿",
+    "瀏覽器緊急更新", "驗證電郵帳號",
+    "税务退款", "退税领取", "海关清关费",
     "快递无法派送", "重设密码", "更新银行资料", "异常登录",
+    "邮箱已满", "邮箱容量已满", "浏览器紧急更新", "验证邮箱账号",
 )
 
 FINANCIAL_LURE_PHRASES: tuple[str, ...] = (

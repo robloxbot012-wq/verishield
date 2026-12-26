@@ -6,13 +6,15 @@ import com.verishield.app.data.VeriShieldStateStore
 import com.verishield.app.model.DeviceCapabilities
 import com.verishield.app.model.DeviceTier
 import com.verishield.app.model.EngineSelectionMode
+import com.verishield.app.model.GuardKind
 import com.verishield.app.model.InterventionAction
-import com.verishield.app.model.MonitoredAppSource
+import com.verishield.app.model.OfflineModelStatus
 import com.verishield.app.model.RiskLevel
 import com.verishield.app.model.StatsTimeframe
 import com.verishield.app.services.CallScreeningEvaluator
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.nio.charset.StandardCharsets
@@ -191,7 +193,32 @@ class CallScreeningAndBridgeTest {
     }
 
     @Test
-    fun statisticsStateComputesTimeframesPerAppBreakdownAndLivePhishingUpdates() {
+    fun voiceGuardIsEnabledByDefaultAndSingleLlamaModelIsAutoLoaded() {
+        val defaultState = VeriShieldAppState()
+        assertTrue("voiceGuardEnabled must default to true", defaultState.voiceGuardEnabled)
+        assertTrue("VOICE_GUARD must be active out of the box", defaultState.guards[GuardKind.VOICE_GUARD]?.isActive == true)
+
+        val model = defaultState.offlineModelStatus
+        assertEquals(OfflineModelStatus.INTEGRATED_MODEL_DISPLAY_NAME, model.displayName)
+        assertEquals("Llama 3.2 1B (Q4_K_M)", model.displayName)
+        assertEquals("llama-3.2-1b-instruct-q4_k_m.gguf", model.modelFileName)
+        assertEquals("Proprietary Rust Engine", model.engineLabel)
+        assertTrue(model.isAutoLoaded)
+        assertTrue(model.isInstalled)
+        assertTrue(model.sha256Verified)
+
+        // Verify toggling Voice Guard synchronizes both voiceGuardEnabled and guard map cleanly
+        VeriShieldStateStore.setVoiceGuardEnabled(false)
+        assertFalse(VeriShieldStateStore.voiceGuardEnabled)
+        assertFalse(VeriShieldStateStore.state.value.guards[GuardKind.VOICE_GUARD]?.isActive == true)
+
+        VeriShieldStateStore.setVoiceGuardEnabled(true)
+        assertTrue(VeriShieldStateStore.voiceGuardEnabled)
+        assertTrue(VeriShieldStateStore.state.value.guards[GuardKind.VOICE_GUARD]?.isActive == true)
+    }
+
+    @Test
+    fun statisticsStateComputesTimeframesDynamicSourceBreakdownAndLivePhishingUpdates() {
         val base = VeriShieldAppState()
         val today = base.snapshotFor(StatsTimeframe.TODAY)
         val week = base.snapshotFor(StatsTimeframe.THIS_WEEK)
@@ -200,29 +227,43 @@ class CallScreeningAndBridgeTest {
         assertTrue(today.totalThreatsIntercepted > 0)
         assertTrue(week.totalThreatsIntercepted > today.totalThreatsIntercepted)
         assertTrue(allTime.totalThreatsIntercepted > week.totalThreatsIntercepted)
-        assertTrue(allTime.estimatedHkdSaved > week.estimatedHkdSaved)
         assertEquals(7, base.weeklyActivity.size)
-        assertEquals(MonitoredAppSource.entries.size, base.appSourceStats.size)
 
-        // Recording a live phishing block in Email increments Today, This Week, All-Time, Email source, and HK$ saved
+        // Dynamic breakdown works with empty state cleanly (no hardcoded rows)
+        val emptyState = VeriShieldAppState(recentActivity = emptyList(), appSourceStats = emptyMap())
+        assertTrue(emptyState.sourceBreakdownFor(StatsTimeframe.TODAY).isEmpty())
+        assertTrue(emptyState.sourceBreakdownFor(StatsTimeframe.ALL_TIME).isEmpty())
+
+        // Seeded state has no SMS Messages hardcoded source
+        assertFalse(base.appSourceStats.keys.any { it.contains("SMS", ignoreCase = true) })
+
+        // Recording a live phishing block in an arbitrary new app ("Bing") dynamically adds it across all timeframes
         val beforePhishing = VeriShieldStateStore.state.value.todayStats.phishingBlocked
-        val beforeEmailPhishing = VeriShieldStateStore.state.value.appSourceStats[MonitoredAppSource.EMAIL]!!.phishingBlocked
-        val beforeHkd = VeriShieldStateStore.state.value.todayStats.estimatedHkdSaved
-
         VeriShieldStateStore.recordPhishingBlocked(
-            headline = "Scam banking website blocked in Email",
+            headline = "Scam banking website blocked in Bing",
             plainSummary = "Lookalike bank login blocked offline.",
-            sourceLabel = "Link Guard · Email",
+            sourceLabel = "Link Guard · Bing",
             riskLevel = RiskLevel.HIGH_RISK_SCAM,
             confidence = 0.96,
             signals = emptyList(),
-            sourceApp = MonitoredAppSource.EMAIL,
+            sourceAppName = "Bing",
         )
 
         val after = VeriShieldStateStore.state.value
         assertEquals(beforePhishing + 1, after.todayStats.phishingBlocked)
-        assertEquals(beforeEmailPhishing + 1, after.appSourceStats[MonitoredAppSource.EMAIL]!!.phishingBlocked)
-        assertTrue(after.todayStats.estimatedHkdSaved > beforeHkd)
         assertEquals(after.todayStats.phishingBlocked, after.weeklyActivity.last().phishingBlocked)
+
+        val bingToday = after.sourceBreakdownFor(StatsTimeframe.TODAY).firstOrNull { it.sourceName == "Bing" }
+        val bingAllTime = after.sourceBreakdownFor(StatsTimeframe.ALL_TIME).firstOrNull { it.sourceName == "Bing" }
+        assertNotNull("Expected dynamic Today source entry for Bing", bingToday)
+        assertNotNull("Expected dynamic All-Time source entry for Bing", bingAllTime)
+        assertTrue(bingToday!!.phishingBlocked >= 1)
+        assertTrue(bingAllTime!!.phishingBlocked >= 1)
+
+        // Impact JSON omits any HK$ / estimated_hkd_saved metric and reports integrated Llama 3.2 1B model
+        val impactJson = VeriShieldStateStore.buildImpactSummaryJson()
+        assertFalse(impactJson.contains("estimated_hkd_saved"))
+        assertTrue(impactJson.contains("Llama-3.2-1B-Instruct-Q4_K_M"))
+        assertTrue(impactJson.contains("voice_guard_enabled"))
     }
 }

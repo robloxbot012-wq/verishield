@@ -1,9 +1,9 @@
 package com.verishield.app
 
 import com.verishield.app.bridge.VeriShieldNativeBridge
+import com.verishield.app.model.AppSourceResolver
 import com.verishield.app.model.InterventionAction
 import com.verishield.app.model.MediaVerdict
-import com.verishield.app.model.MonitoredAppSource
 import com.verishield.app.model.RiskLevel
 import com.verishield.app.services.LinkGuardAccessibilityService
 import com.verishield.app.services.ModalResolution
@@ -76,7 +76,7 @@ class TwoStageInterventionTest {
         val stage2 = coordinator.onLinkTapEvaluated(
             targetUrl = "https://miracle-returns-promo.xyz/offer",
             decision = decision,
-            sourceApp = MonitoredAppSource.YOUTUBE,
+            sourceAppName = "YouTube",
         )
         assertTrue(stage2 is Stage2EvaluationResult.BlockWithModal)
         val modal = coordinator.activeModal.value
@@ -84,7 +84,7 @@ class TwoStageInterventionTest {
         assertFalse(modal!!.isPhishingWarning)
         assertEquals("modal_ai_warning_title", modal.modalTitleKey)
         assertEquals("modal_ai_warning_body", modal.modalBodyKey)
-        assertEquals(MonitoredAppSource.YOUTUBE, modal.sourceApp)
+        assertEquals("YouTube", modal.sourceAppName)
 
         var backPressed = false
         coordinator.onTakeMeBack { backPressed = true }
@@ -100,9 +100,9 @@ class TwoStageInterventionTest {
         val nowMs = 300_000L
         val coordinator = TwoStageInterventionCoordinator(clockMs = { nowMs })
 
-        // Phishing banking lookalike link clicked in SMS Messages (no AI image flagged)
+        // Phishing banking lookalike link clicked in Gmail (no AI image flagged)
         val decision = VeriShieldNativeBridge.evaluateAdLink(
-            url = "https://hsbc-account-unlock.xyz/verify",
+            url = "https://hsbc.com.hk.verify-login-security.invalid/oauth",
             text = "Urgent bank verification required",
             isAdContainer = false,
             imageFlagged = false,
@@ -116,9 +116,9 @@ class TwoStageInterventionTest {
         assertTrue(decision.isPhishingWebsite)
 
         val stage2 = coordinator.onLinkTapEvaluated(
-            targetUrl = "https://hsbc-account-unlock.xyz/verify",
+            targetUrl = "https://hsbc.com.hk.verify-login-security.invalid/oauth",
             decision = decision,
-            sourceApp = MonitoredAppSource.SMS_MESSAGES,
+            sourceAppName = "Gmail",
         )
         assertTrue(stage2 is Stage2EvaluationResult.BlockWithModal)
         val modal = coordinator.activeModal.value
@@ -127,7 +127,7 @@ class TwoStageInterventionTest {
         assertEquals(InterventionAction.BLOCK_PHISHING_WITH_MODAL, modal.action)
         assertEquals("modal_phishing_warning_title", modal.modalTitleKey)
         assertEquals("modal_phishing_warning_body", modal.modalBodyKey)
-        assertEquals(MonitoredAppSource.SMS_MESSAGES, modal.sourceApp)
+        assertEquals("Gmail", modal.sourceAppName)
 
         var backPressed = false
         coordinator.onTakeMeBack { backPressed = true }
@@ -137,21 +137,34 @@ class TwoStageInterventionTest {
     }
 
     @Test
-    fun linkGuardExplicitlyMonitorsYouTubeInstagramSmsEmailWhatsAppAndBrowsers() {
+    fun universalLinkGuardMonitorsAllInstalledAppsAndResolvesDynamicLabels() {
+        // Browsers (Chrome, Edge, Bing, Firefox, Brave), Email (Gmail, Outlook, Proton), Social, and arbitrary apps
+        assertTrue(LinkGuardAccessibilityService.isMonitoredPackage("com.android.chrome"))
+        assertTrue(LinkGuardAccessibilityService.isMonitoredPackage("com.microsoft.emmx"))
+        assertTrue(LinkGuardAccessibilityService.isMonitoredPackage("com.microsoft.bing"))
+        assertTrue(LinkGuardAccessibilityService.isMonitoredPackage("com.google.android.gm"))
+        assertTrue(LinkGuardAccessibilityService.isMonitoredPackage("com.microsoft.office.outlook"))
         assertTrue(LinkGuardAccessibilityService.isMonitoredPackage("com.google.android.youtube"))
         assertTrue(LinkGuardAccessibilityService.isMonitoredPackage("com.instagram.android"))
-        assertTrue(LinkGuardAccessibilityService.isMonitoredPackage("com.google.android.apps.messaging"))
-        assertTrue(LinkGuardAccessibilityService.isMonitoredPackage("com.google.android.gm"))
         assertTrue(LinkGuardAccessibilityService.isMonitoredPackage("com.whatsapp"))
-        assertTrue(LinkGuardAccessibilityService.isMonitoredPackage("com.android.chrome"))
-        assertFalse(LinkGuardAccessibilityService.isMonitoredPackage("com.verishield.app"))
+        assertTrue(LinkGuardAccessibilityService.isMonitoredPackage("ch.protonmail.android"))
+        assertTrue(LinkGuardAccessibilityService.isMonitoredPackage("com.example.any_third_party_browser"))
 
-        assertEquals(MonitoredAppSource.YOUTUBE, MonitoredAppSource.fromPackageName("com.google.android.youtube"))
-        assertEquals(MonitoredAppSource.INSTAGRAM, MonitoredAppSource.fromPackageName("com.instagram.android"))
-        assertEquals(MonitoredAppSource.SMS_MESSAGES, MonitoredAppSource.fromPackageName("com.google.android.apps.messaging"))
-        assertEquals(MonitoredAppSource.SMS_MESSAGES, MonitoredAppSource.fromPackageName("com.whatsapp"))
-        assertEquals(MonitoredAppSource.EMAIL, MonitoredAppSource.fromPackageName("com.google.android.gm"))
-        assertEquals(MonitoredAppSource.WEB_BROWSER, MonitoredAppSource.fromPackageName("com.android.chrome"))
+        // Self & Android system UI excluded so VeriShield never self-blocks
+        assertFalse(LinkGuardAccessibilityService.isMonitoredPackage("com.verishield.app"))
+        assertFalse(LinkGuardAccessibilityService.isMonitoredPackage("com.android.systemui"))
+        assertFalse(LinkGuardAccessibilityService.isMonitoredPackage(""))
+
+        // Dynamic app label resolution (prefers real system PackageManager label when supplied)
+        assertEquals("Chrome", AppSourceResolver.resolveDisplayName("com.android.chrome"))
+        assertEquals("Microsoft Edge", AppSourceResolver.resolveDisplayName("com.microsoft.emmx"))
+        assertEquals("Bing", AppSourceResolver.resolveDisplayName("com.microsoft.bing"))
+        assertEquals("Gmail", AppSourceResolver.resolveDisplayName("com.google.android.gm"))
+        assertEquals("Outlook", AppSourceResolver.resolveDisplayName("com.microsoft.office.outlook"))
+        assertEquals("YouTube", AppSourceResolver.resolveDisplayName("com.google.android.youtube"))
+        assertEquals("Instagram", AppSourceResolver.resolveDisplayName("com.instagram.android"))
+        assertEquals("Custom Mail", AppSourceResolver.resolveDisplayName("com.acme.custom_mail"))
+        assertEquals("Vivaldi Browser", AppSourceResolver.resolveDisplayName("com.vivaldi.browser", systemAppLabel = "Vivaldi Browser"))
     }
 
     @Test
@@ -169,7 +182,7 @@ class TwoStageInterventionTest {
             imageFlagged = false,
         )
 
-        assertTrue(coordinator.onLinkTapEvaluated(suspectUrl, decision) is Stage2EvaluationResult.BlockWithModal)
+        assertTrue(coordinator.onLinkTapEvaluated(suspectUrl, decision, "Chrome") is Stage2EvaluationResult.BlockWithModal)
 
         var continued = false
         coordinator.onAcknowledgeAndContinue { continued = true }
@@ -179,29 +192,54 @@ class TwoStageInterventionTest {
 
         // Immediately tapping again within grace window does not trap user
         nowMs += 15_000L
-        assertTrue(coordinator.onLinkTapEvaluated(suspectUrl, decision) is Stage2EvaluationResult.AllowNavigation)
+        assertTrue(coordinator.onLinkTapEvaluated(suspectUrl, decision, "Chrome") is Stage2EvaluationResult.AllowNavigation)
 
         // After grace window expires, protection re-arms automatically
         nowMs += 60_000L
-        assertTrue(coordinator.onLinkTapEvaluated(suspectUrl, decision) is Stage2EvaluationResult.BlockWithModal)
+        assertTrue(coordinator.onLinkTapEvaluated(suspectUrl, decision, "Chrome") is Stage2EvaluationResult.BlockWithModal)
     }
 
     @Test
-    fun safeNonAdLinkPassesWithoutBlocking() {
-        val coordinator = TwoStageInterventionCoordinator()
-        val safeDecision = VeriShieldNativeBridge.evaluateAdLink(
-            url = "https://www.hko.gov.hk/en/index.html",
-            text = "Hong Kong Observatory Weather Forecast",
-            isAdContainer = false,
-            imageFlagged = false,
+    fun phishingTestInvalidDomainsBlockedWhileOfficialWebsitesPassCleanly() {
+        val phishingTestUrls = listOf(
+            "https://hsbc.com.hk.verify-login-security.invalid/oauth",
+            "https://sf-express-hk-customs.invalid/pay-card",
+            "https://xn--hsb-8na.verify-account.invalid/login",
         )
+        for (url in phishingTestUrls) {
+            val decision = VeriShieldNativeBridge.evaluateAdLink(
+                url = url,
+                text = "Verify your account immediately",
+                isAdContainer = false,
+                imageFlagged = false,
+            )
+            assertTrue("Expected phishing URL to be blocked: $url", decision.shouldBlock)
+            assertEquals(InterventionAction.BLOCK_PHISHING_WITH_MODAL, decision.action)
+            assertTrue(decision.isPhishingWebsite)
+        }
 
-        assertFalse(safeDecision.shouldBlock)
-        assertEquals(InterventionAction.NONE, safeDecision.action)
-        assertTrue(
-            coordinator.onLinkTapEvaluated("https://www.hko.gov.hk/en/index.html", safeDecision)
-                is Stage2EvaluationResult.AllowNavigation,
+        val officialUrls = listOf(
+            "https://www.hko.gov.hk/en/index.html",
+            "https://www.police.gov.hk/ppp_en/",
+            "https://www.hsbc.com.hk/",
+            "https://mail.google.com/mail/u/0/",
+            "https://outlook.live.com/mail/0/",
         )
+        val coordinator = TwoStageInterventionCoordinator()
+        for (url in officialUrls) {
+            val safeDecision = VeriShieldNativeBridge.evaluateAdLink(
+                url = url,
+                text = "Official website navigation",
+                isAdContainer = false,
+                imageFlagged = false,
+            )
+            assertFalse("Official URL must not be blocked: $url", safeDecision.shouldBlock)
+            assertEquals(InterventionAction.NONE, safeDecision.action)
+            assertTrue(
+                coordinator.onLinkTapEvaluated(url, safeDecision, "Chrome")
+                    is Stage2EvaluationResult.AllowNavigation,
+            )
+        }
         assertNull(coordinator.activeModal.value)
     }
 }

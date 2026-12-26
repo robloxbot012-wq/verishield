@@ -411,12 +411,57 @@ internal object OfflineFallbackEngine {
         "立即提現",
     )
 
-    private val SUSPICIOUS_TLDS = listOf(".xyz", ".top", ".buzz", ".click", ".gq", ".tk", ".ml", ".cf", ".vip", ".icu")
-    private val KNOWN_BRANDS = listOf("hsbc", "hangseng", "bochk", "paypal", "apple", "google", "gov", "hkpost", "whatsapp")
+    private val SUSPICIOUS_TLDS = listOf(".xyz", ".top", ".buzz", ".click", ".gq", ".tk", ".ml", ".cf", ".vip", ".icu", ".invalid")
+    private val KNOWN_BRANDS = listOf(
+        "hsbc",
+        "hangseng",
+        "bochk",
+        "paypal",
+        "apple",
+        "google",
+        "gmail",
+        "outlook",
+        "microsoft",
+        "sf-express",
+        "sfexpress",
+        "gov",
+        "hkpost",
+        "whatsapp",
+        "youtube",
+        "instagram",
+    )
+    private val OFFICIAL_DOMAIN_SUFFIXES = listOf(
+        "hsbc.com",
+        "hsbc.com.hk",
+        "hangseng.com",
+        "bochk.com",
+        "paypal.com",
+        "apple.com",
+        "icloud.com",
+        "google.com",
+        "gmail.com",
+        "outlook.com",
+        "outlook.live.com",
+        "outlook.office.com",
+        "outlook.office365.com",
+        "microsoft.com",
+        "live.com",
+        "bing.com",
+        "sf-express.com",
+        "gov.hk",
+        "hkpost.hk",
+        "hongkongpost.hk",
+        "whatsapp.com",
+        "youtube.com",
+        "instagram.com",
+    )
     private val PHISHING_PATH_MARKERS = listOf(
         "/login",
         "/signin",
         "/verify",
+        "/oauth",
+        "/pay-card",
+        "/customs",
         "/banking",
         "/account-unlock",
         "/reset-password",
@@ -619,9 +664,16 @@ internal object OfflineFallbackEngine {
             )
         }
 
-        val impersonatedBrand = KNOWN_BRANDS.firstOrNull { brand ->
-            host.contains(brand) && !host.endsWith("$brand.com") &&
-                !host.endsWith("$brand.com.hk") && !host.endsWith("$brand.hk")
+        val isOfficialDomain = OFFICIAL_DOMAIN_SUFFIXES.any { suffix ->
+            host == suffix || host.endsWith(".$suffix")
+        }
+        val impersonatedBrand = if (isOfficialDomain) {
+            null
+        } else {
+            KNOWN_BRANDS.firstOrNull { brand ->
+                host.contains(brand) && !host.endsWith("$brand.com") &&
+                    !host.endsWith("$brand.com.hk") && !host.endsWith("$brand.hk")
+            }
         }
         if (impersonatedBrand != null) {
             signals += DetectionSignal(
