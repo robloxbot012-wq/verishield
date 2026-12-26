@@ -17,7 +17,7 @@ permissions:
 jobs:
   build-ios-ipas:
     name: Build iOS arm64 IPAs (Real Rust FFI + Sideload & Full Editions)
-    runs-on: macos-15
+    runs-on: macos-15-intel
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
