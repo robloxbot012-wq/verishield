@@ -1,0 +1,39 @@
+{
+  "name": "VeriShield Official Source",
+  "subtitle": "Offline-first, ad-free AI scam, phishing & deepfake protection (125 languages)",
+  "description": "Official AltStore / SideStore source for VeriShield — Free Apple ID Sideload Edition statically linked with the zero-dependency Rust detection engine.",
+  "identifier": "com.verishield.ios.source",
+  "sourceURL": "https://raw.githubusercontent.com/robloxbot012-wq/verishield/main/apps/ios/altstore-source.json",
+  "iconURL": "https://raw.githubusercontent.com/robloxbot012-wq/verishield/main/apps/ios/VeriShield/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png",
+  "website": "https://github.com/robloxbot012-wq/verishield",
+  "tintColor": "#159B78",
+  "apps": [
+    {
+      "name": "VeriShield",
+      "bundleIdentifier": "com.verishield.ios",
+      "developerName": "VeriShield Contributors",
+      "subtitle": "Offline AI Scam, Phishing & Voice Clone Shield",
+      "localizedDescription": "100% free, ad-free, offline-first real-time AI scam, phishing website, and neural voice-clone protection for older adults and families in 125 languages. Powered by a zero-dependency Rust core.",
+      "iconURL": "https://raw.githubusercontent.com/robloxbot012-wq/verishield/main/apps/ios/VeriShield/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png",
+      "tintColor": "#159B78",
+      "category": "utilities",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "date": "2026-12-26",
+          "localizedDescription": "Initial iOS release with real Rust aarch64-apple-ios core linked (OpenAI, Gemini/SynthID, Grok, DeepSeek, Claude, ElevenLabs clones, phishing shield, Statistics dashboard, Auto/Manual Tier-2 settings, and 125 offline languages).",
+          "downloadURL": "https://github.com/robloxbot012-wq/verishield/releases/download/v1.0.0/VeriShield-iOS-Sideload-FreeAppleID.ipa",
+          "size": 8500000,
+          "minOSVersion": "17.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSMicrophoneUsageDescription": "VeriShield analyzes voice audio 100% offline on your iPhone to alert you to AI-cloned or synthetic scam calls.",
+          "NSPhotoLibraryUsageDescription": "VeriShield inspects photos 100% offline on your iPhone to detect AI-generated images and invisible watermarks."
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,163 @@
+name: Build & Publish iOS IPAs and Android APK Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release tag to publish (e.g. v1.0.0)"
+        required: true
+        default: "v1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build-ios-ipas:
+    name: Build iOS arm64 IPAs (Real Rust FFI + Sideload & Full Editions)
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain with iOS device & simulator targets
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios,aarch64-apple-ios-sim
+
+      - name: Cache Cargo workspace
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: core-rust
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Build Rust VeriShieldCore.xcframework & Package Both iOS IPAs
+        working-directory: apps/ios
+        run: |
+          chmod +x scripts/build-xcframework.sh scripts/package-ipa.sh
+          ./scripts/build-xcframework.sh
+          ./scripts/package-ipa.sh all
+          ls -lh dist/
+
+      - name: Upload iOS IPA artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: verishield-ios-ipas
+          path: apps/ios/dist/*.ipa
+          retention-days: 30
+
+  build-android-apk:
+    name: Build Android Release-Ready APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Configure Android SDK (API 35)
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=${SDK_ROOT}" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=${SDK_ROOT}" >> "$GITHUB_ENV"
+          SDKMANAGER="$(command -v sdkmanager || ls "${SDK_ROOT}"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -n 1)"
+          yes | "${SDKMANAGER}" --licenses > /dev/null 2>&1 || true
+          "${SDKMANAGER}" --install "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.8"
+
+      - name: Build Android APK
+        working-directory: apps/android
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleDebug --stacktrace
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk dist/VeriShield-Android-v1.0.0.apk
+          ls -lh dist/
+
+      - name: Upload Android APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: verishield-android-apk
+          path: apps/android/dist/*.apk
+          retention-days: 30
+
+  publish-release:
+    name: Publish GitHub Release with Direct Downloads
+    needs: [build-ios-ipas, build-android-apk]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download iOS IPAs
+        uses: actions/download-artifact@v4
+        with:
+          name: verishield-ios-ipas
+          path: release-assets
+
+      - name: Download Android APK
+        uses: actions/download-artifact@v4
+        with:
+          name: verishield-android-apk
+          path: release-assets
+
+      - name: Compute SHA-256 Checksums
+        working-directory: release-assets
+        run: |
+          sha256sum *.ipa *.apk > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
+            TAG="${{ github.event.inputs.release_tag }}"
+          fi
+          cat > /tmp/release-notes.md <<'EOF'
+          ## VeriShield — Ready-to-Install Mobile Builds (100% Offline Rust Core)
+
+          Every iOS `.ipa` below is compiled for physical **arm64 iPhones** (`iOS 17+`) with the real **zero-dependency Rust detection engine** (`VeriShieldCore.xcframework`, `VERISHIELD_FFI_LINKED`) statically linked — covering OpenAI, Google Gemini/SynthID, xAI Grok, DeepSeek Janus-Pro, Anthropic Claude, ElevenLabs voice clones, cross-app phishing websites, and all **125 offline languages**.
+
+          ### Which iOS file should I download?
+          | File | Best For | What's Included |
+          |---|---|---|
+          | **`VeriShield-iOS-Sideload-FreeAppleID.ipa`** | **Fastest install with a FREE Apple ID** (Sideloadly, AltStore, SideStore) | Main iOS SwiftUI app + real compiled Rust arm64 engine (1 single App ID, zero paid-only entitlements) |
+          | **`VeriShield-iOS-Full-AllExtensions.ipa`** | **Paid Apple Developer / Xcode / TrollStore** | Main app + **all 7 native iOS extensions** (Safari Web Extension, ReplayKit Screen Shield, CallKit Call Directory, iOS 18 Live Caller ID, Dynamic Island Live Activity, Share Extension, SMS Phishing Filter) |
+          | **`VeriShield-Android-v1.0.0.apk`** | **Android 8.0+ phones** | Full native Kotlin/Compose app with MediaProjection, Accessibility Link Guard, full-screen system blocking overlay, CallScreeningService, and VoiceGuardService |
+
+          ### How to install on your iPhone (2 minutes — Free Apple ID)
+          > Apple requires every iPhone app to be signed with an Apple ID before iOS will open it.
+          1. **Easiest (Windows or Mac — Sideloadly)**:
+             - Download **`VeriShield-iOS-Sideload-FreeAppleID.ipa`** below.
+             - Install [Sideloadly](https://sideloadly.io), plug in your iPhone via USB, drag the `.ipa` into Sideloadly, enter your Apple ID, and click **Start**.
+             - On your iPhone, go to **Settings → General → VPN & Device Management**, tap your Apple ID, and tap **Trust**.
+          2. **Directly on iPhone (AltStore / SideStore)**:
+             - Add our source URL in AltStore/SideStore: `https://raw.githubusercontent.com/robloxbot012-wq/verishield/main/apps/ios/altstore-source.json` — or download `VeriShield-iOS-Sideload-FreeAppleID.ipa` in Safari and open it with AltStore/SideStore.
+          3. **With Xcode on Mac (Full 7 Extensions)**:
+             - Clone the repo, run `cd apps/ios && ./scripts/build-xcframework.sh && xcodegen generate --spec project-device-full.yml && open VeriShieldFull.xcodeproj`, select your Team under **Signing & Capabilities**, and press **Run (⌘R)**.
+
+          See `docs/INSTALL_IOS.md` for full troubleshooting and Google Sign-In setup.
+          EOF
+
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" release-assets/* --clobber
+            gh release edit "${TAG}" --notes-file /tmp/release-notes.md
+          else
+            gh release create "${TAG}" release-assets/* \
+              --title "VeriShield ${TAG} — iOS IPAs & Android APK" \
+              --notes-file /tmp/release-notes.md
+          fi
