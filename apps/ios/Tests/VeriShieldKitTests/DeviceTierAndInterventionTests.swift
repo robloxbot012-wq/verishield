@@ -362,6 +362,6 @@ final class DeviceTierAndInterventionTests: XCTestCase {
         // Malformed / truncated packets must fail safely with nil.
         XCTAssertNil(OfflineDNSFilterPacket.parseDNSQuery(from: Data()))
         XCTAssertNil(OfflineDNSFilterPacket.parseDNSQuery(from: Data([0x45, 0x00, 0x00, 0x10])))
-        XCTAssertNil(OfflineDNSFilterPacket.buildNXDomainResponse(from: Data(repeating: 0xFF, count: 64)))
+        XCTAssertNil(OfflineDNSFilterPacket.buildNXDomainResponse(for: Data(repeating: 0xFF, count: 64)))
     }
 }
